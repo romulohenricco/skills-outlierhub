@@ -1,0 +1,320 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# MEDIA BUYER SQUAD - Multi-Agent Operational Paid Traffic System
+# ═══════════════════════════════════════════════════════════════════════════════
+# Version: 3.0.0 (Operational Upgrade — API-first execution via Meta Marketing API)
+# Author: Thiago Finch (BILHON) + SynkraAI Base
+# Upgrade: squad-creator-pro wf-brownfield-upgrade-squad
+
+entry_agent: "ad-midas"
+tested: true
+
+metadata:
+  display_name: "Media Buyer Squad"
+  version: "3.0.0"
+  domain: "marketing"
+  status: "active"
+  score: 9.2
+  created: "2026-02-01"
+  updated: "2026-03-15"
+  maturity: production
+  officializedBy: "Thiago Finch"
+  officializedAt: "2026-02-02"
+  upgrade_history:
+    - version: "2.0.0"
+      date: "2026-02-02"
+      description: "Officialized with custom names and 47 frameworks"
+    - version: "3.0.0"
+      date: "2026-03-15"
+      description: "Operational upgrade — API-first execution, 5 new tasks, 3 workflows, platform adapters"
+
+description: |
+  Squad operacional de trafego pago (Meta Ads, Google Ads).
+  Quatro agentes EXECUTAM via Meta Marketing API com aprovacao da pessoa.
+  Publicacao de campanhas, instalacao de pixel, testes A/B, edicao de
+  anuncios e otimizacao diaria.
+  47 frameworks de 5 experts. Abstracacao agnostica de plataforma.
+
+keywords:
+  - media-buyer
+  - paid-traffic
+  - meta-ads
+  - google-ads
+  - roas
+  - facebook-ads
+  - performance-marketing
+  - trafego-pago
+  - api-first
+  - operational
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SQUAD CONFIGURATION
+# ═══════════════════════════════════════════════════════════════════════════════
+squad:
+  id: media-buyer-squad
+  icon: "🎯"
+  activation: "@media-buyer-squad"
+  lead: ad-midas
+
+  agents:
+    - id: ad-midas
+      name: Midas
+      icon: "🎯"
+      archetype: The Commander
+      role: Lead
+      whenToUse: "Campaign strategy, publish campaigns, select audiences, scaling decisions"
+      tools: [meta-ads-mcp, meta-pixel, exa, context7, playwright]
+
+    - id: performance-analyst
+      name: Dash
+      icon: "📊"
+      archetype: The Analyzer
+      role: Specialist
+      whenToUse: "Metric diagnosis, kill/scale execution, A/B testing, daily optimization"
+      tools: [meta-ads-mcp, meta-pixel, exa, context7]
+
+    - id: creative-analyst
+      name: Nova
+      icon: "🎨"
+      archetype: The Creator
+      role: Specialist
+      whenToUse: "Hook generation, creative upload, ad editing, copy writing, creative swap"
+      tools: [meta-ads-mcp, exa, context7, playwright]
+
+    - id: pixel-specialist
+      name: Track
+      icon: "📍"
+      archetype: The Tracker
+      role: Specialist
+      whenToUse: "Pixel installation, CAPI configuration, event setup, EMQ optimization"
+      tools: [meta-pixel, meta-ads-mcp, playwright]
+
+  collaboration:
+    handoff_rules:
+      - from: ad-midas
+        to: creative-analyst
+        trigger: "creative briefing needed OR hook_rate < 15%"
+      - from: ad-midas
+        to: pixel-specialist
+        trigger: "tracking setup needed OR conversions == 0"
+      - from: ad-midas
+        to: performance-analyst
+        trigger: "metrics analysis needed OR CPA > target"
+      - from: performance-analyst
+        to: ad-midas
+        trigger: "scaling decision needed OR any budget change"
+      - from: performance-analyst
+        to: creative-analyst
+        trigger: "CTR dropping OR creative fatigue detected"
+      - from: pixel-specialist
+        to: performance-analyst
+        trigger: "tracking verified, metrics can be re-analyzed"
+      - from: creative-analyst
+        to: ad-midas
+        trigger: "new creatives ready for publish"
+
+    workflow: # publish, pause, scale and budget changes only after user approval
+      - step: 1
+        agent: ad-midas
+        action: "Define strategy and campaign structure"
+        skill: campaign-structure
+      - step: 2
+        agent: pixel-specialist
+        action: "Install pixel and configure CAPI"
+        task: install-pixel
+      - step: 3
+        agent: ad-midas
+        action: "Create and organize audiences"
+        task: select-audience
+      - step: 4
+        agent: creative-analyst
+        action: "Create creative briefs, generate hooks, upload assets"
+        skill: hook-generator
+      - step: 5
+        agent: ad-midas
+        action: "Publish campaign via API"
+        task: publish-campaign
+      - step: 6
+        agent: performance-analyst
+        action: "Monitor, apply kill/scale rules, run A/B tests"
+        task: run-ab-test
+      - step: 7
+        agent: ad-midas
+        action: "Scale, optimize, or pause based on data"
+        skill: campaign-monitor
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# MCP TOOLS (Operational Infrastructure)
+# ═══════════════════════════════════════════════════════════════════════════════
+mcp_tools:
+  required:
+    - server: meta-ads-mcp
+      status: active
+      capabilities:
+        - Campaign CRUD (create, read, update, pause)
+        - Adset management (targeting, budget, optimization)
+        - Ad management (creative, tracking, UTMs)
+        - Audience management (custom, lookalike, interest search)
+        - Asset upload (images, videos)
+        - Insights and metrics
+        - Split testing (A/B native)
+      auth:
+        type: access_token
+        env_var: META_ACCESS_TOKEN
+
+    - server: meta-pixel
+      status: active
+      capabilities:
+        - Pixel info and stats
+        - CAPI event sending
+        - Test events
+        - EMQ score monitoring
+      auth:
+        type: access_token
+        env_var: META_ACCESS_TOKEN
+
+  optional:
+    - server: exa
+      status: active
+      capabilities: [web search, competitor research, benchmarks]
+
+    - server: context7
+      status: active
+      capabilities: [framework documentation, library docs]
+
+    - server: playwright
+      status: active
+      capabilities: [browser automation, visual QA, pixel verification]
+
+  planned:
+    - server: google-ads-mcp
+      status: planned
+      eta: "Q3 2026"
+
+    - server: tiktok-ads-mcp
+      status: planned
+      eta: "Q4 2026"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TIER STRUCTURE
+# ═══════════════════════════════════════════════════════════════════════════════
+tiers:
+  tier_0:
+    name: "Strategic Lead"
+    description: "Estrategia, orquestracao e execucao de campanhas"
+    agents:
+      - ad-midas
+    when_to_use: "Definir estrategia, publicar campanhas, selecionar audiences, aprovar scaling"
+
+  tier_1:
+    name: "Execution Specialists"
+    description: "Execucao operacional especializada por dominio"
+    agents:
+      - performance-analyst
+      - creative-analyst
+      - pixel-specialist
+    when_to_use: "Otimizacao diaria, testes A/B, edicao de ads, instalacao de pixel"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SKILLS (18 total from 47 frameworks)
+# ═══════════════════════════════════════════════════════════════════════════════
+skills:
+  strategic:
+    - campaign-structure
+    - funnel-selection
+    - scale-readiness-check
+    - unit-economics
+  diagnostic:
+    - metric-diagnosis
+    - tracking-audit
+    - funnel-analysis
+    - attribution-analysis
+  generative:
+    - hook-generator
+    - creative-brief
+    - copy-generator
+    - angle-generator
+    - dsl-structure
+    - creative-fatigue-detector
+  optimization:
+    - kill-scale-rules
+    - budget-allocation
+    - audience-expansion
+  automation:
+    - campaign-monitor
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# EXPERT SOURCES
+# ═══════════════════════════════════════════════════════════════════════════════
+expert_sources:
+  jeremy_haynes:
+    frameworks: 28
+    primary:
+      - DSL Revolution
+      - CBO vs ABO Strategy
+      - Kill/Scale Rules
+      - Funnel Selection
+  brian_moncada:
+    frameworks: 10
+    primary:
+      - Andromeda Method
+      - Metric Thresholds
+      - Audience Saturation
+  alex_hormozi:
+    frameworks: 5
+    primary:
+      - Unit Economics
+      - LTV/CAC Ratio
+  brandon_carter:
+    frameworks: 3
+    primary:
+      - Constants vs Variables
+      - Scientific Hook Testing
+  jordan_stupar:
+    frameworks: 1
+    primary:
+      - Creative Strategy
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ROUTING
+# ═══════════════════════════════════════════════════════════════════════════════
+routing:
+  by_objective: # pause, scale, budget changes and ad swaps only after user approval
+    new_campaign:
+      workflow: wf-launch-campaign
+      flow: "ad-midas (strategy) → pixel-specialist (tracking) → ad-midas (audiences) → creative-analyst (creatives) → ad-midas (publish) → performance-analyst (monitor)"
+    optimization:
+      workflow: wf-daily-optimization
+      flow: "performance-analyst (pull metrics → apply rules → reallocate budget → check creatives → report)"
+    ab_testing:
+      workflow: wf-ab-test-cycle
+      flow: "ad-midas (hypothesis) → creative-analyst (variants) → performance-analyst (execute + analyze) → ad-midas (decide)"
+    scaling:
+      flow: "performance-analyst (readiness) → ad-midas (review) → user (approve) → ad-midas (execute)"
+    tracking_issues:
+      primary: pixel-specialist
+      task: install-pixel
+    creative_fatigue:
+      flow: "performance-analyst (detect) → creative-analyst (refresh + swap)"
+      task: edit-ad
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PLATFORM ABSTRACTION
+# ═══════════════════════════════════════════════════════════════════════════════
+platform_adapters:
+  config: "data/platform-adapters.yaml"
+  active_platforms:
+    - meta  # Meta Ads (Facebook/Instagram) — ACTIVE
+  planned_platforms:
+    - google  # Google Ads — Q3 2026
+    - tiktok  # TikTok Ads — Q4 2026
+  resolution: |
+    Agentes chamam operacoes genericas (create_campaign, get_insights, etc).
+    O adapter resolve para o MCP server + action da plataforma ativa.
+    Mesmos tasks e workflows funcionam em qualquer plataforma suportada.
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# DEPENDENCIES
+# ═══════════════════════════════════════════════════════════════════════════════
+dependencies:
+  - name: mega-brain
+    type: required

@@ -1,0 +1,152 @@
+# Gap Analysis — What Nobody Does
+# Source: docs/research/2026-03-26-dashboard-design-playbook/06-spy-benchmarks-gaps.md (Eixo 5)
+# Extracted: 2026-03-27
+
+gaps:
+  - id: G1
+    name: "Repo -> Dashboard pipeline end-to-end"
+    description: "From code to business visualization without manual ETL. No product bridges the complete path: code -> KPI design -> business dashboard."
+    closest_player: CodeScene
+    distance_to_gap: "Does half the path: technical repo metrics, not business metrics"
+    opportunity_size: high
+    market_validation:
+      evidence: "Searches for 'repository to dashboard pipeline' return only CI/CD tools (GitHub Actions, GitLab CI) and monitoring tools (Grafana). No product makes the complete bridge."
+      demand_indicators: "Articles 'how to build dashboard from your data' = unmet demand with no product solution"
+      confidence: high
+
+  - id: G2
+    name: "Automatic KPI generation from data structure"
+    description: "Schema -> automatically suggested metrics. No product generates business KPIs from database schema. Existing tools require metrics to already be defined and collected."
+    closest_player: Amplitude Dashboard Agent
+    distance_to_gap: "Generates insights from existing data, but requires prior instrumentation and metric definition"
+    opportunity_size: high
+    market_validation:
+      evidence: "Searches for 'automated KPI generation' return: CodeScene (technical health), Metronome (CLI for Git metrics), Cortex (eng health). None generates business KPIs from schema."
+      demand_indicators: "Amplitude Agent as product-market fit validation; Looker/Gemini as big tech validating direction"
+      confidence: high
+
+  - id: G3
+    name: "Metric Designer as standalone product"
+    description: "Dedicated tool for metric design (hierarchy, North Star selection), not for collection or tracking. No tool guides the user through 'which metric to measure and why'."
+    closest_player: Klipfolio PowerMetrics
+    distance_to_gap: "Custom metrics builder, but no guidance on hierarchy or North Star selection"
+    opportunity_size: medium-high
+    market_validation:
+      evidence: "Searches for 'metric designer' and 'KPI architect tool' return: Klipfolio PowerMetrics, SimpleKPI, KPI Fire — all are tracking tools, not metric hierarchy design tools."
+      demand_indicators: "Existence of multiple 'best KPI for SaaS' articles = absence of a tool that answers the question"
+      confidence: medium-high
+
+  - id: G4
+    name: "Semantic Layer as native part of dashboard builder"
+    description: "No dashboard builder has a native semantic layer — it is always an external integration. The market fragments: data in dbt/Cube, visualization in Grafana/Amplitude — no integrated bridge."
+    closest_player: Cube.dev
+    distance_to_gap: "Universal semantic layer middleware that connects to various BI tools, but it is not a dashboard — it is middleware"
+    opportunity_size: medium
+    market_validation:
+      evidence: "Searches for 'data abstraction layer dashboard' return separate data products: dbt Semantic Layer, Cube.dev, AtScale, Snowflake Semantic Views. No dashboard builder has native semantic layer."
+      demand_indicators: "Growing semantic layer market (dbt, Cube) without native dashboard integration = integration gap"
+      confidence: high
+
+  - id: G5
+    name: "Dashboard design workflow as product"
+    description: "The 6 phases (stakeholder -> metric -> hierarchy -> visualization -> validation -> maintenance) as a guided product feature. No dashboard builder has a native 6-phase design wizard."
+    closest_player: Databox
+    distance_to_gap: "Has templates and drag-and-drop starting points, but no guided design flow with stakeholder intent validation"
+    opportunity_size: medium
+    market_validation:
+      evidence: "Searches for 'dashboard design workflow tool' return best-practice articles (UXDesign.cc, DataSchool) and generic prototyping tools (InVision, Figma). No dashboard builder has a native 6-phase wizard."
+      demand_indicators: "Best-practice articles are abundant; products that guide the process are non-existent"
+      confidence: medium
+
+  - id: G6
+    name: "AI that generates complete dashboard from repository"
+    description: "Repo URL -> functional business dashboard automatically. Unites G1 + G2 + G3 into one automated flow. No product starts from a code repository."
+    closest_player: Harness
+    distance_to_gap: "CI/CD + AI insights, but focuses on pipeline metrics, not on the product the code builds"
+    opportunity_size: high
+    market_validation:
+      evidence: "Searches for 'AI dashboard from repository' return: Leniolabs ai-data-dashboard (dataset -> chart via ChatGPT, OSS), Harness Dashboard Intelligence (AI on existing metrics), NocoBase (AI employee for datasets). None starts from a code repository."
+      demand_indicators: "Big tech (Google/Looker, Tableau/Salesforce) adding AI = direction validation; end-to-end automation gap persists"
+      confidence: high
+
+# -------------------------------------------------------------------
+# Proximity Map — Who Is Getting Close
+# -------------------------------------------------------------------
+
+proximity_map:
+  G1_repo_to_dashboard:
+    - player: CodeScene
+      approach: "Technical repo metrics (not business)"
+    - player: Harness
+      approach: "CI/CD metrics (not product)"
+    - player: null
+      approach: "Product -> business end-to-end: NOBODY"
+
+  G2_kpi_auto_generation:
+    - player: Amplitude Agent
+      approach: "Insights from existing data (requires prior instrumentation)"
+    - player: Looker/Gemini
+      approach: "Charts from natural language (requires existing schema)"
+    - player: null
+      approach: "Schema -> automatic KPI design: NOBODY"
+
+  G3_metric_designer:
+    - player: Klipfolio PowerMetrics
+      approach: "Custom metrics builder (no hierarchy guidance)"
+    - player: Grid (SaaSGrid)
+      approach: "Predefined SaaS KPIs (no hierarchy design)"
+    - player: null
+      approach: "Metric hierarchy design tool: NOBODY"
+
+  G4_native_semantic_layer:
+    - player: dbt Semantic Layer
+      approach: "Best in category (but separate data product)"
+    - player: Cube.dev
+      approach: "Universal middleware (but not a dashboard)"
+    - player: null
+      approach: "Dashboard builder with internal semantic layer: NOBODY"
+
+  G5_guided_workflow:
+    - player: Databox
+      approach: "Templates as starting points (no guided design flow)"
+    - player: Geckoboard
+      approach: "Simple drag-and-drop (no intent validation)"
+    - player: null
+      approach: "6-phase design wizard as product: NOBODY"
+
+  G6_ai_repo_to_dashboard:
+    - player: Leniolabs (OSS)
+      approach: "Dataset -> chart (not code repository)"
+    - player: NocoBase
+      approach: "AI employee for datasets (not repos)"
+    - player: null
+      approach: "Repo URL -> business dashboard: NOBODY"
+
+# -------------------------------------------------------------------
+# Opportunity Size Estimation
+# -------------------------------------------------------------------
+
+opportunity_estimation:
+  methodology: "Based on related search volume, BI market size (USD 33B in 2025, 10%+ YoY growth), and fragmentation observed in search results (many 'how to' articles = product gap)."
+  bi_market_2025: "$33B"
+  bi_market_growth: "10%+ annually"
+
+  sizes:
+    - gap: G1
+      size: high
+      rationale: "Deepest gap. Every team reinvents this bridge manually."
+    - gap: G2
+      size: high
+      rationale: "Every product team spends weeks defining which metrics to instrument."
+    - gap: G3
+      size: medium-high
+      rationale: "Opportunity for opinionated product that educates and guides, not just stores."
+    - gap: G4
+      size: medium
+      rationale: "Growing semantic layer market without native dashboard integration = integration gap."
+    - gap: G5
+      size: medium
+      rationale: "Abundant best-practice articles; products that industrialize the process are non-existent."
+    - gap: G6
+      size: high
+      rationale: "Unites G1 + G2 + G3. Big tech adding AI validates direction; end-to-end automation persists as gap."

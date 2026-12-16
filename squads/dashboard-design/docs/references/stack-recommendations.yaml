@@ -1,0 +1,64 @@
+# Stack Recommendations — Dashboard Design Playbook v1.0
+# Source: Secao 08 — Stack Recomendado
+
+mvp_stack:
+  description: "Zero para producao em menos de 30 dias com um produto que parece caro"
+  components:
+    - "Next.js 14"
+    - "Tremor"
+    - "React Query"
+    - "Recharts"
+    - "Supabase (auth + realtime)"
+    - "Vercel (deploy)"
+  note: "Adicione D3 e WebSocket apenas quando a complexidade justificar"
+
+layers:
+  charts_data_viz:
+    - name: Recharts
+      tier: primary
+      description: "Melhor custo-beneficio para dashboards React. Composable, customizavel, boa performance com 10k+ pontos."
+      tags: [React, SVG, Composable]
+
+    - name: Tremor
+      tier: recommended_b2b
+      description: "Component library focado em dashboards. Design system embutido, dark mode nativo, zero configuracao."
+      tags: [Tailwind, React, Favorito]
+
+    - name: D3.js
+      tier: advanced
+      description: "Maxima flexibilidade para visualizacoes customizadas. Curva alta. Use quando Recharts nao alcanca."
+      tags: [SVG, Canvas, Avancado]
+
+    - name: Observable Plot
+      tier: advanced
+      description: "Da criadora do D3. Sintaxe declarativa alto nivel, ideal para viz estatisticas e exploratorias."
+      tags: [Declarativo, Stats, D3]
+
+  realtime_data:
+    - name: "React Query + SWR"
+      tier: polling
+      description: "Cache, background refetch, stale-while-revalidate para dados em tempo real."
+      tags: [Polling, Cache, Stale]
+
+    - name: "WebSocket + SSE"
+      tier: streaming
+      description: "WebSocket para bidirecional. SSE para streaming unidirecional de metricas ao vivo."
+      tags: [Live, Stream, Push]
+
+  export_reports:
+    - name: "html2canvas + jsPDF"
+      tier: frontend
+      description: "Export de screenshots e PDF. Para relatorios ricos, Puppeteer no backend."
+      tags: [PDF, PNG, Reports]
+
+  design:
+    - name: Figma
+      tier: standard
+      description: "Variables nativas para Design Tokens. Auto Layout. Handoff com Dev Mode."
+      tags: [Tokens, Handoff, Collab]
+
+  analytics:
+    - name: PostHog
+      tier: recommended
+      description: "Analytics self-hosted ou cloud. Session replay, feature flags, A/B testing."
+      tags: [PLG, Heatmap, Flags]

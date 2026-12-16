@@ -1,0 +1,77 @@
+squad:
+  name: video-loops
+  version: 1.0.0
+  short-title: Video Loops Squad
+  description: >-
+    Operational squad for autonomous generation of seamless video background
+    loops using AI. Pipeline: Gemini (image) + fal.ai (video with
+    first-last-frame) + ffmpeg (loop processing + web optimization).
+  author: AIOX
+  icon: "🎬"
+  entry_agent: loop-chief
+  slashPrefix: VideoLoops
+  tested: false
+
+workspace_integration:
+  level: read_only
+  rationale: "Reads brand context from workspace for style alignment. Outputs go to outputs/video-loops/."
+  read_paths:
+    - workspace/businesses/{brand}/brand/
+  write_paths: []
+  template_namespace: video-loops
+  owner: megabrain-workspace/coo
+  execution_mode: handoff_only
+
+pattern_library:
+  prefix: VL
+  naming_convention:
+    format: "{PREFIX}-{CATEGORY}-{NUMBER}"
+    example: "VL-TP-001"
+  categories:
+    - id: TP
+      name: "Task Patterns"
+      description: "Patterns for video generation and processing"
+    - id: EP
+      name: "Executor Patterns"
+      description: "Patterns for executor selection (Agent vs Worker)"
+    - id: PP
+      name: "Process Patterns"
+      description: "Patterns for video pipeline"
+    - id: AP
+      name: "Automation Patterns"
+      description: "Patterns for ffmpeg automation"
+  patterns: []
+
+task_standards:
+  enforce_anatomy: true
+  validator: "VL-TP-001"
+  required_fields:
+    - task_name
+    - status
+    - responsible_executor
+    - execution_type
+    - input
+    - output
+    - action_items
+    - acceptance_criteria
+
+executor_types:
+  agent:
+    id: "VL-EP-002"
+    name: "Agent Executor (AI)"
+    use_for:
+      - "Prompt engineering"
+      - "API calls (Gemini, fal.ai)"
+      - "Quality assessment"
+  worker:
+    id: "VL-EP-004"
+    name: "Worker Executor"
+    use_for:
+      - "ffmpeg processing"
+      - "File operations"
+      - "Hash comparison"
+
+workflow_config:
+  checkpoint_policy: always_active
+  fail_fast: true
+  allow_manual_override: false

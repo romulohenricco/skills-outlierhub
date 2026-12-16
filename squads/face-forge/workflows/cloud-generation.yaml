@@ -1,0 +1,376 @@
+name: cloud-generation
+description: "Pipeline 100% cloud: detect pattern → SCDS prompt → Gemini/Grok/Kling → edit → face swap → QA"
+version: 6.0.0
+id: cloud-generation
+type: legacy
+visual_references:
+  enabled: true
+  pattern_registry: data/pattern-registry.yaml
+  schema: data/visual-references-schema.yaml
+  catalogs_with_refs:
+    - catalog: estilo-fogo
+      reference_map: catalogs/estilo-fogo/references/reference-map.yaml
+    - catalog: estilo-teal
+      reference_map: catalogs/estilo-teal/references/reference-map.yaml
+  confidence_actions:
+    high:
+      threshold: 0.9
+      auto_load_refs: true
+      user_confirmation: false
+    medium:
+      threshold: 0.6
+      auto_load_refs: false
+      suggest_refs: true
+      user_confirmation: true
+    low:
+      threshold: 0
+      use_semantic_prompts: true
+      fallback_to: component_catalog
+pattern_detection:
+  known_patterns:
+    estilo_fogo:
+      triggers:
+        - estilo fogo
+        - fire backlight
+        - fogo
+        - epic action
+      prompt_additions: fire backlight, epic action hero, volcanic atmosphere
+      prompt_exclusions: teal, cyan, blue
+    estilo_teal:
+      triggers:
+        - estilo teal
+        - teal bilateral
+        - tech premium
+        - glitch
+      prompt_additions: teal bilateral lighting, tech premium, digital glitch
+      prompt_exclusions: warm, fire, organic
+  format_detection:
+    capa_curso:
+      triggers:
+        - capa
+        - cover
+        - netflix
+        - marvel
+        - curso
+      default_model: gemini-3-pro-image
+    thumbnail_youtube:
+      triggers:
+        - thumbnail
+        - thumb
+        - youtube
+        - miniatura
+      default_model: gemini-2.5-flash-image
+    portrait:
+      triggers:
+        - portrait
+        - retrato
+        - headshot
+      default_model: gemini-3-pro-image
+    video:
+      triggers:
+        - video
+        - animacao
+        - motion
+        - intro
+      default_engine: grok_imagine
+apis:
+  gemini_native:
+    name: Gemini Native API
+    base_url: https://generativelanguage.googleapis.com/v1beta
+    auth_env: GEMINI_API_KEY
+    auth_header: x-goog-api-key
+    models:
+      flash:
+        id: gemini-2.5-flash-image
+        cost: 0.04
+        max_resolution: 1K
+        tier: speed
+      flash_latest:
+        id: gemini-3.1-flash-image
+        cost: 0.07
+        tier: speed
+      pro:
+        id: gemini-3-pro-image
+        cost: 0.13
+        tier: quality
+    free_tier: none
+  openrouter:
+    name: OpenRouter (Fallback)
+    base_url: https://openrouter.ai/api/v1
+    auth_env: OPENROUTER_API_KEY
+    auth_header: "Authorization: Bearer"
+    models:
+      flash:
+        id: google/gemini-2.5-flash-image
+        cost: 0.04
+      pro:
+        id: google/gemini-3-pro-image
+        cost: 0.13
+  grok_imagine:
+    name: Grok Imagine (xAI)
+    base_url: https://api.x.ai/v1
+    auth_env: XAI_API_KEY
+    auth_header: "Authorization: Bearer"
+    async: true
+    cost_per_second: 0.08
+  kling_o1:
+    name: Kling O1 (fal.ai)
+    base_url: https://queue.fal.run/fal-ai/kling-video/o1/image-to-video
+    auth_env: FAL_KEY
+    auth_header: "Authorization: Key"
+    cost_per_5s: 0.56
+  piapi_faceswap:
+    name: PiAPI Face Swap
+    base_url: https://api.piapi.ai/api/v1
+    auth_env: PIAPI_API_KEY
+    auth_header: X-API-Key
+    operations:
+      face_swap:
+        cost: 0.02
+      multi_face:
+        cost: 0.015
+routing:
+  capa_curso:
+    engine: gemini_native
+    model: pro
+    aspect: "16:9"
+    resolution: 2K
+    resolution_with_face_swap: 1K   # a PiAPI recusa imagem com 2048 px ou mais de lado
+    face_swap: piapi_faceswap
+    cost_estimate: 0.15
+  thumbnail_youtube:
+    engine: gemini_native
+    model: flash
+    aspect: "16:9"
+    resolution: 1K
+    face_swap: piapi_faceswap
+    cost_estimate: 0.06
+  portrait:
+    engine: gemini_native
+    model: pro
+    aspect: "1:1"
+    resolution: 2K
+    resolution_with_face_swap: 1K   # a PiAPI recusa imagem com 2048 px ou mais de lado
+    face_swap: piapi_faceswap
+    cost_estimate: 0.15
+  text_to_video:
+    engine: grok_imagine
+    cost_estimate: 0.4
+  animate_image:
+    pipeline: gemini_native → kling_o1
+    cost_estimate: 0.69
+steps:
+  - id: detect-pattern
+    task: detect-visual-pattern.md
+    agent: forge-lead
+    description: Detectar padroes conhecidos no input
+    auto_run: true
+    blocking: true
+  - id: intake
+    task: intake-questionnaire-v3.md
+    agent: forge-lead
+    description: "Questionario: rosto, formato (imagem/video), estilo"
+    depends_on:
+      - detect-pattern
+    elicit: true
+    blocking: true
+  - id: load-visual-refs
+    task: load-visual-references.md
+    agent: forge-lead
+    description: Carregar refs visuais do catalogo detectado
+    depends_on:
+      - detect-pattern
+      - intake
+    blocking: true
+    condition: detect-pattern.confidence >= 0.60
+  - id: extract-style
+    task: extract-style-dna.md
+    agent: style-extractor
+    description: Iris extrai Style DNA das referencias
+    depends_on:
+      - intake
+    condition: intake.style_method == 'style_dna'
+  - id: craft-prompt
+    task: build-prompt-from-catalog.md
+    agent: prompt-artist
+    description: Muse monta SCDS prompt + enriquece com refs visuais
+    depends_on:
+      - intake
+      - extract-style?
+      - load-visual-refs?
+    blocking: true
+  - id: generate-image
+    task: generate-image-gemini.md
+    agent: prompt-artist
+    description: Muse executa geracao via Gemini, depois da confirmacao do usuario
+    depends_on:
+      - craft-prompt
+    blocking: true
+    condition: intake.output_type == 'image'
+  - id: generate-video
+    task: generate-video.md
+    agent: prompt-artist
+    description: Muse executa text-to-video via Grok Imagine
+    depends_on:
+      - craft-prompt
+    blocking: true
+    condition: intake.output_type == 'video' AND intake.format == 'text_to_video'
+  - id: animate-image
+    task: animate-image.md
+    agent: prompt-artist
+    description: "Pipeline hibrido: Gemini gera PNG → Kling anima MP4"
+    depends_on:
+      - generate-image
+    blocking: true
+    condition: intake.format == 'animate_image'
+  - id: edit-image
+    task: edit-via-api.md
+    agent: forge-lead
+    description: Editar via Gemini/fal.ai (se necessario)
+    depends_on:
+      - generate-image
+    condition: intake.editing_operations.length > 0
+  - id: face-swap
+    task: face-swap-cloud.md
+    agent: forge-lead
+    description: Injetar rosto via PiAPI
+    depends_on:
+      - edit-image?
+      - generate-image
+    condition: intake.face_required == true
+  - id: quality-check
+    task: quality-check.md
+    agent: qa-inspector
+    description: Validar qualidade (imagem ou video)
+    depends_on:
+      - face-swap?
+      - generate-video?
+      - animate-image?
+    blocking: true
+  - id: adjust-and-regenerate
+    agent: prompt-artist
+    description: "PRIO framework: ajustar e re-gerar se QA falhar"
+    depends_on:
+      - quality-check
+    condition: quality-check.verdict IN ['NEEDS_ADJUSTMENT', 'REJECT']
+    max_iterations: 3
+# precos de 16/12/2026, em US$
+cost_matrix:
+  gemini_flash_1k: 0.04
+  gemini_flash_latest_2k: 0.1
+  gemini_pro_2k: 0.13
+  gemini_pro_4k: 0.24
+  grok_imagine_5s: 0.4
+  grok_imagine_10s: 0.8
+  kling_o1_3s: 0.34
+  kling_o1_5s: 0.56
+  gemini_edit: 0.13
+  fal_upscale: 0.08
+  fal_bg_removal: 0.02
+  piapi_single: 0.02
+  piapi_multi: 0.015
+total_estimates:
+  capa_curso: 0.15
+  thumbnail_youtube: 0.06
+  portrait: 0.15
+  video_5s: 0.4
+  animation_5s: 0.69
+workflow:
+  id: cloud-generation
+  name: cloud-generation
+  version: 6.0.0
+  description: "Pipeline 100% cloud: detect pattern → SCDS prompt → Gemini/Grok/Kling → edit → face swap → QA"
+  type: legacy
+  sequence:
+    - step: detect-pattern
+      id: detect-pattern
+      phase: 1
+      phase_name: Step 1
+      agent: forge-lead
+      action: detect-visual-pattern-md
+      next: intake
+    - step: intake
+      id: intake
+      phase: 2
+      phase_name: Step 2
+      agent: forge-lead
+      action: intake-questionnaire-v3-md
+      next: load-visual-refs
+    - step: load-visual-refs
+      id: load-visual-refs
+      phase: 3
+      phase_name: Step 3
+      agent: forge-lead
+      action: load-visual-references-md
+      next: extract-style
+    - step: extract-style
+      id: extract-style
+      phase: 5
+      phase_name: Step 5
+      agent: style-extractor
+      action: extract-style-dna-md
+      next: craft-prompt
+    - step: craft-prompt
+      id: craft-prompt
+      phase: 6
+      phase_name: Step 6
+      agent: prompt-artist
+      action: build-prompt-from-catalog-md
+      next: generate-image
+    - step: generate-image
+      id: generate-image
+      phase: 7
+      phase_name: Step 7
+      agent: prompt-artist
+      action: generate-image-gemini-md
+      next: generate-video
+    - step: generate-video
+      id: generate-video
+      phase: 8
+      phase_name: Step 8
+      agent: prompt-artist
+      action: generate-video-md
+      next: animate-image
+    - step: animate-image
+      id: animate-image
+      phase: 9
+      phase_name: Step 9
+      agent: prompt-artist
+      action: animate-image-md
+      next: edit-image
+    - step: edit-image
+      id: edit-image
+      phase: 10
+      phase_name: Step 10
+      agent: forge-lead
+      action: edit-via-api-md
+      next: face-swap
+    - step: face-swap
+      id: face-swap
+      phase: 11
+      phase_name: Step 11
+      agent: forge-lead
+      action: face-swap-cloud-md
+      next: quality-check
+    - step: quality-check
+      id: quality-check
+      phase: 12
+      phase_name: Step 12
+      agent: qa-inspector
+      action: quality-check-md
+      next: adjust-and-regenerate
+    - step: adjust-and-regenerate
+      id: adjust-and-regenerate
+      phase: 13
+      phase_name: Step 13
+      agent: prompt-artist
+      action: execute_prio-framework-ajustar-e-re-gerar-se-qa-falhar
+    - workflow_end:
+        id: complete
+        action: workflow_complete
+  handoff_prompts:
+    forge-lead_to_style-extractor: Handoff context from forge-lead to style-extractor. Preserve outputs, risks, and open decisions.
+    style-extractor_to_prompt-artist: Handoff context from style-extractor to prompt-artist. Preserve outputs, risks, and open decisions.
+    prompt-artist_to_forge-lead: Handoff context from prompt-artist to forge-lead. Preserve outputs, risks, and open decisions.
+    forge-lead_to_qa-inspector: Handoff context from forge-lead to qa-inspector. Preserve outputs, risks, and open decisions.
+    qa-inspector_to_prompt-artist: Handoff context from qa-inspector to prompt-artist. Preserve outputs, risks, and open decisions.

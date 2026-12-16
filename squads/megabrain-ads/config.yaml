@@ -1,0 +1,127 @@
+name: megabrain-ads
+version: "5.0.0"
+score: 9.2
+slashPrefix: megabrain-ads
+title: "Ads & Traffic — Unified Campaign Management & Optimization"
+description: >
+  Squad operacional de tráfego pago multi-plataforma.
+  7 agentes em 3 tiers com modelo concierge (@ad-midas).
+  38 skills, 47 frameworks de 5+ experts.
+  Conexão por MCPs hospedados, com login no navegador (Pipeboard, Adspirer ou o oficial da Meta).
+  Safety systems com 3 tiers de autonomia (Auto/HITL/Human).
+author: "AIOS Team"
+icon: "🎯"
+type: operational
+
+independence: false
+independence_details: |
+  Planejar, analisar relatório e revisar criativo funcionam sem conexão.
+  Ler ou alterar campanhas exige um MCP de anúncios cadastrado e com login
+  (mcp/setup-guide.md). O scripts/bootstrap.sh só confere o ambiente.
+
+dependencies:
+  required: []
+  optional:
+    - name: meta-ads-mcp
+      description: "Servidor hospedado da Pipeboard para Meta, leitura e escrita"
+      get_at: "https://github.com/pipeboard-co/meta-ads-mcp"
+    - name: ads-mcp
+      description: "Servidor hospedado da Adspirer para Google, LinkedIn e TikTok"
+      get_at: "https://github.com/amekala/ads-mcp"
+
+# Números de conta, não segredos. O login dos MCPs fica com o Claude Code.
+environment:
+  required: []
+  optional:
+    - name: META_ADS_ACCOUNT_ID
+      description: "Conta de anúncio da Meta (formato act_XXXXXXXXX)"
+    - name: META_ADS_PIXEL_ID
+      description: "ID do pixel"
+    - name: META_ADS_PAGE_ID
+      description: "ID da página do Facebook"
+    - name: GOOGLE_ADS_CUSTOMER_ID
+      description: "Conta do Google Ads (formato 123-456-7890)"
+
+workspace_integration:
+  level: controlled_runtime_consumer
+  rationale: >-
+    The Mega Brain Ads squad depends on canonical business context to run quality
+    campaigns, but the primary runtime remains oriented toward ad platforms
+    and operational artifacts external to the workspace. The COO resolves
+    readiness before operational execution. The load-workspace-context task
+    reads canonical sources to pre-fill the business profile, eliminating
+    redundant questions during onboarding.
+  read_paths:
+    - workspace/config.yaml
+    - workspace/businesses/{business}/ads/
+    - workspace/businesses/{business}/company/company-profile.yaml
+    - workspace/businesses/{business}/company/icp.yaml
+    - workspace/businesses/{business}/company/brand.yaml
+    - workspace/businesses/{business}/brand/brandbook.yaml
+    - workspace/businesses/{business}/brand/domain-decision.yaml
+    - workspace/businesses/{business}/products/{product}/offerbook.yaml
+    - workspace/businesses/{business}/products/{product}/proof.yaml
+    - workspace/businesses/{business}/products/{product}/testimonials.yaml
+    - workspace/businesses/{business}/products/{product}/narrative/objection-destroyers.yaml
+    - workspace/businesses/{business}/operations/pricing-strategy.yaml
+  write_paths:
+    - workspace/businesses/{business}/ads/campaigns/
+  readiness_owner: workspace-chief
+  readiness_resolver: workspace/scripts/resolve-squad-workspace-readiness.cjs
+  context_loader:
+    task: load-workspace-context
+    trigger: before_setup_business_profile
+    fallback: full_elicitation
+    coverage_target: "75%"
+
+entry_agent: ad-midas
+
+agents:
+  - ad-midas
+  - campaign-manager
+  - performance-analyst
+  - creative-analyst
+  - pixel-specialist
+  - fiscal
+  - br-traffic-operator
+
+tasks:
+  - setup-platform
+  - load-workspace-context
+  - setup-business-profile
+  - configure-mcp
+  - run-research-protocol
+  - create-campaign
+  - optimize-campaign
+  - analyze-creatives
+  - audit-tracking
+  - scale-campaign
+
+workflows:
+  - wf-meta-launch
+  - wf-meta-daily-optimization
+  - wf-meta-ab-test
+
+checklists:
+  - campaign-launch
+  - scaling-readiness
+  - ban-prevention
+  - launch-dod
+
+data:
+  - benchmarks
+  - benchmarks-brasil
+  - rate-limits
+  - knowledge/meta/
+
+tags:
+  - ads
+  - traffic
+  - campaigns
+  - meta-ads
+  - google-ads
+  - roas
+  - cpa
+  - media-buying
+  - safety
+  - multi-platform

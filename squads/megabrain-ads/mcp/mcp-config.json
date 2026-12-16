@@ -1,0 +1,95 @@
+{
+  "description": "Registro dos servidores MCP do squad megabrain-ads: quais existem, para que servem e como se conectam. Não guarda token nem senha.",
+  "version": "2.0.0",
+  "last_updated": "2026-12-16",
+  "servers": [
+    {
+      "name": "meta-ads-mcp",
+      "provider": "Pipeboard",
+      "platforms": ["meta"],
+      "tier": "primary",
+      "transport": "http",
+      "url": "https://meta-ads.mcp.pipeboard.co/",
+      "auth": "login no navegador (OAuth)",
+      "docs": "https://github.com/pipeboard-co/meta-ads-mcp",
+      "description": "Leitura e escrita na Meta (Facebook e Instagram): campanhas, conjuntos, criativos, públicos, pixel e relatórios.",
+      "capabilities": [
+        "campaign-crud",
+        "adset-management",
+        "ad-creative-upload",
+        "audience-targeting",
+        "pixel-event-read",
+        "reporting-insights",
+        "budget-management"
+      ],
+      "health_check": {
+        "method": "tool_call",
+        "tool": "mcp_meta_ads_get_ad_accounts",
+        "expected": "Lista com as contas de anúncio ligadas ao login"
+      }
+    },
+    {
+      "name": "ads-mcp",
+      "provider": "Adspirer",
+      "platforms": ["google", "linkedin", "tiktok", "meta-fallback"],
+      "tier": "secondary",
+      "transport": "http",
+      "url": "https://mcp.adspirer.com/mcp",
+      "auth": "login no navegador (OAuth)",
+      "docs": "https://github.com/amekala/ads-mcp",
+      "description": "Google Ads, LinkedIn Ads e TikTok Ads, e Meta como reserva quando o servidor principal estiver fora do ar.",
+      "capabilities": [
+        "google-ads-crud",
+        "google-ads-reporting",
+        "linkedin-ads-crud",
+        "linkedin-ads-reporting",
+        "tiktok-ads-crud",
+        "tiktok-ads-reporting",
+        "cross-platform-reporting"
+      ],
+      "health_check": {
+        "method": "prompt",
+        "prompt": "Quais plataformas de anúncio estão conectadas?",
+        "expected": "Lista das plataformas ligadas à conta, mesmo que vazia"
+      }
+    },
+    {
+      "name": "meta-ads-oficial",
+      "provider": "Meta",
+      "platforms": ["meta"],
+      "tier": "alternative",
+      "transport": "http",
+      "url": "https://mcp.facebook.com/ads",
+      "auth": "login no navegador (OAuth)",
+      "description": "Servidor da própria Meta. Serve no lugar do Pipeboard para quem trabalha só com Meta."
+    }
+  ],
+  "routing_rules": {
+    "meta": {
+      "primary": "meta-ads-mcp",
+      "fallback": "ads-mcp",
+      "note": "Meta vai primeiro para o meta-ads-mcp. O ads-mcp só entra se ele estiver fora do ar ou no limite de uso."
+    },
+    "google": { "primary": "ads-mcp", "fallback": null },
+    "linkedin": { "primary": "ads-mcp", "fallback": null },
+    "tiktok": { "primary": "ads-mcp", "fallback": null }
+  },
+  "conflict_rules": [
+    {
+      "rule": "NEVER_DUAL_WRITE",
+      "severity": "CRITICAL",
+      "description": "Dois MCPs nunca escrevem na mesma campanha ou anúncio ao mesmo tempo. O segundo espera a primeira operação terminar.",
+      "enforcement": "campaign-manager confere qual MCP está em uso antes de cada escrita"
+    },
+    {
+      "rule": "SEPARATE_LOGINS",
+      "severity": "HIGH",
+      "description": "Cada MCP usa o próprio login. Evitar relatórios pesados nos dois ao mesmo tempo na mesma conta, para não gastar a cota da Meta em dobro."
+    },
+    {
+      "rule": "VERIFY_PUBLISHER",
+      "severity": "CRITICAL",
+      "description": "Antes de trocar um servidor por outro, conferir se o endereço ou o pacote existe e quem publica. Nome inexistente em npm ou PyPI pode ser registrado por terceiros e receber as credenciais de anúncio."
+    }
+  ]
+}

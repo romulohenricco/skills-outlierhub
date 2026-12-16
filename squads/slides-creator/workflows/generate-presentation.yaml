@@ -1,0 +1,489 @@
+workflow:
+  name: "Slides Creator Generate Presentation"
+  id: "generate-presentation"
+  version: "1.5.0"
+  type: "pipeline"
+  description: >-
+    End-to-end presentation pipeline. All seven phases are now wired into a
+    canonical executable contract with explicit artifact flow, handoff prompts,
+    fail-fast checkpoints, and release gating for the `brand-site` presenter
+    surface.
+  orchestrator: "slide-chief"
+  command: "*create-presentation"
+  total_phases: 7
+  governance_protocol: "docs/catalogo/protocolos/ai-first-governance.md"
+  checkpoint:
+    policy: always_active
+    fail_fast: true
+    max_refinement_loops: 2
+    escalation_target: human_escalation
+  metadata:
+    readiness_target: "M2_complete_mvp"
+    supported_modes:
+      - palco
+      - live
+      - async
+    supported_input_variants:
+      - briefing_only
+      - briefing_plus_source_materials
+      - briefing_plus_reference_assets
+      - youtube_url
+    release_surface: "apps/brand-site"
+    input_branching:
+      - registry_first
+      - reference_first
+    operational_entrypoints:
+      - "@slide-chief"
+      - "*create-presentation"
+      - "*create-from-youtube"
+      - "*review-presentation"
+
+  sequence:
+    - step: youtube_ingest
+      id: youtube_ingest
+      phase: 0
+      phase_name: "YouTube Ingest"
+      agent: slide-chief
+      task: tasks/youtube-to-briefing.md
+      condition: "input_type == 'youtube_url' AND ENABLE_YOUTUBE_ENTRYPOINT == true"
+      creates: youtube_briefing
+      outputs:
+        - youtube-extraction.json
+        - briefing.normalized.json
+      next: reference_intake
+      bypass:
+        when: "input_type != 'youtube_url' OR ENABLE_YOUTUBE_ENTRYPOINT != true"
+        action: skip_to_next
+        note: >-
+          When input_type is not youtube_url or ENABLE_YOUTUBE_ENTRYPOINT is
+          absent or false, the pipeline skips this step entirely and proceeds
+          to briefing_contract for manual/document-based briefing input.
+          This preserves v1 pipeline behavior with zero impact.
+      checkpoint:
+        criteria:
+          - "youtube-extraction.json validates against schemas/contracts/youtube-extraction.schema.json"
+          - "briefing.normalized.json emitted with source_type='youtube'"
+          - "budget cap SLIDES_VIDEO_COST_CAP enforced"
+          - "total processing time <= 5 minutes for 30-minute video"
+        human_review: false
+      notes: >-
+        Conditional YouTube entrypoint. When active, executes the 6-stage
+        youtube-to-briefing pipeline (ingest, transcription, visual extraction,
+        multimodal analysis, adaptation Q&A, briefing generation) and emits
+        briefing.normalized.json that feeds Phase 1 directly, skipping the
+        manual briefing_contract step. Feature-flagged via ENABLE_YOUTUBE_ENTRYPOINT.
+
+    - step: briefing_contract
+      id: briefing
+      phase: 1
+      phase_name: "Briefing Contract"
+      agent: slide-chief
+      task: tasks/normalize-briefing.md
+      condition: "input_type != 'youtube_url' OR ENABLE_YOUTUBE_ENTRYPOINT != true"
+      creates: briefing
+      outputs:
+        - briefing.normalized.json
+        - intake-notes.md
+      next: reference_intake
+      bypass:
+        when: "input_type == 'youtube_url' AND ENABLE_YOUTUBE_ENTRYPOINT == true"
+        action: skip_to_next
+        note: >-
+          When YouTube ingest is active, briefing.normalized.json is already
+          produced by youtube_ingest. This step is skipped to avoid
+          double-processing. The downstream reference_intake step receives
+          the same briefing contract regardless of source.
+      checkpoint:
+        criteria:
+          - "objective and audience resolved"
+          - "mode resolved as palco, live, or async"
+          - "input path works with or without reference_assets"
+          - "output target fixed to brand-site presenter parity"
+        human_review: false
+      notes: >-
+        Resolve delivery mode, aspect ratio, reference_assets presence, and
+        whether intake is briefing-only or reference-driven before any
+        downstream planning starts.
+
+    - step: reference_intake
+      id: reference_intake
+      phase: 2
+      phase_name: "Reference Intake"
+      agent: template-curator
+      task: tasks/create-presentation.md
+      requires: [briefing, youtube_briefing]
+      requires_mode: any
+      creates: reference_intake
+      outputs:
+        - reference-induction-notes.md
+      next: content
+      checkpoint:
+        criteria:
+          - "reference_assets are acknowledged or an explicit registry-first no-op is recorded"
+          - "reference-first intake remains registry-backed"
+          - "reference cues are preserved without taking SSOT away from the briefing contract"
+        human_review: false
+      notes: >-
+        This step always runs. When `reference_assets_count = 0`, it emits an
+        explicit no-op note confirming `registry_first`. When reference assets
+        exist, it emits `reference-induction-notes.md` for downstream content
+        and template work.
+
+    - step: grounded_content
+      id: content
+      phase: 2
+      phase_name: "Grounded Content"
+      agent: content-architect
+      task: tasks/create-presentation.md
+      requires: reference_intake
+      creates: content
+      outputs:
+        - source-bundle.json
+        - deck-outline.md
+        - deck-manifest.json
+      next: visual_strategy
+      checkpoint:
+        criteria:
+          - "source bundle exists"
+          - "outline exists"
+          - "manifest contract is renderer-agnostic"
+          - "palco/live/async constraints are applied before manifest emission"
+          - "reference induction notes are consumed when present"
+        human_review: false
+      notes: >-
+        Preserve reference assets as inspiration or evidence when available,
+        but never let them bypass source grounding. For text-only requests,
+        surface assumptions explicitly instead of improvising hidden facts.
+
+    - step: visual_strategy
+      id: visual_strategy
+      phase: 2
+      phase_name: "Visual Strategy"
+      agent: content-architect
+      task: tasks/create-presentation.md
+      requires: content
+      creates: visual_strategy
+      condition: "ENABLE_VISUAL_GENERATION == true"
+      outputs:
+        - deck-manifest.json
+      next: template
+      bypass:
+        when: "ENABLE_VISUAL_GENERATION != true"
+        action: skip_to_next
+        note: >-
+          When ENABLE_VISUAL_GENERATION is absent or false, the pipeline skips
+          this step entirely. The content step's deck-manifest.json (without
+          visual_strategy fields) flows directly to template_binding. This
+          preserves v1 pipeline behavior with zero impact.
+      checkpoint:
+        criteria:
+          - "every CONTENT slide has visual_strategy with content_type, visual_type, engine, complexity"
+          - "classification uses semantic-classification.yaml rules (Story 2.1)"
+          - "slides with engine=none have visual_strategy.visual_type=none"
+          - "deck-manifest.json schema remains backward-compatible (visual_strategy is additive)"
+          - "TITLE and CLOSING slides default to engine=none unless explicit visual content"
+        human_review: false
+      regression:
+        note: >-
+          v1 regression guarantee: With ENABLE_VISUAL_GENERATION=false (or absent),
+          deck-manifest.json is emitted by the content step without visual_strategy
+          fields. All downstream steps (template, assets, render, qa, release) operate
+          identically to v1. Deck output is byte-identical.
+      notes: >-
+        Inline MVP: content-architect classifies each slide using
+        semantic-classification.yaml (Story 2.1) batch classification prompt.
+        Enriches deck-manifest.json with visual_strategy per slide containing:
+        content_type, visual_type, engine, complexity, estimated_elements.
+        If this step grows beyond 200 LOC, extract to a dedicated
+        visual-strategist agent (per epic scope decision).
+
+    - step: template_binding
+      id: template
+      phase: 3
+      phase_name: "Template Binding"
+      agent: template-curator
+      task: tasks/create-presentation.md
+      requires: [content, visual_strategy]
+      creates: template
+      outputs:
+        - template-selection-summary.md
+      next: assets
+      checkpoint:
+        criteria:
+          - "template provenance captured"
+          - "slide_type aliases normalized before category lookup"
+          - "every slide has template_ref or explicit closest-match fallback"
+          - "reference induction notes are reflected when reference_first is active"
+          - "no blank-slate drift"
+        human_review: false
+      notes: >-
+        `reference_first` changes ranking only. Template provenance remains
+        registry-backed even when screenshots or PPTX references are present.
+
+    - step: asset_resolution
+      id: assets
+      phase: 4
+      phase_name: "Asset Resolution"
+      agent: visual-scout
+      task: tasks/prepare-brand-site-presenter.md
+      requires: template
+      creates: assets
+      outputs:
+        - asset-resolution.json
+      next: render
+      checkpoint:
+        criteria:
+          - "fallback status recorded for every requested asset"
+          - "every requested asset exits as resolved or degraded"
+          - "blocked candidates are rejected before render"
+          - "degraded hero/opening/closing visuals record human checkpoint metadata"
+          - "reference-backed assets preserve provenance through the final asset contract"
+          - "visual anti-patterns are vetoed before render"
+        human_review: false
+      notes: >-
+        Every requested visual must leave this phase as `resolved` or
+        `degraded`. Hero/opening/closing degradations stay explicit and require
+        human checkpoint metadata before render proceeds.
+
+    - step: render_to_brand_site
+      id: render
+      phase: 5
+      phase_name: "Render to brand-site"
+      agent: design-renderer
+      task: tasks/prepare-brand-site-presenter.md
+      requires: assets
+      creates: render
+      outputs:
+        - slides/*.tsx
+        - render-summary.md
+        - brand-site-integration-plan.md
+        - thumbnails/*.png
+      next: qa
+      checkpoint:
+        criteria:
+          - "render output stays manifest-backed"
+          - "shared module and CSS variable contract are explicit"
+          - "deck opens in brand-site surface"
+          - "selected mode constraints remain preserved in rendered output"
+          - "thumbnails exist for every slide"
+        human_review: true
+      notes: >-
+        Render stays manifest-backed. Ratio adaptation is composition-safe and
+        must not rewrite content. Preview and fullscreen presenter parity are
+        both part of the render gate.
+
+    - step: qa_gate
+      id: qa
+      phase: 6
+      phase_name: "Quality Gate"
+      agent: qa-inspector
+      task: tasks/review-presentation.md
+      requires: render
+      creates: qa
+      outputs:
+        - qa/report.json
+      next: release
+      checkpoint:
+        criteria:
+          - "every dimension score >= 7"
+          - "composite score >= 7.5"
+          - "killer items = 0"
+          - "presenter parity checklist passed"
+          - "next_target and refinement iteration are explicit"
+        human_review: true
+      notes: >-
+        Use at most two refinement loops. Route Content/Coherence failures to
+        `content-architect`, Design/GAD/parity/accessibility failures to
+        `design-renderer`, and repeated or mixed-owner failures to
+        `human_escalation`.
+
+    - step: content_refinement
+      id: content_refinement
+      phase: 6
+      phase_name: "Refinement Loop"
+      agent: content-architect
+      task: tasks/create-presentation.md
+      requires: qa
+      creates: refined_content
+      outputs:
+        - source-bundle.json
+        - deck-outline.md
+        - deck-manifest.json
+      next: template
+      checkpoint:
+        criteria:
+          - "content/coherence findings are localized to slide targets"
+          - "iteration count stays below escalation threshold"
+          - "mode constraints remain explicit after content revision"
+        human_review: false
+      notes: >-
+        Trigger only when `qa/report.json.next_target = content-architect`.
+        Re-entry happens at `template_binding` so downstream template, asset,
+        render, and QA effects replay in order.
+
+    - step: design_refinement
+      id: design_refinement
+      phase: 6
+      phase_name: "Refinement Loop"
+      agent: design-renderer
+      task: tasks/prepare-brand-site-presenter.md
+      requires: qa
+      creates: refined_render
+      outputs:
+        - slides/*.tsx
+        - render-summary.md
+        - brand-site-integration-plan.md
+        - thumbnails/*.png
+      next: qa
+      checkpoint:
+        criteria:
+          - "design/gad/parity findings are localized to slide targets"
+          - "iteration count stays below escalation threshold"
+          - "render revision regenerates presenter evidence before rescoring"
+        human_review: false
+      notes: >-
+        Trigger only when `qa/report.json.next_target = design-renderer`.
+        Re-entry happens at `qa_gate` because the visual owner already
+        regenerated the app-surface evidence.
+
+    - step: release_gate
+      id: release
+      phase: 7
+      phase_name: "Release Gate"
+      agent: slide-chief
+      task: tasks/create-presentation.md
+      requires: qa
+      creates: release
+      outputs:
+        - release-summary.md
+      checkpoint:
+        criteria:
+          - "brand-site handoff is explicit"
+          - "deck approved for presentation"
+          - "release remains blocked when qa next_target is not slide-chief"
+        human_review: true
+      notes: >-
+        Release only passes when the QA verdict is explicit, the deck is ready
+        for `brand-site`, and any required human checkpoint is recorded.
+
+    - step: human_escalation
+      id: human_escalation
+      phase: 7
+      phase_name: "Escalation"
+      agent: slide-chief
+      task: tasks/review-presentation.md
+      requires: qa
+      creates: escalation
+      outputs:
+        - escalation-summary.md
+      checkpoint:
+        criteria:
+          - "escalation reason is explicit"
+          - "owner split or loop exhaustion is explicit"
+          - "manual decision is required before workflow resume"
+        human_review: true
+      notes: >-
+        Enter only when the QA contract cannot route to a single owner, the
+        loop cap is exhausted, or a manual decision is required.
+
+    - workflow_end:
+        id: complete
+        action: workflow_complete
+
+  handoff_prompts:
+    youtube_ingest_to_reference_intake:
+      context: "briefing.normalized.json (source_type=youtube), youtube-extraction.json, youtube_source metadata"
+      instruction: "briefing.normalized.json was produced by YouTube ingest pipeline. Proceed with reference intake using the youtube_source.visual_moments as reference cues when available."
+    slide-chief_to_template-curator:
+      context: "briefing.normalized.json, intake-notes.md, mode/aspect constraints, induction_mode, reference_assets presence"
+      instruction: "Emit `reference-induction-notes.md` or an explicit registry-first no-op before grounded content expands."
+    slide-chief_to_content-architect:
+      context: "briefing.normalized.json, intake-notes.md, mode/aspect constraints, reference-induction-notes.md when present"
+      instruction: "Build the grounded source bundle, outline, and partial manifest without inventing unsupported claims."
+    template-curator_to_content-architect:
+      context: "reference-induction-notes.md, briefing.normalized.json, registry constraints"
+      instruction: "Use reference cues to shape grounded content without bypassing evidence or taking SSOT away from the manifest."
+    content-architect_to_visual_strategy:
+      context: "deck-manifest.json (partial), semantic-classification.yaml rules, ENABLE_VISUAL_GENERATION flag"
+      instruction: "Classify each slide's content using batch classification prompt from semantic-classification.yaml. Enrich deck-manifest.json with visual_strategy per slide (content_type, visual_type, engine, complexity, estimated_elements). Do not force visuals on text-only slides."
+    visual_strategy_to_template-curator:
+      context: "deck-manifest.json (enriched with visual_strategy), source-bundle.json, deck-outline.md"
+      instruction: "Bind registry-backed template_ref values. When visual_strategy is present, prefer templates that accommodate the specified visual_type layout. When absent (v1 mode), use standard template binding."
+    content-architect_to_template-curator:
+      context: "source-bundle.json, deck-outline.md, deck-manifest.json, induction mode"
+      instruction: "Bind registry-backed template_ref values for every slide and record provenance plus closest-match fallbacks when required."
+    template-curator_to_visual-scout:
+      context: "deck-manifest.json with template bindings, narrative purpose, image requests, reference hints"
+      instruction: "Resolve each visual through the approved fallback chain and surface degraded outcomes explicitly."
+    visual-scout_to_design-renderer:
+      context: "asset-resolution.json, template-selection-summary.md, deck-manifest.json, brand context"
+      instruction: "Render the deck into the brand-site presenter surface without hiding degraded assets or rewriting manifest intent."
+    design-renderer_to_qa-inspector:
+      context: "slides/*.tsx, render-summary.md, brand-site-integration-plan.md, thumbnails/*.png"
+      instruction: "Score the deck, apply killer items and parity checks, and return the exact refinement target when the release gate must stay blocked."
+    qa-inspector_to_content-architect:
+      context: "qa/report.json, slide_targets, content/coherence findings, refinement iteration count"
+      instruction: "Revise only the documented content/coherence issues, preserve mode constraints, and hand back a manifest-ready content update."
+    qa-inspector_to_design-renderer:
+      context: "qa/report.json, slide_targets, design/gad/parity findings, refinement iteration count"
+      instruction: "Revise only the documented visual/runtime issues, regenerate render evidence, and return immediately to QA."
+    qa-inspector_to_slide-chief:
+      context: "qa/report.json, verdict, blockers, next_target, refinement loop count"
+      instruction: "Approve release only on a pass verdict; otherwise escalate or route the documented refinement target."
+
+  transitions:
+    - from: youtube_ingest
+      to: reference_intake
+      condition: "input_type == 'youtube_url' AND ENABLE_YOUTUBE_ENTRYPOINT == true AND briefing.normalized.json exists"
+    - from: youtube_ingest
+      to: briefing
+      condition: "input_type != 'youtube_url' OR ENABLE_YOUTUBE_ENTRYPOINT != true"
+      note: "Bypass: skip youtube_ingest, fall through to manual briefing_contract"
+    - from: briefing
+      to: reference_intake
+      condition: "briefing.normalized.json exists"
+    - from: reference_intake
+      to: content
+      condition: "reference-induction-notes.md exists or explicit no-op recorded"
+    - from: content
+      to: visual_strategy
+      condition: "deck-manifest.json partial ready AND ENABLE_VISUAL_GENERATION == true"
+    - from: content
+      to: template
+      condition: "deck-manifest.json partial ready AND ENABLE_VISUAL_GENERATION != true"
+    - from: visual_strategy
+      to: template
+      condition: "deck-manifest.json enriched with visual_strategy per slide"
+    - from: template
+      to: assets
+      condition: "template-selection-summary.md exists"
+    - from: assets
+      to: render
+      condition: "asset-resolution.json exists with render-safe final statuses"
+    - from: render
+      to: qa
+      condition: "TSX output and thumbnails exist"
+    - from: qa
+      to: content_refinement
+      condition: "qa/report.json.next_target == 'content-architect' AND qa/report.json.refinement.iteration_count < 2"
+    - from: qa
+      to: design_refinement
+      condition: "qa/report.json.next_target == 'design-renderer' AND qa/report.json.refinement.iteration_count < 2"
+    - from: qa
+      to: release
+      condition: "qa/report.json.verdict == 'pass' AND qa/report.json.next_target == 'slide-chief'"
+    - from: qa
+      to: human_escalation
+      condition: "qa/report.json.verdict == 'fail' OR qa/report.json.next_target == 'human_escalation' OR qa/report.json.refinement.iteration_count >= 2"
+    - from: content_refinement
+      to: template
+      condition: "content revision ready for downstream replay"
+    - from: design_refinement
+      to: qa
+      condition: "render revision ready for rescoring"
+    - from: release
+      to: complete
+      condition: "release-summary.md emitted"
+    - from: human_escalation
+      to: complete
+      condition: "manual gate takes ownership"

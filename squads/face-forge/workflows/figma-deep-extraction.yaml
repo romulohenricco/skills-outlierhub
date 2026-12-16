@@ -1,0 +1,293 @@
+name: figma-deep-extraction
+version: 1.0.0
+title: Figma Deep Extraction — 3-Tier DNA Catalog
+description: |
+  Pipeline completo de extração profunda de um arquivo Figma. Produz 4 artefatos catalogados seguindo padrão 3-Tier. Compatível com Tier 1 (API), Tier 2 (Screenshot) e Tier 3 (Manual).
+agents:
+  lead: style-extractor
+  support: prompt-artist
+  qa: qa-inspector
+id: figma-deep-extraction
+type: legacy
+triggers:
+  - nova referência Figma adicionada a um template
+  - usuário fornece URL Figma para novo projeto
+  - template sem token-catalog certificado
+  - "comando: @iris *extract-figma-deep"
+inputs:
+  figma_url:
+    type: string
+    required: true
+    description: URL completa do arquivo Figma
+    example: https://www.figma.com/design/SEU_FILE_ID/Seu-Arquivo?node-id=0-1
+  project_name:
+    type: string
+    required: true
+    description: Nome do projeto para organizar catálogo
+    example: estilo-teal
+  target_frames:
+    type: array
+    required: false
+    default: []
+    description: Node IDs específicos. Vazio = analisar todos os frames visíveis
+  target_format:
+    type: string
+    required: false
+    default: all
+    options:
+      - "9:16"
+      - "16:9"
+      - "1:1"
+      - youtube_thumb
+      - all
+  extraction_focus:
+    type: string
+    required: false
+    default: full
+    options:
+      - full
+      - colors-only
+      - composition-only
+      - typography-only
+phases:
+  phase_0:
+    name: Setup & Tier Detection
+    agent: style-extractor
+    steps:
+      - id: detect_tier
+        action: Detectar disponibilidade do Figma MCP
+        logic: |
+          if mcp__figma__ available:
+            tier = "TIER_1_API"
+          elif playwright available AND url_is_public(figma_url):
+            tier = "TIER_2_SCREENSHOT"
+          else:
+            tier = "TIER_3_MANUAL"
+      - id: create_catalog_dir
+        action: Criar estrutura de output
+        creates:
+          - catalogs/{project_name}/
+          - catalogs/{project_name}/token-catalog.yaml
+          - catalogs/{project_name}/style-dna-profile.md
+          - catalogs/{project_name}/prompt-library.yaml
+          - catalogs/{project_name}/replication-guide.md
+      - id: init_certification
+        action: Inicializar checklist de certificação
+        checklist: figma-extraction-certification.md
+  phase_1:
+    name: Foundation Tokens — Primitivos
+    agent: style-extractor
+    task: extract-figma-deep
+    focus: TIER 1 do 3-tier architecture
+    step_1_colors:
+      name: Color Primitives
+      tier_1_method: mcp__figma__get_file_styles → fills, strokes, gradients
+      tier_2_method: playwright screenshot → visual color analysis
+      output_key: color_primitives
+      certification_check: BLOCO 2 do checklist
+    step_2_typography:
+      name: Typography Primitives
+      tier_1_method: mcp__figma__get_file_styles → text styles
+      tier_2_method: visual font analysis from screenshot
+      output_key: typography_primitives
+      certification_check: BLOCO 3 do checklist
+    step_3_layout:
+      name: Spacing & Layout Primitives
+      tier_1_method: mcp__figma__get_file_nodes → frame dimensions, padding, grid
+      tier_2_method: proportional analysis from screenshot
+      output_key: spacing_primitives
+      certification_check: BLOCO 4 do checklist
+  phase_2:
+    name: Semantic Tokens — Intenção
+    agent: style-extractor
+    focus: TIER 2 do 3-tier architecture
+    step_4_lighting:
+      name: Lighting Semantic
+      method: visual analysis + layer inspection
+      output_key: lighting_semantic
+      certification_check: BLOCO 5 do checklist
+    step_5_composition:
+      name: Composition Semantic
+      tier_1_extra: mcp__figma__get_file_nodes → layer tree, blend modes
+      tier_2_method: visual layer counting and analysis
+      output_key: composition_semantic
+      certification_check: BLOCO 4 do checklist
+    step_6_mood:
+      name: Mood Semantic
+      method: holistic visual analysis
+      output_key: mood_semantic
+      certification_check: BLOCO 7 do checklist
+  phase_3:
+    name: Component Tokens — Consumo
+    agent: style-extractor + prompt-artist
+    focus: TIER 3 do 3-tier architecture
+    step_7_prompts:
+      name: Prompt Library Generation
+      agent_primary: style-extractor
+      agent_support: prompt-artist
+      method: Muse gera prompts para cada formato usando Foundation + Semantic tokens
+      output_key: prompt_library
+      formats:
+        - "9:16"
+        - "16:9"
+        - "1:1"
+        - youtube_thumb
+        - story_4:5
+    step_8_anti_patterns:
+      name: Anti-Patterns Catalog
+      method: Derivar anti-patterns dos semantic tokens
+      output_key: anti_patterns
+  phase_4:
+    name: Artifact Generation
+    agent: style-extractor
+    description: Gerar os 4 artefatos finais
+    artifacts:
+      token_catalog:
+        file: catalogs/{project_name}/token-catalog.yaml
+        format: yaml
+        sections:
+          - extraction_meta
+          - color_primitives
+          - typography_primitives
+          - spacing_primitives
+          - lighting_semantic
+          - composition_semantic
+          - mood_semantic
+          - prompt_library
+          - format_adaptations
+          - anti_patterns
+      style_dna_profile:
+        file: catalogs/{project_name}/style-dna-profile.md
+        format: markdown
+        description: Human-readable com tabelas, ASCII diagrams e exemplos
+        sections:
+          - Essência Visual (resumo executivo)
+          - Paleta de Cores (tabela visual + hex)
+          - Iluminação (diagrama ASCII do setup)
+          - Composição (grid diagram)
+          - Tipografia (hierarquia visual)
+          - Efeitos Especiais
+          - Expressão do Sujeito
+          - Anti-Patterns
+      prompt_library:
+        file: catalogs/{project_name}/prompt-library.yaml
+        format: yaml
+        description: Plug-and-play — copy/paste para ComfyUI
+        sections:
+          - Por formato (9:16, 16:9, 1:1, thumb, story)
+          - Por variação (com objeto aspiracional, silhueta, portrait limpo)
+          - Parâmetros de geração por pipeline
+          - Negative prompts base e por situação
+      replication_guide:
+        file: catalogs/{project_name}/replication-guide.md
+        format: markdown
+        description: Guia passo-a-passo para replicação fiel
+        sections:
+          - 1. Setup de iluminação (passo a passo)
+          - 2. Construção de composição em camadas
+          - 3. Paleta exata com usos
+          - 4. Tipografia e posicionamento
+          - 5. Efeitos especiais e overlays
+          - 6. Checklist de replicação
+          - 7. Variações aprovadas
+          - 8. O que NUNCA alterar (DNA core)
+  phase_5:
+    name: Certification Gate
+    agent: qa-inspector + style-extractor
+    certification:
+      checklist: figma-extraction-certification.md
+      min_score: 6
+      ideal_score: 8
+    gate_decisions:
+      CERTIFIED:
+        condition: score >= 8.0
+        action: Marcar catalog como CERTIFIED, notificar Muse
+        status_update: "catalogs/{project_name}/ → STATUS: CERTIFIED"
+      PARTIAL:
+        condition: 6.0 <= score < 8.0
+        action: Marcar catalog como PARTIAL, documentar campos estimados
+        note: Geração possível mas com disclaimer de precisão
+      FAIL:
+        condition: score < 6.0
+        action: Tentar upgrade de tier OU solicitar input adicional ao usuário
+        escalate: true
+outputs:
+  primary: catalogs/{project_name}/
+  files_generated: 4
+  certification: figma-extraction-certification.md
+integration:
+  templates:
+    description: Templates em templates/ devem referenciar o catalog
+    pattern: "figma_catalog_ref: catalogs/{project_name}/token-catalog.yaml"
+  generation_workflow:
+    description: unified-generation consome o catalog
+    hook: Se template tem figma_catalog_ref → Iris carrega catalog antes de gerar
+  mcp_required:
+    tier_1:
+      mcp: mcp__figma__
+      status: NOT CONFIGURED — @devops *add-mcp framelink-figma-mcp
+      impact: Sem este MCP, máximo Tier 2 (60% precision)
+    tier_2:
+      mcp: mcp__playwright__
+      status: AVAILABLE
+      precision: ~60%
+notes:
+  - Este workflow é ativado automaticamente quando template tem figma_url sem catalog
+  - Catalog CERTIFIED tem validade de 30 dias — re-extrair se Figma mudou
+  - Múltiplos projetos coexistem em catalogs/ — cada um na sua subpasta
+  - Adicionar Figma MCP via @devops para máxima precisão
+workflow:
+  id: figma-deep-extraction
+  name: figma-deep-extraction
+  version: 1.0.0
+  description: |
+    Pipeline completo de extração profunda de um arquivo Figma. Produz 4 artefatos catalogados seguindo padrão 3-Tier. Compatível com Tier 1 (API), Tier 2 (Screenshot) e Tier 3 (Manual).
+  type: legacy
+  sequence:
+    - step: phase-0
+      id: phase-0
+      phase: 1
+      phase_name: Setup & Tier Detection
+      agent: style-extractor
+      action: execute_setup-tier-detection
+      next: phase-1
+    - step: phase-1
+      id: phase-1
+      phase: 2
+      phase_name: Foundation Tokens — Primitivos
+      agent: style-extractor
+      action: extract-figma-deep
+      next: phase-2
+    - step: phase-2
+      id: phase-2
+      phase: 3
+      phase_name: Semantic Tokens — Intenção
+      agent: style-extractor
+      action: execute_semantic-tokens-inten-o
+      next: phase-3
+    - step: phase-3
+      id: phase-3
+      phase: 4
+      phase_name: Component Tokens — Consumo
+      agent: forge-lead
+      action: execute_component-tokens-consumo
+      next: phase-4
+    - step: phase-4
+      id: phase-4
+      phase: 5
+      phase_name: Artifact Generation
+      agent: style-extractor
+      action: execute_gerar-os-4-artefatos-finais
+      next: phase-5
+    - step: phase-5
+      id: phase-5
+      phase: 6
+      phase_name: Certification Gate
+      agent: forge-lead
+      action: execute_certification-gate
+    - workflow_end:
+        id: complete
+        action: workflow_complete
+  handoff_prompts:
+    style-extractor_to_forge-lead: Handoff context from style-extractor to forge-lead. Preserve outputs, risks, and open decisions.
+    forge-lead_to_style-extractor: Handoff context from forge-lead to style-extractor. Preserve outputs, risks, and open decisions.

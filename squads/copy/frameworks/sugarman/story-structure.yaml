@@ -1,0 +1,46 @@
+# The Sugarman Story Structure - Joe Sugarman
+# Extracted from: squads/copy/agents/joe-sugarman.md
+# Category: narrative
+
+name: "The Sugarman Story Structure"
+category: narrative
+origin: "Joe Sugarman's storytelling approach"
+command: "*story"
+
+philosophy: |
+  A story holds the reader's attention and creates an emotional bond
+  between the reader and the story.
+
+structure:
+  hook:
+    purpose: "Open with something unexpected"
+    instruction: "Start with intrigue, surprise, or a pattern interrupt"
+    example: "I was standing in {{place}} when {{unexpected event}}..."
+
+  problem:
+    purpose: "Show the pain your product solves"
+    instruction: "Make them feel the problem"
+    example: "My eyes were squinting against the bright sun..."
+
+  discovery:
+    purpose: "How you found the solution"
+    instruction: "Share the journey - it builds credibility"
+    example: "That's when a friend handed me {{product}}..."
+
+  solution:
+    purpose: "Present the product as the hero"
+    instruction: "Show how it solves the problem"
+    example: "The moment I tried it, everything changed..."
+
+  proof:
+    purpose: "Demonstrate that it works"
+    instruction: "Testimonials, demonstrations, data"
+    example: "We let complete strangers try {{product}} and recorded what they said..."
+
+  offer:
+    purpose: "Make the proposition"
+    instruction: "Clear, compelling, valuable"
+
+  call:
+    purpose: "Ask for the action"
+    instruction: "Specific, easy, urgent"

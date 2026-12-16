@@ -1,0 +1,52 @@
+# ============================================================================
+# Video Loop Brief Template
+# ============================================================================
+#
+# Standard structure for a video background loop briefing.
+# Filled during the INTAKE phase by loop-chief.
+#
+# Usage: copy this template and fill in the fields for each loop.
+# ============================================================================
+
+brief:
+  id: "loop-{timestamp}"
+  created_at: ""
+
+  # Visual style of the loop
+  # Values: particles | water | smoke | cityscape | abstract | nature | tech | nebula
+  style: ""
+
+  # Desired atmosphere/mood
+  # Examples: calm, energetic, mysterious, futuristic, organic, dramatic
+  mood: ""
+
+  # Color palette (list of hex colors or color names)
+  # Example: ["#0A0F1C", "#1E3A5F", "#00D4FF"]
+  colors: []
+
+  # Predominant motion type
+  # Examples: floating, flowing, pulsing, drifting, orbiting, rising
+  motion_type: ""
+
+  # Camera movement
+  # Values: static | orbit | drift | push
+  # Default: static
+  camera: "static"
+
+  # Page type where the loop will be used
+  # Values: hero | section | footer | internal
+  page_type: ""
+
+  # Quality/cost tier
+  # Values: premium | standard | budget | auto
+  # "auto" selects tier based on page_type (see tier-config.yaml)
+  tier: "auto"
+
+  # Number of loops to generate with this brief
+  quantity: 1
+
+  # Visual reference URL (optional)
+  reference_url: ""
+
+  # Additional notes for the designer
+  notes: ""

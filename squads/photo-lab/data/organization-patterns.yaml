@@ -1,0 +1,54 @@
+# Organization Patterns for Photo Lab Organizer
+# Referenced by: agents/organizer.md
+# Version: 1.0.0
+
+patterns:
+  by_date:
+    id: "ORG-DATE"
+    structure: "{YYYY}/{MM}-{MonthName}/{DD}/"
+    example: "2025/01-January/15/"
+    description: "Organize by date hierarchy (year/month/day)"
+
+  by_person:
+    id: "ORG-PERSON"
+    structure: "{PersonName}/"
+    example: "Bia/"
+    description: "Organize by recognized person (requires face-map.json)"
+    fallback: "Unknown/"
+
+  by_category:
+    id: "ORG-CATEGORY"
+    structure: "{Category}/"
+    example: "Portraits/"
+    description: "Organize by visual classification category"
+    fallback: "Uncategorized/"
+
+  by_event:
+    id: "ORG-EVENT"
+    structure: "{EventName}/"
+    example: "Viagem-Praia/"
+    description: "Organize by detected event (requires manual or metadata-based event tagging)"
+
+  combined_date_category:
+    id: "ORG-DATE-CAT"
+    structure: "{YYYY}/{MM}-{MonthName}/{Category}/"
+    example: "2025/01-January/Portraits/"
+    description: "Date hierarchy with category sub-folders"
+
+  combined_date_person:
+    id: "ORG-DATE-PERSON"
+    structure: "{YYYY}/{MM}-{MonthName}/{PersonName}/"
+    example: "2025/01-January/Bia/"
+    description: "Date hierarchy with person sub-folders"
+
+  combined_full:
+    id: "ORG-FULL"
+    structure: "{YYYY}/{MM}-{MonthName}/{Category}/{PersonName}/"
+    example: "2025/01-January/Portraits/Bia/"
+    description: "Full hierarchy: date > category > person"
+
+defaults:
+  pattern: "combined_date_category"
+  create_unknown_folders: true
+  preserve_originals: true
+  dry_run_first: true

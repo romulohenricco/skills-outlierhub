@@ -1,0 +1,50 @@
+# Rename Patterns for Photo Lab Organizer
+# Referenced by: agents/organizer.md
+# Version: 1.0.0
+
+patterns:
+  by_event:
+    id: "RN-EVENT"
+    format: "{Event}_{seq:03d}.{ext}"
+    example: "Viagem-Praia_001.jpg"
+    description: "Rename by event name with sequence number"
+
+  by_date:
+    id: "RN-DATE"
+    format: "{YYYY}-{MM}-{DD}_{HHmm}_{seq:03d}.{ext}"
+    example: "2025-01-15_1430_001.jpg"
+    description: "Rename by date and time with sequence"
+
+  by_person:
+    id: "RN-PERSON"
+    format: "{Person}_{seq:03d}.{ext}"
+    example: "Bia_001.jpg"
+    description: "Rename by recognized person with sequence"
+
+  by_category:
+    id: "RN-CATEGORY"
+    format: "{Category}_{seq:03d}.{ext}"
+    example: "Portrait_001.jpg"
+    description: "Rename by visual classification category"
+
+  by_date_category:
+    id: "RN-DATE-CAT"
+    format: "{YYYY}-{MM}-{DD}_{Category}_{seq:03d}.{ext}"
+    example: "2025-01-15_Portrait_001.jpg"
+    description: "Date prefix with category"
+
+  by_date_person:
+    id: "RN-DATE-PERSON"
+    format: "{YYYY}-{MM}-{DD}_{Person}_{seq:03d}.{ext}"
+    example: "2025-01-15_Bia_001.jpg"
+    description: "Date prefix with person name"
+
+defaults:
+  pattern: "by_date_category"
+  preserve_extension: true
+  lowercase_extension: true
+  collision_strategy: "append_sequence"
+  dry_run_first: true
+
+# VETO: Never rename without classification data
+# VETO: Never execute without dry-run preview and user approval

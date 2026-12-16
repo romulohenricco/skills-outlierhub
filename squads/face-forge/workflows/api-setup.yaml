@@ -1,0 +1,73 @@
+# Workflow: API Setup (100% Cloud)
+# Validacao de APIs → teste de endpoints → health report
+
+name: api-setup
+description: "Setup cloud: validar API keys → testar endpoints → health report"
+version: "2.0.0"
+
+steps:
+  - id: check-env-vars
+    agent: setup-engineer
+    description: "Verificar variaveis de ambiente (.env)"
+    elicit: false
+    blocking: true
+    checks:
+      required:
+        - GEMINI_API_KEY
+      optional:
+        - XAI_API_KEY
+        - FAL_KEY
+        - PIAPI_API_KEY
+        - OPENROUTER_API_KEY
+
+  - id: test-gemini
+    agent: setup-engineer
+    description: "Testar Gemini Native API (required)"
+    depends_on: [check-env-vars]
+    blocking: true
+    test: "GET https://generativelanguage.googleapis.com/v1beta/models (cabeçalho x-goog-api-key: $GEMINI_API_KEY)"
+    expected: "HTTP 200 + models array"
+
+  - id: test-xai
+    agent: setup-engineer
+    description: "Testar xAI/Grok Imagine API (optional)"
+    depends_on: [check-env-vars]
+    blocking: false
+    condition: "$XAI_API_KEY is set"
+    test: "GET https://api.x.ai/v1/models with Bearer token"
+
+  - id: test-fal
+    agent: setup-engineer
+    description: "Testar fal.ai/Kling API (optional)"
+    depends_on: [check-env-vars]
+    blocking: false
+    condition: "$FAL_KEY is set"
+
+  - id: test-piapi
+    agent: setup-engineer
+    description: "Testar PiAPI Face Swap (optional)"
+    depends_on: [check-env-vars]
+    blocking: false
+    condition: "$PIAPI_API_KEY is set"
+
+  - id: test-openrouter
+    agent: setup-engineer
+    description: "Testar OpenRouter fallback (optional)"
+    depends_on: [check-env-vars]
+    blocking: false
+    condition: "$OPENROUTER_API_KEY is set"
+
+  - id: health-report
+    agent: setup-engineer
+    description: "Gerar health report matrix"
+    depends_on: [test-gemini, test-xai, test-fal, test-piapi, test-openrouter]
+    blocking: true
+
+  - id: test-generation
+    task: generate-image-gemini.md
+    agent: prompt-artist
+    description: "Teste de geracao rapida (1K, flash) para validar pipeline"
+    depends_on: [health-report]
+    elicit: true
+    blocking: false
+    condition: "test-gemini.status == 'OK'"

@@ -1,0 +1,54 @@
+optimization_rules:
+  description: "Empirically validated optimization rules. All agents and scripts MUST respect these."
+
+  resolution:
+    rule: "NEVER downscale original resolution"
+    rationale: "4K makes a difference on Mac Retina displays. Compress via codec/CRF, not resolution."
+    applies_to:
+      - scripts/web-optimize.sh
+      - tasks/optimize-web.md
+      - checklists/video-quality-gate.md
+
+  loop_integrity:
+    rule: "Perfect loop = ZERO friction"
+    rationale: "Ping-pong (forward+reverse) and crossfade are perceptible. Unacceptable."
+    policy: |
+      1. Native first-last-frame (same image) = perfect loop. Use it.
+      2. If model does not support first-last-frame = keep full video without hacking.
+      3. NEVER use ping-pong (reverse trick).
+      4. Crossfade ONLY as last resort AND ONLY if imperceptible (< 0.3s, test visually).
+    applies_to:
+      - scripts/loop-process.sh
+      - tasks/process-loop.md
+      - agents/loop-processor.md
+
+  file_size:
+    rule: "Two distinct limits"
+    limits:
+      web_serve: "< 5MB (ideal < 2MB) for serving via CDN"
+      repo_storage: "< 50MB per file (GitHub warns above this, blocks above 100MB)"
+    applies_to:
+      - checklists/video-quality-gate.md
+      - tasks/optimize-web.md
+
+  codec_preservation:
+    rule: "Do not re-encode an efficient codec into an inferior one"
+    rationale: "AV1 is already more efficient than H.264. Re-encoding AV1 to H.264 INCREASES file size."
+    policy: |
+      1. Detect original codec with ffprobe before re-encoding.
+      2. If already AV1 and size is acceptable: DO NOT re-encode. Copy.
+      3. If H.264 and needs compression: use CRF 26 preset slow.
+      4. VP9/WebM: generate ONLY if original is not AV1.
+    applies_to:
+      - scripts/web-optimize.sh
+      - tasks/optimize-web.md
+
+  compression:
+    rule: "CRF 26 with preset slow is the sweet spot"
+    rationale: "Empirically tested. Reduces size without visible quality loss."
+    values:
+      h264_crf: 26
+      h264_preset: slow
+      vp9_crf: 33
+    applies_to:
+      - scripts/web-optimize.sh

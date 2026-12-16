@@ -1,0 +1,129 @@
+{
+  "name": "@megabrain/media-buyer-squad",
+  "version": "2.0.0",
+  "description": "Multi-Agent Paid Traffic System - 4 agents, 18 skills, 47 frameworks from 5 industry experts for Meta Ads, Google Ads, and performance marketing",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./lib/index.js",
+      "require": "./lib/index.js",
+      "types": "./lib/index.d.ts"
+    },
+    "./agents/*": {
+      "import": "./agents/*.md",
+      "require": "./agents/*.md"
+    },
+    "./skills/*": {
+      "import": "./skills/*",
+      "require": "./skills/*"
+    },
+    "./mcp": {
+      "import": "./mcp/index.js",
+      "require": "./mcp/index.js"
+    },
+    "./config": {
+      "import": "./config/index.js",
+      "require": "./config/index.js"
+    }
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "agents/",
+    "skills/",
+    "config/",
+    "mcp/",
+    "data/",
+    "tasks/",
+    "templates/",
+    "checklists/",
+    "scripts/",
+    "README.md",
+    "ARCHITECTURE.md"
+  ],
+  "bin": {
+    "media-buyer-squad": "./bin/cli.js",
+    "mbs": "./bin/cli.js"
+  },
+  "scripts": {
+    "validate": "node scripts/validate-squad.js",
+    "prepublishOnly": "npm run validate"
+  },
+  "keywords": [
+    "media-buyer",
+    "paid-traffic",
+    "meta-ads",
+    "facebook-ads",
+    "google-ads",
+    "roas",
+    "performance-marketing",
+    "trafego-pago",
+    "ai-agents",
+    "multi-agent",
+    "claude",
+    "anthropic",
+    "jeremy-haynes",
+    "alex-hormozi",
+    "dsl-revolution"
+  ],
+  "author": {
+    "name": "Thiago Finch",
+    "organization": "BILHON / SynkraAI"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/romulohenricco/mega-brain"
+  },
+  "homepage": "https://github.com/romulohenricco/mega-brain/tree/main/squads/media-buyer-squad",
+  "bugs": {
+    "url": "https://github.com/romulohenricco/mega-brain/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/sdk": ">=0.20.0"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/sdk": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0",
+    "yaml": "^2.3.4",
+    "glob": "^10.3.10"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0"
+  },
+  "squad": {
+    "id": "media-buyer-squad",
+    "agents": 4,
+    "skills": 18,
+    "frameworks": 47,
+    "experts": [
+      "Jeremy Haynes",
+      "Brian Moncada",
+      "Alex Hormozi",
+      "Brandon Carter",
+      "Jordan Stupar"
+    ]
+  },
+  "mcp": {
+    "required": [
+      "exa",
+      "context7"
+    ],
+    "optional": [
+      "meta-pixel",
+      "playwright"
+    ],
+    "custom": [
+      "meta-ads"
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+# Market Trends 2026 — Dashboard & BI Landscape
+# Source: docs/research/2026-03-26-dashboard-design-playbook/05-spy-players-trends.md (Eixo 3)
+# Extracted: 2026-03-27
+
+agentic_bi:
+  description: >
+    Shift from self-service BI (user builds dashboard) to agentic BI
+    (AI builds dashboard for the user). The dashboard of the future is
+    not a product you build — it is an artifact that an agent generates,
+    updates, and interprets for you. The product is the agent, not the dashboard.
+  evidence:
+    - Businesses using AI agents grew 340% between 2023-2025
+    - Oracle launched Agent ROI dashboard (Mar 2026) measuring time saved, cost reduction, productivity gains per agent
+    - Dashboard agents are AI components that create, modify, and manage dashboards via natural language commands instead of drag-and-drop
+    - XenonStack documents "Agentic AI for Data Visualization" as enterprise practice
+  term_coined: "2026"
+
+embedded_analytics:
+  market_size:
+    - source: Precedence Research
+      value_2025: "$23.41B"
+      projection: "$100.98B (2035)"
+      cagr: "15.74%"
+    - source: SNS Insider
+      value_2025: "$67.24B"
+      projection: "$200.19B (2033)"
+      cagr: null
+    - source: Fortune Business Insights
+      value_2025: "$22.93B"
+      projection: "$74.98B (2032)"
+      cagr: "18.4%"
+    - source: MRFR
+      value_2025: "$47.57B"
+      projection: "$159.25B (2035)"
+      cagr: "12.84%"
+    - source: IMARC Group
+      value_2025: null
+      projection: "N/A (2033)"
+      cagr: null
+  consensus: "Market between $23B-67B in 2025, growing 13-18% CAGR"
+  key_insight: >
+    Embedded analytics is the largest growth wave in BI. The dashboard
+    leaves the BI tool and goes inside the customer's product.
+
+nl_to_dashboard:
+  bi_market_size: "$38.15B (2025) -> $56.28B (2030)"
+  fastest_growth_segment: "AI-powered analytics"
+  players:
+    - name: ThoughtSpot Spotter
+      approach: "Search-first + proactive AI"
+      status: "Live, enterprise"
+    - name: Databricks AI/BI
+      approach: "Conversational creation + exploration"
+      status: "Live"
+    - name: Google Looker + Gemini
+      approach: "Conversational analytics + formula gen"
+      status: "Live"
+    - name: Tableau + Einstein Copilot
+      approach: "Generative AI dashboards"
+      status: "Live"
+    - name: Metabase Metabot
+      approach: "Chat with data"
+      status: "Live (add-on $100/mo)"
+    - name: Wren AI
+      approach: "Open-source generative BI"
+      status: "Open-source"
+    - name: Bold BI AI Copilot
+      approach: "NL -> charts + visuals"
+      status: "Live"
+    - name: Luzmo IQ
+      approach: "Embedded AI analytics for SaaS"
+      status: "Live"
+    - name: PandasAI
+      approach: "Python-native NL analytics"
+      status: "Open-source"
+
+proactive_insights:
+  description: "AI that alerts and surfaces insights without being asked"
+  evidence:
+    - "ThoughtSpot Spotter proactively suggests insights, explains trends, recommends next questions"
+    - "Mixpanel AI anomaly detection detects significant changes automatically and alerts"
+    - "AI anomaly detection is table-stakes in 2026 (Mixpanel, Amplitude, Metabase Metabot, Datadog)"
+
+dying_patterns:
+  - pattern: "Drag-and-drop dashboard builders (manual)"
+    replacement: "AI/NL-to-dashboard"
+  - pattern: "Dashboard as separate page"
+    replacement: "Embedded analytics inside the product"
+  - pattern: "Per-seat rigid pricing"
+    replacement: "Usage-based pricing with generous free tiers"
+  - pattern: "BI tools requiring SQL or extensive training"
+    replacement: "Natural language interfaces"
+  - pattern: "Dashboard as standalone component/business"
+    replacement: "Platform-hosted (Tremor->Vercel, Streamlit->Snowflake, Airplane->shutdown, June->Amplitude)"
+
+market_sizing:
+  dashboard_software:
+    value_2025: "$6.88B"
+    value_2026: "$7.88B"
+    cagr: "14.5%"
+  bi_market:
+    value_2025: "$38.15B"
+    value_2030: "$56.28B"
+  embedded_analytics:
+    range_2025: "$23B-67B"
+    cagr_range: "13-18%"
+
+unfilled_gaps:
+  - id: design_to_monetize
+    gap: "Dashboard Design -> Deploy -> Monetize (full cycle)"
+    evidence: "No player does design + build + embed + monetize"
+    opportunity: "Platform that takes you from design to revenue"
+  - id: operational_pme
+    gap: "Operational Dashboard for SMBs (non-tech)"
+    evidence: "All players focus on devs, data teams, or enterprise"
+    opportunity: "Operational dashboard for 50-200 people without technical stack"
+  - id: context_aware_agent
+    gap: "Dashboard Agent with business context"
+    evidence: "Current agents are generic (SQL, charts)"
+    opportunity: "Agent that understands the business (processes, goals, KPIs) and generates contextual dashboards"
+  - id: whitelabel_infra
+    gap: "White-label dashboard-as-infrastructure"
+    evidence: "Embedded exists (Metabase, Luzmo) but expensive and complex"
+    opportunity: "Simple infra for SaaS to add dashboards to their product"

@@ -1,0 +1,164 @@
+name: face-forge-squad
+version: "3.0.0"
+slashPrefix: face-forge
+title: "Face Forge - AI Portrait, Cover & Video Production (100% Cloud)"
+description: "Squad especializado em retratos profissionais, capas de cursos estilo Netflix, thumbnails YouTube e video clips usando Gemini (Nano Banana) + Grok Imagine + Kling O1 + PiAPI. 100% cloud, zero GPU local."
+author: "AIOS Team"
+icon: "🔥"
+type: specialist
+
+independence: true
+independence_details: |
+  100% cloud — sem dependencias locais:
+  - GEMINI_API_KEY (required) — imagens via Gemini
+  - XAI_API_KEY (optional) — video via Grok Imagine
+  - FAL_KEY (optional) — animacao via Kling O1
+  - PIAPI_API_KEY (optional) — face swap
+  - Conexao internet
+
+dependencies:
+  required:
+    - name: GEMINI_API_KEY
+      description: "Google AI Studio API key para geracao de imagens via Gemini"
+      get_at: "https://aistudio.google.com/apikey"
+    - name: Internet Connection
+      description: "Todas as APIs sao cloud-based"
+  optional:
+    - name: XAI_API_KEY
+      description: "xAI API key para video text-to-video via Grok Imagine"
+      get_at: "https://console.x.ai/"
+    - name: FAL_KEY
+      description: "fal.ai API key para Kling O1 image-to-video + upscale/bg removal"
+      get_at: "https://fal.ai/dashboard/keys"
+    - name: PIAPI_API_KEY
+      description: "PiAPI key para face swap"
+      get_at: "https://piapi.ai"
+    - name: OPENROUTER_API_KEY
+      description: "Fallback para Gemini via OpenRouter"
+      get_at: "https://openrouter.ai/keys"
+    - name: Node.js
+      version: ">=18.0"
+      description: "Para scripts utilitarios"
+
+environment:
+  required:
+    - name: GEMINI_API_KEY
+      description: "Google AI Studio API key"
+  optional:
+    - name: XAI_API_KEY
+      description: "xAI/Grok Imagine API key"
+    - name: FAL_KEY
+      description: "fal.ai API key (Kling O1)"
+    - name: PIAPI_API_KEY
+      description: "PiAPI face swap key"
+    - name: OPENROUTER_API_KEY
+      description: "Gemini fallback via OpenRouter"
+    - name: BATCH_OUTPUT_DIR
+      description: "Diretorio de output para batch generation"
+      default: "./output"
+
+workspace_integration:
+  level: none
+  rationale: >-
+    Face Forge produz assets criativos cloud-first e nao depende de
+    artefatos canonicos de business/produto em `workspace/`.
+
+agents:
+  - forge-lead       # Vulcan — Squad Lead & Cloud Pipeline Architect
+  - setup-engineer   # Foundry — API Configuration & Health Engineer
+  - prompt-artist    # Muse — Prompt Artist & Image Forger
+  - qa-inspector     # Lens — Quality & Fidelity Inspector (image + video)
+  - style-extractor  # Iris — Style DNA Extractor & Visual Analyst
+
+tasks:
+  # API Setup & Health: validate-apis e test-endpoints sao comandos do setup-engineer, sem arquivo em tasks/
+  # Intake
+  - intake-questionnaire-v3
+  # Generation (by format)
+  - generate-image-gemini      # NEW — Gemini Native/OpenRouter
+  - generate-via-api           # Router → Gemini
+  - generate-portrait
+  - generate-cover
+  - generate-thumbnail
+  - generate-video             # NEW — Grok Imagine text-to-video
+  - animate-image              # NEW — Kling O1 image-to-video
+  # Batch & Production
+  - batch-generate
+  # Editing & Post
+  - edit-via-api               # Gemini edit + fal.ai upscale/bg
+  - face-swap-cloud            # PiAPI
+  # Style Management
+  - manage-styles
+  # Style DNA Extraction
+  - extract-style-dna
+  - extract-youtube-thumb
+  - extract-figma-style
+  - extract-figma-deep
+  - create-from-reference
+  # Visual References
+  - detect-visual-pattern
+  - load-visual-references
+  - build-prompt-from-catalog
+  # Quality Assurance
+  - quality-check
+
+templates:
+  - cinematica-colagem-premium
+  - portrait-split-teal-gold
+  - modulo-epico-fire
+
+checklists:
+  - output-quality-checklist
+  - figma-extraction-certification
+
+data:
+  - style-presets
+  - prompt-quickref
+  - thumbnail-psychology
+  - netflix-cover-anatomy
+  - component-catalog
+  - visual-references-schema
+  - pattern-registry
+  - figma-token-catalog.template
+
+workflows:
+  - api-setup                  # Setup: validar API keys + endpoints
+  - cloud-generation           # Pipeline principal 100% cloud
+  - unified-generation         # Fluxo unificado (qualquer rosto + estilo)
+  - figma-deep-extraction      # Extracao 3-tier certificada
+
+catalogs:
+  # Projetos com DNA Visual certificado
+  # Adicionar apos executar: @iris *extract-figma-deep
+  # Estrutura: catalogs/{project-name}/ — 4 artefatos por projeto
+
+mcp_requirements:
+  available:
+    - mcp__playwright__
+  missing:
+    - mcp: mcp__figma__
+      install: "@devops *add-mcp framelink-figma-mcp"
+      impact: "Sem este MCP: maximo Tier 2 (~60% precision). Com ele: Tier 1 (100%)"
+
+tags:
+  - gemini
+  - nano-banana
+  - grok-imagine
+  - kling-o1
+  - cloud-native
+  - video-generation
+  - face-identity
+  - portrait
+  - netflix-cover
+  - youtube-thumbnail
+  - ai-image-generation
+  - face-swap
+  - piapi
+  - scds-framework
+  - style-dna
+  - style-extraction
+  - figma
+  - creative-reference
+  - 3-tier-tokens
+  - figma-extraction
+  - token-catalog

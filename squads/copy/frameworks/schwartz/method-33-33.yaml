@@ -1,0 +1,47 @@
+# Framework: The 33:33 Method
+# Author: Eugene Schwartz
+# Source: Personal Work System
+# Command: *exercise-timer
+
+name: "The 33:33 Method"
+category: "productivity"
+origin: "Eugene Schwartz - Personal Work System"
+frequency: "Daily - metodo de trabalho pessoal"
+command: "*exercise-timer"
+
+principle: |
+  Trabalhe em blocos de 33:33 minutos, ate 3 horas por dia.
+  O que conta e a intensidade, nao a duracao.
+
+setup:
+  time: "9:00 AM precisamente"
+  days: "Segunda a Sexta"
+  duration: "3 horas totais (6 sessoes)"
+  tool: "Timer de cozinha simples"
+  environment: "Mesma cadeira, mesma mesa, mesmo local"
+
+inviolable_rules:
+  rule_1: "NUNCA levantar da cadeira durante os 33:33"
+  rule_2: "Apenas DUAS opcoes: trabalhar no copy OU fazer nada"
+  rule_3: "PERMITIDO: beber cafe, olhar janela, rabiscar, reclamar"
+  rule_4: "PROIBIDO: qualquer outra atividade"
+  rule_5: "Quando tocar: parar INSTANTANEAMENTE (mesmo no meio da palavra)"
+
+science: |
+  - 33 minutos: Tempo suficiente para vencer resistencia e entrar em flow
+  - Mecanismo: Tedio forcado eventualmente leva ao engajamento natural
+
+boredom_protocol: |
+  Se o tedio vier, fique na cadeira e releia o copy.
+  Uma frase acaba chamando atencao, e o trabalho comeca por ela.
+
+application: |
+  EXERCICIO DO TIMER 33:33:
+
+  1. Configure um timer para 33 minutos e 33 segundos
+  2. Sente na mesma cadeira, mesa, local
+  3. Regras inviolaveis:
+     - NUNCA levante da cadeira
+     - Duas opcoes: trabalhar OU fazer nada
+     - Quando tocar: pare INSTANTANEAMENTE
+  4. Repita 6x para 3 horas de trabalho intenso

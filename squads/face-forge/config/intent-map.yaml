@@ -1,0 +1,337 @@
+# Face Forge Squad — Intent Map
+# ==========================================
+# Mapeia linguagem natural → parâmetros de geração.
+# O sistema usa catálogos como TEMPLATE DE POSICIONAMENTO,
+# não como clonagem. Criatividade é controlada por creative_freedom.
+#
+# PRINCIPIO CENTRAL:
+#   catalog = ESTRUTURA (onde face fica, zonas de texto, densidade de elementos)
+#   style   = EXPRESSAO  (cores, energia, era, mood — pode ser completamente novo)
+#
+# creative_freedom: 0.0=exato, 0.5=inspirado, 1.0=criação do zero
+
+version: "1.0"
+
+# ──────────────────────────────────────────────────────────────────
+# DIMENSOES SEMANTICAS
+# Cada dimensão é detectada independentemente via keywords.
+# ──────────────────────────────────────────────────────────────────
+
+dimensions:
+
+  # ── ENERGIA / AGRESSIVIDADE ──────────────────────────────────────
+  energy:
+    explosive:
+      keywords: ["agressivo", "agressivos", "agressividade", "explosivo", "brutal",
+                 "intenso", "intensidade", "hardcore", "violento", "radical", "raw",
+                 "aggressive", "explosive", "intense", "brutal", "punchy"]
+      modifiers:
+        contrast_boost: 1.3
+        saturation_boost: 1.2
+        shadow_depth: "extreme"
+        bloom_intensity: "high"
+        expression_override: "determined-aggressive"
+
+    high:
+      keywords: ["impactante", "forte", "poderoso", "power", "strong",
+                 "dinâmico", "energético", "ativo", "confiante",
+                 "powerful", "dynamic", "confident", "bold"]
+      modifiers:
+        contrast_boost: 1.1
+        expression_override: "powerful-confident"
+
+    premium:
+      keywords: ["premium", "luxo", "luxury", "sofisticado", "elegante",
+                 "exclusivo", "high-end", "refinado", "classy",
+                 "sophisticated", "elegant", "exclusive"]
+      modifiers:
+        contrast_boost: 1.0
+        saturation_boost: 0.9
+        expression_override: "calm-confident"
+
+    minimal:
+      keywords: ["minimalista", "limpo", "clean", "minimal", "simples",
+                 "sutil", "subtle", "suave", "delicado"]
+      modifiers:
+        contrast_boost: 0.8
+        element_density: "low"
+
+  # ── ERA VISUAL / ESTÉTICA ─────────────────────────────────────────
+  era:
+    futuristic:
+      keywords: ["futurista", "futuro", "tech", "tecnológico", "tecnologia",
+                 "cyber", "cyberpunk", "sci-fi", "digital", "neon", "glitch",
+                 "futuristic", "cyberpunk", "technological", "neural", "AI", "IA"]
+      catalog_hint: "estilo-teal"
+      palette_family: "teal-cool"
+      style_descriptors:
+        - "teal electric rim light"
+        - "near-black background"
+        - "digital glitch overlay"
+        - "scan-lines"
+        - "cyber-neon glow"
+
+    action_movie:
+      keywords: ["ação", "acao", "épico", "epico", "cinema", "filme", "blockbuster",
+                 "explosão", "explosao", "fire", "fogo", "action", "epic",
+                 "GTA", "thriller", "aventura", "adventure"]
+      catalog_hint: "estilo-fogo"
+      palette_family: "fire-warm"
+      style_descriptors:
+        - "fire backlight from below"
+        - "near-black background"
+        - "ember particles"
+        - "dramatic extreme shadows"
+        - "cinematic epic scale"
+
+    editorial:
+      keywords: ["editorial", "magazine", "revista", "fashion", "mode",
+                 "lifestyle", "instagram", "estudio", "studio"]
+      catalog_hint: null
+      palette_family: "neutral-dark"
+      style_descriptors:
+        - "studio rim light"
+        - "clean dark background"
+        - "editorial photography"
+
+    premium_dark:
+      keywords: ["escuro", "dark", "noturno", "night", "shadow",
+                 "noir", "mysterious", "misterioso", "sombrio"]
+      catalog_hint: "estilo-teal"
+      palette_family: "dark-cinematic"
+
+  # ── PALETA / ILUMINAÇÃO ───────────────────────────────────────────
+  palette:
+    fire:
+      keywords: ["vermelho", "laranja", "fogo", "fire", "quente", "warm",
+                 "brasa", "ember", "explosão", "orange", "amber", "âmbar",
+                 "calor", "heat", "inferno"]
+      palette_family: "fire-warm"
+      colors:
+        primary: "#FF6030"
+        rim_light: "#FF8800"
+        background: "#050505"
+        temperature: "warm"
+
+    teal_cool:
+      keywords: ["teal", "azul", "cyan", "frio", "cool", "gelo", "neon",
+                 "elétrico", "electrico", "electric", "blue", "aqua"]
+      palette_family: "teal-cool"
+      colors:
+        primary: "#00C8E8"
+        rim_light: "#00E5FF"
+        background: "#050508"
+        temperature: "cool"
+
+    purple_neon:
+      keywords: ["roxo", "purple", "violeta", "lilás", "neon-roxo",
+                 "synthwave", "retrowave", "vapor"]
+      palette_family: "neon-purple"
+      colors:
+        primary: "#9B30FF"
+        rim_light: "#CC66FF"
+        background: "#05000A"
+        temperature: "cool"
+
+    gold:
+      keywords: ["dourado", "gold", "ouro", "luxo-quente", "luxurious",
+                 "rico", "wealthy", "money", "dinheiro"]
+      palette_family: "gold-premium"
+      colors:
+        primary: "#FFD700"
+        rim_light: "#FFA500"
+        background: "#0A0800"
+        temperature: "warm"
+
+    monochrome:
+      keywords: ["preto e branco", "black and white", "monocromático",
+                 "monochrome", "bw", "pb", "cinza", "gray", "grey"]
+      palette_family: "monochrome"
+      colors:
+        primary: "#FFFFFF"
+        rim_light: "#CCCCCC"
+        background: "#000000"
+        temperature: "neutral"
+
+  # ── FORMATO ───────────────────────────────────────────────────────
+  format:
+    youtube_thumb:
+      keywords: ["youtube", "thumb", "thumbnail", "miniaturas", "miniatura",
+                 "capa youtube", "vídeo", "video", "canal"]
+      format_id: "youtube_thumb"
+      resolution: "1280x720"
+      composition: "face 60% frame, close-up, extreme contrast"
+      workflow: "instantid_portrait_thumb"
+
+    vertical_cover:
+      keywords: ["capa", "cover", "9:16", "vertical", "story", "stories",
+                 "curso", "course", "módulo", "modulo", "aula"]
+      format_id: "9_16_vertical"
+      resolution: "1080x1920"
+      composition: "upper-center portrait, text zones top and bottom"
+      workflow: "instantid_sdxl"
+
+    square:
+      keywords: ["quadrado", "square", "instagram", "feed", "1:1", "post"]
+      format_id: "1_1_square"
+      resolution: "1080x1080"
+      composition: "centered portrait, face dominant"
+      workflow: "instantid_sdxl"
+
+    horizontal:
+      keywords: ["horizontal", "banner", "16:9", "landscape", "wide",
+                 "linkedin", "twitter", "header"]
+      format_id: "16_9_horizontal"
+      resolution: "1920x1080"
+      composition: "subject right-third, space left for text"
+      workflow: "instantid_sdxl"
+
+  # ── MODO CRIATIVO ─────────────────────────────────────────────────
+  creative_mode:
+    # Usa catálogo como template (posicionamento, zones, densidade)
+    # mas LIVRE para criar paleta/estética nova
+    template_only:
+      keywords: ["posicionamento", "estrutura", "layout", "template",
+                 "baseado em", "inspirado", "como referência", "referência de posição"]
+      creative_freedom: 0.4
+      use_catalog_for: ["composition", "subject_position", "text_zones", "element_density"]
+      free_to_change: ["colors", "lighting", "era", "mood", "special_elements"]
+
+    # Combinação de múltiplos estilos
+    remix:
+      keywords: ["misto", "mistura", "combinando", "remix", "fusão",
+                 "misture", "combine", "blend", "fusão de estilos"]
+      creative_freedom: 0.6
+      behavior: "mix elements from multiple catalogs"
+
+    # Criação totalmente original — sem catálogo
+    original:
+      keywords: ["do zero", "from scratch", "original", "novo", "inventar",
+                 "cria algo novo", "sem referência", "freestyle", "autoral",
+                 "criar do zero", "completamente novo", "inédito"]
+      creative_freedom: 1.0
+      use_catalog_for: []
+      behavior: "Generate entirely from style descriptors, no catalog constraint"
+
+    # Cópia próxima do estilo (ainda com variação de sujeito/cena)
+    close_reference:
+      keywords: ["igual", "mesmo estilo", "exatamente", "clone do estilo",
+                 "replicar", "exato", "idêntico a"]
+      creative_freedom: 0.15
+      use_catalog_for: ["composition", "colors", "lighting", "elements", "mood"]
+
+
+# ──────────────────────────────────────────────────────────────────
+# COMPOSIÇÃO DE POSICIONAMENTO (independente de estilo)
+# Estes templates definem ONDE as coisas ficam, não COMO são.
+# ──────────────────────────────────────────────────────────────────
+composition_templates:
+
+  portrait_upper:
+    description: "Sujeito na parte superior, texto abaixo — padrão cursos"
+    face_vertical_pct: 25
+    face_horizontal: "center"
+    subject_height_pct: 60
+    text_zone_top: true
+    text_zone_bottom: true
+    element_density: "medium"
+
+  portrait_fullframe:
+    description: "Sujeito dominando o frame — thumbnail agressivo"
+    face_vertical_pct: 15
+    face_horizontal: "center"
+    subject_height_pct: 80
+    text_zone_top: false
+    text_zone_bottom: true
+    element_density: "high"
+
+  portrait_offset:
+    description: "Sujeito deslocado — espaço para texto lateral"
+    face_vertical_pct: 20
+    face_horizontal: "right"
+    subject_height_pct: 70
+    text_zone_left: true
+    element_density: "low"
+
+  multi_subject:
+    description: "Múltiplos sujeitos — capa épica tipo GTA"
+    primary_face_pct: 20
+    secondary_subjects: "lower-half"
+    element_density: "extreme"
+
+  closeup:
+    description: "Close-up extremo — thumbnail punchy"
+    face_vertical_pct: 5
+    face_size_pct: 80
+    element_density: "minimal"
+    text_zone: "minimal-corners"
+
+
+# ──────────────────────────────────────────────────────────────────
+# ELEMENTO DE DENSIDADE (quantos elementos por formato)
+# ──────────────────────────────────────────────────────────────────
+element_allocation:
+
+  youtube_thumb:
+    max_elements: 3
+    required: ["face", "background-lighting"]
+    optional: ["text-minimal", "single-object"]
+    avoid: ["glitch-overlay", "multiple-subjects", "complex-scene"]
+    rule: "Face dominant, max 3 words if text, extreme contrast"
+
+  9_16_capa:
+    max_elements: 6
+    required: ["face", "background", "text-title", "rim-light"]
+    optional: ["environment-layer", "overlay-fx", "particles", "object"]
+    rule: "Multi-layer allowed, text at top and bottom, subject upper-center"
+
+  9_16_modulo:
+    max_elements: 4
+    required: ["face", "background", "text-module-label", "text-title"]
+    optional: ["particles", "rim-accent"]
+    avoid: ["complex-background", "multiple-subjects"]
+    rule: "Cleaner than capa. Face dominant. Label top, title bottom."
+
+  1_1_square:
+    max_elements: 3
+    required: ["face", "background-lighting"]
+    optional: ["text-minimal", "rim-overlay"]
+    rule: "Simple and punchy. Face 75%+ of frame."
+
+  16_9_horizontal:
+    max_elements: 5
+    required: ["face", "background", "text-title"]
+    optional: ["environment-layer", "text-subtitle"]
+    rule: "Subject right-third. Text lives left. Breathing room."
+
+
+# ──────────────────────────────────────────────────────────────────
+# MAPEAMENTO CATÁLOGO → USO COMO TEMPLATE
+# ──────────────────────────────────────────────────────────────────
+catalog_as_template:
+
+  estilo-teal:
+    composition_reference: "portrait_upper"
+    structural_rules:
+      - "Face em ~25% do topo, centralizado"
+      - "Zonas de texto: 10% topo + 10% rodapé"
+      - "Ambiente no mid-ground a 65-70% opacidade"
+      - "Sujeito ocupa 65% da altura"
+    can_override:
+      - "Paleta de cores (teal → fire, teal → purple, etc.)"
+      - "Era visual (futurista → épico, futurista → premium)"
+      - "Elementos especiais (glitch → partículas, glitch → nada)"
+      - "Temperatura de iluminação (cool → warm)"
+
+  estilo-fogo:
+    composition_reference: "portrait_upper"
+    structural_rules:
+      - "Sujeito em 15-50% da altura"
+      - "Fire zone em 75%+ para baixo"
+      - "Logo/texto no centro entre sujeito e cena"
+      - "Cena de ação na metade inferior"
+    can_override:
+      - "Tipo de fogo (laranja → roxo, laranja → branco-frio)"
+      - "Número de sujeitos (multi → single)"
+      - "Tipo de cena (explosão → cidade, explosão → mar)"
+      - "Tom emocional (agressivo → determinado → calmo)"

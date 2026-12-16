@@ -23,6 +23,12 @@ inbox/*
 !inbox/.gitkeep
 !inbox/README.md
 
+# --- Squad outputs (per-user, generated) ---
+/outputs/
+/output/
+/.bench-repos/
+squads/media-buyer-squad/mcp/mcp-config.json
+
 # --- Logs (keep scaffolding only) ---
 logs/*
 !logs/.gitkeep

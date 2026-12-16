@@ -1,0 +1,195 @@
+# MEGABRAIN pack metadata (required by squad-schema — added 2026-04-28 chore/ci-gate-fixes)
+pack:
+  name: "dashboard-design"
+  version: "3.0.0"
+  description: "Squad completo para transformar qualquer repositorio tecnico em uma dashboard comercializavel. 26 agentes em 6 tiers, 6 quality gates, pipeline de 6 fases. Baseado no Dashboard Design Playbook v1.0..."
+  icon: "📦"
+
+name: dashboard-design
+version: 3.0.0
+type: product-squad
+tested: false
+updated_at: "2026-03-27"
+short-title: Dashboard Design
+description: >-
+  Squad completo para transformar qualquer repositorio tecnico em uma
+  dashboard comercializavel. 26 agentes em 6 tiers, 6 quality gates,
+  pipeline de 6 fases. Baseado no Dashboard Design Playbook v1.0 (Ebillion)
+  + Wave 2 (NN/g, MDPI, Linear) + Spy Squad (18 players, 6 gaps, 10 benchmarks).
+  13 reference data files. Science-backed principles.
+author: Ebillion · Playbook de Produto
+
+core_principle: >-
+  Uma dashboard comercial NUNCA expoe dados crus. Ela expoe interpretacoes
+  comprimidas de dados — scores, indices, ratios, status visuais.
+  O dado tecnico existe no backend; a dashboard mostra o SIGNIFICADO.
+
+three_second_rule: >-
+  O usuario precisa saber o "estado geral do sistema" em 3 segundos olhando
+  o topo da dashboard. Se precisar rolar, calcular, ou ler um paragrafo
+  para entender — voce falhou na hierarquia visual.
+
+tiers:
+  tier-0:
+    name: Orchestration
+    agents:
+      - dashboard-chief
+      - gate-keeper
+  tier-1:
+    name: Diagnosis & Vision
+    phase: "01 — Repository Audit & Data Inventory"
+    duration: "1-3 dias"
+    agents:
+      - repo-scanner
+      - output-visionary
+      - domain-translator
+      - question-definer
+  tier-2:
+    name: Market Intelligence
+    phase: "02 — Market Research & Competitive Benchmarking"
+    duration: "3-7 dias"
+    agents:
+      - benchmark-hunter
+      - jtbd-decoder
+      - persona-builder
+  tier-3:
+    name: Architecture & Design
+    phase: "03 — Metric Design & KPI Architecture + 04 — Design & Prototyping"
+    duration: "7-14 dias"
+    agents:
+      - kpi-architect
+      - chart-selector
+      - color-semanticist
+      - ia-designer
+      - component-specifier
+      - semantic-layer-architect
+      - anomaly-detector
+  tier-4:
+    name: Build
+    phase: "05 — Development & Data Integration"
+    duration: "7-21 dias"
+    agents:
+      - ui-craftsman
+      - frontend-builder
+      - data-pipeline-eng
+      - accessibility-auditor
+  tier-5:
+    name: Launch & Validation
+    phase: "06 — Launch & Growth Loop"
+    duration: "continuo"
+    agents:
+      - usability-tester
+      - performance-tester
+      - growth-strategist
+      - screenshot-marketer
+      - cta-architect
+      - embed-strategist
+
+quality_gates:
+  - id: GATE-01
+    phase: "01"
+    question: "Temos dados suficientes para montar pelo menos 5 metricas de valor de negocio?"
+    blocking: true
+    validators: [gate-keeper, domain-translator]
+  - id: GATE-02
+    phase: "02"
+    question: "Sabemos exatamente o que o usuario precisa decidir ao olhar essa dashboard?"
+    blocking: true
+    validators: [gate-keeper, jtbd-decoder]
+  - id: GATE-03
+    phase: "03"
+    question: "Cada numero exibido tem nome claro, formula validada e threshold de acao definido?"
+    blocking: true
+    validators: [gate-keeper, kpi-architect]
+  - id: GATE-04
+    phase: "04"
+    question: "5 usuarios responderam 3 perguntas de negocio em menos de 30 segundos cada?"
+    blocking: true
+    validators: [gate-keeper, usability-tester]
+  - id: GATE-05
+    phase: "05"
+    question: "Dashboard carrega em menos de 2s, todos os dados estao corretos, nenhum numero quebra?"
+    blocking: true
+    validators: [gate-keeper, performance-tester]
+  - id: GATE-06
+    phase: "06"
+    question: "Usuario ve valor em menos de 5 min no onboarding e sabe o que fazer com cada metrica?"
+    blocking: true
+    validators: [gate-keeper, growth-strategist]
+
+design_principles:
+  - id: P01
+    name: "North Star → Supporting → Diagnostic"
+    rule: "1 numero gigante + 3-5 medios + resto em drill-down"
+    enforced_by: [kpi-architect, ia-designer]
+  - id: P02
+    name: "Dados tecnicos sao engine, nao cockpit"
+    rule: "Se precisa explicacao tecnica, nao deveria estar na dashboard"
+    enforced_by: [output-visionary, domain-translator]
+  - id: P03
+    name: "Cores sao semantica, nao estetica"
+    rule: "Verde=bom, Amarelo=atencao, Vermelho=acao, Cinza=inativo, Azul=info"
+    enforced_by: [color-semanticist]
+  - id: P04
+    name: "Screenshot-ready"
+    rule: "1280x800 em fundo branco, sem contexto, faz sentido?"
+    enforced_by: [screenshot-marketer]
+  - id: P05
+    name: "Densidade consciente"
+    rule: "Max 6-8 above the fold, Miller 7±2, F-pattern"
+    enforced_by: [ia-designer, component-specifier]
+  - id: P06
+    name: "Acao, nao observacao"
+    rule: "Cada critico tem CTA: Ver detalhes, Corrigir agora, Notificar equipe"
+    enforced_by: [cta-architect]
+
+prohibited:
+  - "Pie chart com mais de 4 categorias"
+  - "Graficos 3D"
+  - "Area chart com series que se cruzam"
+  - "Dual Y-axis sem justificativa forte"
+  - "Animacoes que servem apenas como decoracao"
+  - "Expor dado tecnico cru na interface"
+  - "Numero sem pergunta de negocio definida"
+
+stack:
+  mvp: "Next.js 16 + shadcn/ui + Tremor + React Query + Recharts + Supabase + Vercel"
+  charts: {primary: "Recharts v3", premium: "Tremor", advanced: "D3.js", declarative: "Observable Plot"}
+  realtime: {polling: "React Query + SWR", streaming: "WebSocket + SSE"}
+  export: "html2canvas + jsPDF (frontend) | Puppeteer (backend)"
+  design: "Figma (tokens + handoff + Dev Mode)"
+  analytics: "PostHog (session replay + feature flags + A/B)"
+  foundation: "shadcn/ui (80K stars, copy-paste model)"
+
+market_context:
+  embedded_analytics: "$23-67B (2025), CAGR 13-18%"
+  dashboard_software: "$6.88B → $7.88B (2026)"
+  bi_market: "$38.15B (2025) → $56.28B (2030)"
+  paradigm_shift: "self-service BI → agentic BI (AI builds the dashboard)"
+  confirmed_gaps: 6
+
+metadata:
+  version: "3.0.0"
+  upgraded_at: "2026-03-27"
+  pro_stats:
+    agents: 26
+    agents_upgraded: 4
+    tiers: 6
+    quality_gates: 6
+    design_principles: 6
+    science_backed_principles: 8
+    prohibited_patterns: 7
+    phases: 6
+    tasks: 6
+    procedures: 3
+    workflows: 2
+    reference_data_files: 13
+    competitive_players_analyzed: 18
+    visual_benchmarks: 10
+    market_gaps_confirmed: 6
+    skills_from_research: 15
+
+# Workspace Integration (Wave 1 — Roundtable RT-INV-001 2026-04-04)
+workspace_integration:
+  level: none
+  rationale: "Squad é framework-agnostic, sem dependência de business context"

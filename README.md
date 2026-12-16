@@ -54,12 +54,12 @@ secao [Chaves de API necessarias](#chaves-de-api-necessarias)).
 
 ## Instalacao
 
-O Mega Brain e distribuido como um repositorio privado, por convite. Voce clona,
+O Mega Brain e gratuito para uso, nos termos da [LICENSE](LICENSE). Voce clona,
 instala as dependencias, configura as chaves e ja pode usar.
 
 ```bash
 # 1. Clone o repositorio
-git clone <url-do-repositorio> mega-brain
+git clone https://github.com/romulohenricco/mega-brain.git mega-brain
 cd mega-brain
 
 # 2. Instale as dependencias Node
@@ -98,6 +98,16 @@ Todos rodam dentro do Claude Code, no diretorio do projeto.
 Fluxo tipico: `/ingest` o seu material -> `/process-jarvis` para extrair o
 conhecimento -> `/conclave` para decidir com base nele. Veja o
 [QUICK-START.md](QUICK-START.md) para o passo a passo completo.
+
+---
+
+## Squads e skills por tema
+
+Alem do nucleo, o repositorio traz 21 squads e as skills de apoio para copywriting, pesquisa,
+SEO e GEO, anuncios, conteudo, ETL, storytelling, design, video e audiovisual. Cada squad tem
+uma porta de entrada, como `/ads-audit` ou `/deep-research`. O indice por tema, com requisitos e
+cuidados, fica em [docs/catalogo/README.md](docs/catalogo/README.md). O material de
+terceiros segue a licenca de origem, listada em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 

@@ -1,0 +1,384 @@
+# Figma Token Catalog — Template Base
+# Padrão: 3-Tier Token Architecture
+#
+# USO: Copiar para catalogs/{project-name}/token-catalog.yaml
+# PREENCHIDO POR: Iris (style-extractor) via task extract-figma-deep
+# CONSUMIDO POR: Muse (prompt-artist), Vulcan (forge-lead)
+
+# ─────────────────────────────────────────────────────
+# META — Cabeçalho de Certificação
+# ─────────────────────────────────────────────────────
+extraction_meta:
+  project_name: ""
+  figma_url: ""
+  figma_file_key: ""            # apenas Tier 1
+  frames_analyzed: []
+  extracted_by: "iris"
+  extraction_date: ""
+  tier_used: "TIER_1 | TIER_2 | TIER_3"
+  completeness_score: 0.0       # 0-10
+  estimated_values: []          # campos com valor "~hex" (Tier 2/3)
+  confirmed_values: []          # campos com valor exato (Tier 1)
+  certified: false
+  ready_for_generation: false
+  next_extraction_date: ""      # validade: 30 dias
+
+
+# ─────────────────────────────────────────────────────
+# TIER 1 — FOUNDATION TOKENS (PRIMITIVOS)
+# Valores absolutos. Sem semântica. A matéria-prima.
+# ─────────────────────────────────────────────────────
+
+# 1.1 Cores Primitivas
+color_primitives:
+
+  backgrounds:
+    base: ""                    # ex: "#050508"
+    elevated: ""                # ex: "#0A0A12"
+    card: ""                    # ex: "#111118"
+    surface: ""
+
+  primary_family:
+    default: ""
+    light: ""
+    dark: ""
+    muted: ""
+
+  accent_cold:
+    default: ""                 # ex: "#00C8E8"
+    glow: ""                    # ex: "#4DD9F5"
+    dim: ""                     # ex: "#007A94"
+    opacity_overlay: ""         # ex: "rgba(0, 200, 232, 0.15)"
+
+  accent_warm:
+    default: ""                 # ex: "#F5A623"
+    glow: ""                    # ex: "#FFB870"
+    dim: ""                     # ex: "#7A4010"
+    opacity_overlay: ""         # ex: "rgba(245, 166, 35, 0.15)"
+
+  text:
+    primary: ""                 # ex: "#FFFFFF"
+    secondary: ""               # ex: "#CCCCCC"
+    muted: ""                   # ex: "#888888"
+    accent: ""                  # ex: "#FFB870" para labels de módulo
+
+  gradients:
+    - name: ""
+      type: "linear | radial | angular"
+      from: ""
+      to: ""
+      angle: ""                 # graus (linear)
+      position: ""              # coordenada (radial)
+
+  special_colors: []            # cores únicas não categorizadas
+
+
+# 1.2 Tipografia Primitiva
+typography_primitives:
+
+  families:
+    primary: ""                 # ex: "Inter"
+    display: ""                 # ex: "Bebas Neue"
+    secondary: ""               # ex: "Montserrat"
+    monospace: ""               # se presente
+
+  weights_used: []              # ex: [300, 400, 600, 700, 900]
+
+  sizes:
+    display: ""                 # ex: "48px"
+    h1: ""                      # ex: "32px"
+    h2: ""                      # ex: "24px"
+    h3: ""                      # ex: "18px"
+    label: ""                   # ex: "12px"
+    body: ""                    # ex: "16px"
+    caption: ""                 # ex: "11px"
+
+  tracking:                     # letter-spacing
+    display: ""                 # ex: "-0.02em"
+    h1: ""
+    label: ""                   # ex: "0.15em"
+    body: ""
+
+  line_height:
+    display: ""
+    h1: ""
+    body: ""
+
+  text_effects:
+    - type: ""                  # "glow | shadow | outline"
+      color: ""
+      blur: ""
+      offset: ""
+
+
+# 1.3 Espaçamento e Layout Primitivo
+spacing_primitives:
+
+  frame_dimensions:
+    width: 0
+    height: 0
+    aspect_ratio: ""            # ex: "9:16"
+
+  grid:
+    type: ""                    # "column | row | none"
+    columns: 0
+    gutter: ""
+    margin: ""
+
+  padding:
+    frame_top: ""
+    frame_right: ""
+    frame_bottom: ""
+    frame_left: ""
+    text_zone_top_pct: 0        # % do topo para texto
+    text_zone_bottom_pct: 0     # % do rodapé para texto
+
+  subject_position:
+    face_vertical_pct: 0        # % da altura onde está o rosto (ex: 30 = top 30%)
+    face_horizontal: ""         # "center | left-third | right-third"
+    subject_height_pct: 0       # % da altura total que o sujeito ocupa (ex: 55)
+    subject_width_pct: 0        # % da largura total
+
+  safe_zones:
+    no_overlap_top_pct: 0       # rosto NUNCA abaixo desta % do topo
+    no_overlap_bottom_pct: 0    # rosto NUNCA acima desta % do rodapé
+
+
+# ─────────────────────────────────────────────────────
+# TIER 2 — SEMANTIC TOKENS (INTENÇÃO)
+# O porquê de cada primitivo.
+# ─────────────────────────────────────────────────────
+
+# 2.1 Iluminação Semântica
+lighting_semantic:
+
+  style: ""                     # "rim-split | backlight | studio | cinematic | neon"
+  overall_temperature: ""       # "cool-dominant | warm-dominant | balanced"
+
+  source_primary:
+    direction: ""               # "left | right | top | back | front | side-left"
+    color_ref: ""               # token de color_primitives (ex: "accent_cold.default")
+    hex_value: ""               # valor direto
+    temperature_k: 0
+    intensity: ""               # "soft | medium | hard | extreme"
+    spread: ""                  # "focused | wide | diffuse"
+
+  source_secondary:
+    direction: ""
+    color_ref: ""
+    hex_value: ""
+    temperature_k: 0
+    intensity: ""
+    spread: ""
+
+  separation:
+    rim_light: false
+    rim_color_ref: ""
+    rim_hex: ""
+    rim_thickness: ""           # "thin | medium | thick"
+    background_separation: ""   # "none | subtle | clear | dramatic"
+
+  shadows:
+    style: ""                   # "minimal | natural | dramatic | noir"
+    color: ""
+    opacity: ""
+
+  bloom:
+    present: false
+    intensity: ""               # "none | subtle | medium | high"
+    color_ref: ""
+
+  catchlights:
+    present: false
+    shape: ""                   # "point | ring | rectangle"
+    color: ""
+
+
+# 2.2 Composição Semântica
+composition_semantic:
+
+  layout_type: ""               # "centered | rule-of-thirds | collage | split | environmental"
+  depth_layers: 0
+
+  layers:
+    - order: 0                  # ordem numérica (0 = mais atrás)
+      type: ""                  # "background | environment | subject-secondary | subject-primary | overlay | fx | text"
+      description: ""
+      blend_mode: ""            # "normal | screen | multiply | overlay | soft-light"
+      opacity_min: 0
+      opacity_max: 0
+      notes: ""
+
+  negative_space: ""            # "minimal | balanced | generous"
+  framing: ""                   # "tight-crop | medium | wide | environmental"
+  balance: ""                   # "symmetric | asymmetric | dynamic"
+
+  special_elements:
+    - type: ""                  # "glitch | scan-lines | ui-mockup | particle-embers | haze | bokeh"
+      blend_mode: ""
+      intensity: ""
+      color: ""
+      placement: ""
+
+
+# 2.3 Mood Semântico
+mood_semantic:
+
+  primary: ""                   # "powerful | elegant | playful | serious | mysterious | energetic"
+  energy_level: ""              # "calm | moderate | high | explosive"
+  tone: ""                      # "professional | casual | dramatic | luxurious | raw | aspirational"
+  era: ""                       # "modern | retro | futuristic | timeless | modern-futuristic"
+  market_position: ""           # "premium | professional | casual | underground"
+
+  emotional_intent: ""          # Frase que descreve a emoção central
+
+  visual_references:
+    - ""                        # ex: "Dune — poster cinematográfico"
+    - ""                        # ex: "Cyberpunk editorial"
+
+  subject_expression:
+    gaze: ""                    # "direct-camera | aspirational-upward | contemplative | profile"
+    expression: ""              # "confident-calm | determined | pensive | energetic"
+    body_language: ""           # "open | leaning-forward | crossed-arms | gesturing"
+
+
+# ─────────────────────────────────────────────────────
+# TIER 3 — COMPONENT TOKENS (CONSUMO)
+# Prontos para uso no pipeline de geração.
+# ─────────────────────────────────────────────────────
+
+# 3.1 Prompt Library
+prompt_library:
+
+  base_style_descriptor: ""    # Descriptor curto que captura a essência
+
+  by_format:
+    9_16_vertical:
+      positive: ""
+      negative: ""
+      params:
+        resolution: "1080x1920"
+        steps: 0
+        cfg: 0.0
+        sampler: ""
+        denoise: 1.0
+
+    16_9_horizontal:
+      positive: ""
+      negative: ""
+      params:
+        resolution: "1920x1080"
+        steps: 0
+        cfg: 0.0
+        sampler: ""
+
+    youtube_thumb:
+      positive: ""
+      negative: ""
+      params:
+        resolution: "1280x720"
+        steps: 0
+        cfg: 0.0
+        sampler: ""
+
+    1_1_square:
+      positive: ""
+      negative: ""
+      params:
+        resolution: "1024x1024"
+        steps: 0
+        cfg: 0.0
+        sampler: ""
+
+    story_4_5:
+      positive: ""
+      negative: ""
+      params:
+        resolution: "1080x1350"
+        steps: 0
+        cfg: 0.0
+        sampler: ""
+
+  by_variation:
+    with_aspirational_object:
+      description: ""           # ex: "Com carro/relógio no plano médio"
+      positive_addition: ""
+      object_description: ""
+
+    silhouette:
+      description: ""           # ex: "Figura em contraluz — sem face swap"
+      positive_addition: ""
+
+    clean_portrait:
+      description: ""           # ex: "Apenas sujeito + fundo simplificado"
+      positive_addition: ""
+
+  pipeline_recommendation: ""   # "InstantID | PuLID-Flux | ACE++"
+  fallback_pipeline: ""
+
+  negative_base: ""             # Negative comum a todos os formatos
+
+  param_adjustments_by_pipeline:
+    InstantID:
+      steps: 0
+      cfg: 0.0
+      notes: ""
+    PuLID_Flux:
+      steps: 0
+      cfg: 0.0
+      notes: ""
+    ACE_plus:
+      steps: 0
+      cfg: 0.0
+      notes: ""
+
+
+# 3.2 Format Adaptations
+format_adaptations:
+
+  9_16_vertical:
+    composition_notes: ""
+    text_placement: ""
+    subject_scale_adjustment: ""
+    background_notes: ""
+
+  16_9_horizontal:
+    composition_notes: ""
+    text_placement: ""
+    subject_position_adjustment: ""
+    background_notes: ""
+
+  youtube_thumb:
+    composition_notes: ""
+    text_guidelines: ""
+    simplification: ""          # o que remover vs. 9:16
+
+  1_1_square:
+    composition_notes: ""
+    crop_strategy: ""
+    simplification: ""
+
+  story_4_5:
+    composition_notes: ""
+    crop_from_9_16: ""
+
+
+# 3.3 Anti-Patterns Catalog
+anti_patterns:
+  - element: ""
+    why_wrong: ""
+    correction: ""
+    severity: ""                # "critical | major | minor"
+
+
+# 3.4 Replication Essentials
+replication_essentials:
+  dna_core:                     # O que NÃO pode mudar para manter o DNA
+    - ""
+
+  permitted_variations:         # O que pode variar sem perder o estilo
+    - ""
+
+  quality_gates:                # Verificações antes de aprovar o output
+    - check: ""
+      how_to_verify: ""

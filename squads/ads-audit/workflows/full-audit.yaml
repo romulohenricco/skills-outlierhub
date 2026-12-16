@@ -1,0 +1,79 @@
+name: full-audit
+description: "Full multi-platform ads audit with 6 parallel agents"
+version: "1.0.0"
+
+steps:
+  - id: context-intake
+    agent: ads-chief
+    description: "Coletar contexto do usuario: industria, spend, objetivo, plataformas"
+    elicit: true
+    blocking: true
+
+  - id: data-collection
+    agent: ads-chief
+    description: "Coletar dados da conta (exports, screenshots, metricas)"
+    depends_on: [context-intake]
+    elicit: true
+    blocking: true
+
+  - id: detect-business-type
+    agent: ads-chief
+    description: "Detectar tipo de negocio e plataformas ativas"
+    depends_on: [data-collection]
+    blocking: true
+
+  - id: audit-google
+    agent: audit-google
+    description: "Google Ads 74-check audit (Conversion, Waste, Structure, Keywords, Ads, Settings)"
+    depends_on: [detect-business-type]
+    blocking: false
+    parallel: true
+    condition: "google_ads_active"
+
+  - id: audit-meta
+    agent: audit-meta
+    description: "Meta Ads 46-check audit (Pixel/CAPI, Creative, Structure, Audience)"
+    depends_on: [detect-business-type]
+    blocking: false
+    parallel: true
+    condition: "meta_ads_active"
+
+  - id: audit-creative
+    agent: audit-creative
+    description: "Creative quality audit for LinkedIn, TikTok, Microsoft (21 checks)"
+    depends_on: [detect-business-type]
+    blocking: false
+    parallel: true
+
+  - id: audit-tracking
+    agent: audit-tracking
+    description: "Conversion tracking health for LinkedIn, TikTok, Microsoft (7 checks)"
+    depends_on: [detect-business-type]
+    blocking: false
+    parallel: true
+
+  - id: audit-budget
+    agent: audit-budget
+    description: "Budget/bidding audit for LinkedIn, TikTok, Microsoft (24 checks)"
+    depends_on: [detect-business-type]
+    blocking: false
+    parallel: true
+
+  - id: audit-compliance
+    agent: audit-compliance
+    description: "Compliance + performance benchmarks across all platforms (18 checks)"
+    depends_on: [detect-business-type]
+    blocking: false
+    parallel: true
+
+  - id: aggregate-scores
+    agent: ads-chief
+    description: "Agregar resultados, calcular Ads Health Score, gerar relatorio unificado"
+    depends_on: [audit-google, audit-meta, audit-creative, audit-tracking, audit-budget, audit-compliance]
+    blocking: true
+
+  - id: action-plan
+    agent: ads-chief
+    description: "Gerar plano de acao priorizado com Quick Wins"
+    depends_on: [aggregate-scores]
+    blocking: true

@@ -1,0 +1,28 @@
+pitch_types:
+  investor:
+    primary_goal: "Earn the next meeting and establish conviction"
+    primary_agents:
+      - kawasaki
+      - raskin
+      - cooley
+  sales:
+    primary_goal: "Create urgency and buying confidence"
+    primary_agents:
+      - raskin
+      - gallo
+  demo_day:
+    primary_goal: "Maximize clarity and memorable delivery"
+    primary_agents:
+      - kawasaki
+      - gallo
+      - reynolds
+  board:
+    primary_goal: "Enable decision quality and alignment"
+    primary_agents:
+      - osterwalder
+      - pitch-chief
+  one_pager:
+    primary_goal: "Compress the pitch into one page without losing logic"
+    primary_agents:
+      - pitch-chief
+      - raskin

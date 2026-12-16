@@ -1,0 +1,256 @@
+# 10-Player Dashboard Design Benchmark
+# Source: docs/research/2026-03-26-dashboard-design-playbook/06-spy-benchmarks-gaps.md (Eixo 4)
+# Extracted: 2026-03-27
+
+players:
+  - name: Linear
+    north_star_display: "Cycle Time (leader) + Issue Count + Effort as trio — no single explicit North Star"
+    color_system: "LCH color space (Inter Display for headers, Inter for body) — neutral, no excessive saturation"
+    chart_types:
+      - Line
+      - Bar
+      - Table
+    density: low
+    dark_mode:
+      supported: true
+      details: "Default dark (data-theme='dark') with toggle; generated via LCH for light/dark parity"
+    exceptional: "Theme generation via 3 variables (base, accent, contrast) instead of 98 fixed variables. text-wrap: balance. Only theme system that guarantees automatic accessibility via contrast variable."
+    screenshot_readiness: high
+
+  - name: Vercel
+    north_star_display: "Deploy success rate + Request volume as North — latency and error rate as Supporting"
+    color_system: "Blue for positive, green for success, red for alerts; neutral dark background; system preference detect"
+    chart_types:
+      - Bar
+      - Gauge
+      - Circle packing
+      - Sparklines inline
+    density: medium
+    dark_mode:
+      supported: true
+      details: "Default dark for devs; system preference; light/dark with customizable presets"
+    exceptional: "Developer-centric: each metric is anchored to a deploy action. Never displays data without cause context. Inline sparklines eliminate need for separate trend charts."
+    screenshot_readiness: medium
+
+  - name: Stripe
+    north_star_display: "Revenue + MRR + New Customers as top trio"
+    color_system: "All-white default; brand purple (#635BFF) used ONLY in primary actions; colored sparklines on numbers"
+    chart_types:
+      - Sparklines inline
+      - Transaction tables
+      - Area charts
+    density: high
+    dark_mode:
+      supported: false
+      details: "Light-only by intentional design; external user theme only"
+    exceptional: "Calm technology: maximum power with minimum attention demand. 6 distinct typographic sizes create hierarchy without color. WCAG 2.1 AA accessibility across entire palette."
+    screenshot_readiness: high
+
+  - name: Datadog
+    north_star_display: "SLO status + Error rate + Infra health as high altitude — drill-down to latency/traces"
+    color_system: "Blue = good, red = bad (threshold-driven automatic color change); well-defined status palette"
+    chart_types:
+      - Timeseries
+      - Query Value (big number)
+      - Top List
+      - Table
+      - Distribution
+      - Heatmap
+      - Geomap
+    density: high
+    dark_mode:
+      supported: true
+      details: "Native; activated via avatar > Change theme"
+    exceptional: "Business-technical alignment: latency shown alongside conversion rate. Template variables allow cross-dashboard filtering without duplicating views. Only player with native infra-to-revenue correlation."
+    screenshot_readiness: low
+
+  - name: Amplitude
+    north_star_display: "DAU as implicit North Star; Retention and Conversion as Supporting; Feature adoption as Diagnostic"
+    color_system: "Not standardized — allows custom color themes; default palette is blue/purple with green accents"
+    chart_types:
+      - Trends (line/bar)
+      - Funnels
+      - Retention matrix
+      - Paths
+      - User Lists
+      - Dashboard Agent (AI auto-generated)
+    density: medium
+    dark_mode:
+      supported: false
+      details: "Partial — embedded dashboards always light mode (feature request open since 2024)"
+    exceptional: "Dashboard Agent: AI that analyzes all charts and generates prioritized insights automatically. Only product with executive-level insights generated without manual query. Templates by role (exec, engineer, CS)."
+    screenshot_readiness: medium
+
+  - name: Grafana
+    north_star_display: "No fixed North Star — each dashboard defines its own; RED/USE methods as organizational frameworks"
+    color_system: "Blue = good, red = bad (configurable via thresholds); dark as historical default; light available"
+    chart_types:
+      - Timeseries
+      - Bar chart
+      - Gauge
+      - Heatmap
+      - Table
+      - Stat (big number)
+      - Histogram
+      - Geomap
+      - Node Graph
+    density: high
+    dark_mode:
+      supported: true
+      details: "Native (Dark/Light/System preference) since inception"
+    exceptional: "Template variables: global filters that change entire dashboard via URL params without duplicating views. Open-source with 30+ plugins. Only player with native free cross-dashboard drill-down linking."
+    screenshot_readiness: low
+
+  - name: PostHog
+    north_star_display: "DAU/WAU as North Star; Funnel conversion as Supporting; Session replay as Diagnostic"
+    color_system: "Customizable color themes per project (Project settings > Data colors); default blue/green with hedgehog branding"
+    chart_types:
+      - Trends
+      - Funnels
+      - Retention
+      - Paths
+      - Session Replay timeline
+      - Feature flags status
+    density: medium
+    dark_mode:
+      supported: true
+      details: "Light-only for embedded dashboards (issue #26808 open); main UI has dark mode"
+    exceptional: "Open-source + self-hostable with ALL features. Only product combining analytics + session replay + feature flags + experiments in one unified dashboard without external integrations."
+    screenshot_readiness: medium
+
+  - name: Clerk
+    north_star_display: "MAU + Active sessions as North Star; Auth success rate as Supporting"
+    color_system: "Orange-red (#FF9069) as accent; dark grays for textual hierarchy; white background"
+    chart_types:
+      - User tables
+      - Line charts (growth)
+      - KPI cards (segmented)
+    density: medium
+    dark_mode:
+      supported: false
+      details: "Not documented as default — product is primarily light"
+    exceptional: "Unique benchmark component: 'Top 10% comparison table' shows client performance vs. high-performing accounts. Transforms analytics into motivational tool."
+    screenshot_readiness: high
+
+  - name: Supabase
+    north_star_display: "Database connections + API requests as North Star; Query performance as Supporting"
+    color_system: "Supabase green (#3ECF8E) as accent; dark background by default (dev-oriented); neutral grays"
+    chart_types:
+      - Big number cards
+      - Line charts
+      - Tables (SQL results)
+      - AI-generated charts (Quick Insights)
+    density: medium
+    dark_mode:
+      supported: true
+      details: "Dark as default; developer-oriented product"
+    exceptional: "AI-powered Quick Insights: user asks question in natural language on home and receives chart without creating dashboard. Navigation rail redesigned in 2024. Edge Functions accessible directly from dashboard."
+    screenshot_readiness: medium
+
+  - name: Railway
+    north_star_display: "CPU + Memory + Spend as auto-generated top trio"
+    color_system: "Color association per service (based on service logo/identity) for immediate identification"
+    chart_types:
+      - Resource metrics graphs (line/area)
+      - Logs stream
+      - Project Usage breakdown
+    density: low
+    dark_mode:
+      supported: false
+      details: "Not explicitly documented; product is dark-preferring"
+    exceptional: "Blank canvas by default: intentional anti-pattern. Dashboard starts empty and auto-generates on 'Start with a simple dashboard' click. Each environment has its own scoped dashboard. Spend widget alongside technical metrics — only infra player uniting cost and performance on same canvas."
+    screenshot_readiness: low
+
+# -------------------------------------------------------------------
+# Patterns That Emerge
+# -------------------------------------------------------------------
+
+patterns:
+  hierarchy_pattern:
+    name: "Altitude-based hierarchy"
+    adoption: "8/10 players"
+    structure:
+      top_above_fold: "North Star: 1-3 big numbers, inline sparkline"
+      middle_one_scroll: "Supporting: 30/90-day trend charts"
+      base_two_plus_scrolls: "Diagnostic: tables, drilldowns, details"
+    exceptions:
+      - player: Grafana
+        reason: "Hierarchy defined by user, not by product (blank canvas approach)"
+      - player: Railway
+        reason: "Same blank canvas philosophy as Grafana, but with assisted autogenerate"
+    delta:
+      opinionated_defaults: [Stripe, Amplitude]
+      user_expertise_driven: [Datadog, Grafana]
+
+  color_patterns:
+    items:
+      - pattern: "Status-driven (blue=good, red=bad)"
+        players: [Datadog, Grafana]
+        characteristic: "Color changes automatically via threshold; not decorative"
+      - pattern: "Brand accent sparse"
+        players: [Stripe, Clerk, Supabase]
+        characteristic: "One brand color used ONLY in actions/accents"
+      - pattern: "LCH/Perceptual"
+        players: [Linear]
+        characteristic: "Only LCH color space implementation; guaranteed perceptual uniformity"
+      - pattern: "Customizable palettes"
+        players: [PostHog, Amplitude]
+        characteristic: "User defines theme; product provides reasonable defaults"
+      - pattern: "Service-identity color"
+        players: [Railway]
+        characteristic: "Each service has its own color; useful in multi-service dashboards"
+    critical_insight: "No player uses color as decoration. Color = information (status, category, or action). Products with best readability (Stripe, Linear) use fewer colors, not more."
+
+  chart_frequency:
+    - type: "Line/Timeseries"
+      frequency: "10/10"
+      players: "Universal"
+    - type: "Bar/Column"
+      frequency: "9/10"
+      players: "All except Railway"
+    - type: "Big Number/Stat"
+      frequency: "9/10"
+      players: "All except Grafana (optional)"
+    - type: "Table"
+      frequency: "8/10"
+      players: "All except Vercel and Railway"
+    - type: "Funnel"
+      frequency: "3/10"
+      players: "Amplitude, PostHog, Stripe"
+    - type: "Heatmap/Retention matrix"
+      frequency: "3/10"
+      players: "Amplitude, PostHog, Grafana"
+    - type: "Sparkline inline"
+      frequency: "4/10"
+      players: "Stripe, Vercel, Linear, Datadog"
+    - type: "Geomap"
+      frequency: "3/10"
+      players: "Datadog, Grafana, Amplitude"
+    - type: "Gauge"
+      frequency: "2/10"
+      players: "Datadog, Grafana"
+      dominant_pattern: "Line + Big Number + Table covers ~90% of use cases across all players"
+      underused_differentiator: "Sparkline inline (number + mini-trend in same component) — only 4 players use it, but visually more efficient than separate charts"
+
+  density_patterns:
+    - level: high
+      metrics_above_fold: "6+"
+      players: [Stripe, Datadog, Grafana]
+      approach: "Power users; rich context; risk of cognitive overload"
+    - level: medium
+      metrics_above_fold: "3-5"
+      players: [Amplitude, PostHog, Clerk, Vercel]
+      approach: "Balanced; trend alongside number"
+    - level: low
+      metrics_above_fold: "1-3 + hero"
+      players: [Linear, Supabase, Railway]
+      approach: "Opinionated; forces user to drill-down"
+      insight: "Developer tools (Railway, Supabase, Linear) prefer low density and opinionated defaults. Analytics products (Datadog, Amplitude) prefer high density and customization."
+
+  dark_mode_patterns:
+    dark_as_default: [Linear, Supabase, Railway, Grafana]
+    native_toggle: [Linear, Datadog, Grafana, Vercel, PostHog]
+    light_only_by_design: [Stripe]
+    light_only_for_embeds: [PostHog]
+    not_documented: [Clerk, Railway]
+    delta: "Developer-oriented products (Supabase, Railway, Linear) prioritize dark. Business-oriented products (Stripe, Clerk) prioritize light. Amplitude is the only analytics tool without full dark mode."

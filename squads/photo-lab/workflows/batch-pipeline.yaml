@@ -1,0 +1,908 @@
+# ============================================================================
+# Photo Lab Batch Pipeline
+# ============================================================================
+#
+# Full end-to-end photo processing pipeline with 6 phases, checkpoints,
+# and resume capability. Orchestrated by @photo-chief.
+#
+# Pipeline: backup -> scan -> dedup -> nsfw -> classify -> ocr -> faces -> restore (optional) -> geocode -> organize
+#
+# Pattern: CREATE (no existing workflow pattern in Photo Lab)
+# Justification: Multi-phase checkpoint orchestration is a new capability.
+# Evaluated patterns: Mega Brain workflow templates, squad-creator workflows.
+# Rejection reasons: No existing pipeline with checkpoint/resume at phase level.
+# New capability: 6-phase pipeline with per-phase checkpoints, optional phases,
+#   resume-from-checkpoint, progress tracking, and comprehensive error handling.
+#
+# Version: 1.0
+# Last Updated: 2026-03-13
+# ============================================================================
+
+workflow:
+  name: "Photo Lab Batch Pipeline"
+  id: "batch-pipeline"
+  version: "2.0"
+  type: "pipeline"
+  description: >-
+    Full end-to-end photo processing pipeline with 10 phases, checkpoints,
+    and resume capability. Processes a photo library through backup, scan,
+    dedup, NSFW filter, classify, OCR, face recognition, restoration (optional),
+    geocode, and organization. v2.0 adds backup, NSFW, OCR, and geocode phases.
+  orchestrator: "photo-chief"
+  command: "*batch"
+  total_phases: 10
+
+  # ========================================================================
+  # CANONICAL EXECUTABLE CONTRACT (per workflow-yaml-schema.yaml)
+  # ========================================================================
+  sequence:
+    - step: backup
+      id: backup
+      phase: 1
+      phase_name: "Pre-Operation Backup"
+      agent: photo-chief
+      task: tasks/backup-library.md
+      creates: backup
+      outputs:
+        - backup-manifest.json
+      next: scan
+      optional: true
+      checkpoint:
+        criteria:
+          - "rclone copy completed successfully"
+          - "backup-manifest.json written with file count and byte total"
+        human_review: true
+
+    - step: scan_inventory
+      id: scan
+      phase: 2
+      phase_name: "Scan & Inventory"
+      agent: scanner
+      task: tasks/scan-library.md
+      creates: scan
+      outputs:
+        - inventory.json
+        - scan-summary.md
+        - corruption-log.json
+        - video-inventory.json
+      next: dedup
+      checkpoint:
+        criteria:
+          - "All source directories scanned"
+          - "inventory.json contains total_photos, formats_detected, source_types"
+          - "Video files detected and thumbnails extracted (if present)"
+        human_review: false
+
+    - step: deduplication
+      id: dedup
+      phase: 3
+      phase_name: "Deduplication"
+      agent: dedup-detective
+      task: tasks/find-duplicates.md
+      requires: scan
+      creates: dedup
+      outputs:
+        - dedup-report.json
+        - duplicate-groups.json
+      next: nsfw
+      checkpoint:
+        criteria:
+          - "Zero false positive deletions (dry-run verified)"
+          - "User confirmed duplicate resolution plan"
+        human_review: true
+
+    - step: nsfw_screening
+      id: nsfw
+      phase: 4
+      phase_name: "NSFW Content Screening"
+      agent: auto-tagger
+      task: tasks/detect-nsfw.md
+      requires: dedup
+      creates: nsfw
+      outputs:
+        - nsfw-report.json
+      next: classify
+      optional: true
+      checkpoint:
+        criteria:
+          - "All photos screened with Marqo NSFW-384"
+          - "Flagged photos reported (safe/suggestive/explicit counts)"
+        human_review: false
+
+    - step: classification_tagging
+      id: classify
+      phase: 5
+      phase_name: "Classification & Tagging"
+      agent: auto-tagger
+      task: tasks/classify-photos.md
+      requires: nsfw
+      creates: classify
+      outputs:
+        - classifications.json
+      next: ocr
+      checkpoint:
+        criteria:
+          - "Per-photo visual verification completed"
+          - "Confidence above threshold for all classified photos"
+        human_review: false
+
+    - step: ocr_extraction
+      id: ocr
+      phase: 6
+      phase_name: "OCR Text Extraction"
+      agent: auto-tagger
+      task: tasks/ocr-photos.md
+      requires: classify
+      creates: ocr
+      outputs:
+        - ocr-results.json
+      next: faces
+      optional: true
+      checkpoint:
+        criteria:
+          - "Screenshots and documents scanned for text"
+          - "ocr-results.json written with text content"
+        human_review: false
+
+    - step: face_recognition
+      id: faces
+      phase: 7
+      phase_name: "Face Recognition"
+      agent: face-clusterer
+      task: tasks/detect-faces.md
+      requires: ocr
+      creates: faces
+      outputs:
+        - face-clusters.json
+        - face-map.json
+      next: restore
+      optional: true
+      notes: "Only on explicit request. A face is biometric data (LGPD): use only your own photos or photos of people who agreed, and delete the embeddings when done."
+      checkpoint:
+        criteria:
+          - "Detection confidence > 0.8"
+          - "Clusters presented for naming"
+        human_review: true
+
+    - step: restoration
+      id: restore
+      phase: 8
+      phase_name: "Restoration (Optional)"
+      agent: restorer
+      task: tasks/batch-restore.md
+      requires: faces
+      creates: restore
+      outputs:
+        - restored/
+        - restoration-report.json
+      next: geocode
+      checkpoint:
+        criteria:
+          - "Originals preserved (never overwritten)"
+          - "Quality improvement measured"
+        human_review: false
+      notes: |
+        Optional phase. User can skip entirely.
+        All outputs go to separate restored/ directory.
+
+    - step: geocoding
+      id: geocode
+      phase: 9
+      phase_name: "Reverse Geocoding"
+      agent: organizer
+      task: tasks/geocode-photos.md
+      requires: restore
+      creates: geocode
+      outputs:
+        - inventory.json (updated with location_name)
+        - geocode-summary
+      next: organize
+      optional: true
+      checkpoint:
+        criteria:
+          - "GPS coordinates reverse-geocoded to city/country"
+          - "inventory.json updated with location_name field"
+        human_review: false
+
+    - step: organization
+      id: organize
+      phase: 10
+      phase_name: "Organization"
+      agent: organizer
+      task: tasks/organize-library.md
+      requires: geocode
+      outputs:
+        - organized/
+        - _manifest.json
+      checkpoint:
+        criteria:
+          - "All files placed, zero orphans"
+          - "Manifest complete for rollback"
+          - "Dry-run preview approved by user"
+        human_review: true
+
+    - workflow_end:
+        id: complete
+        action: pipeline_complete
+        trigger: "tasks/generate-report.md"
+
+  # ========================================================================
+  # HANDOFF PROMPTS (context for agent transitions)
+  # ========================================================================
+  handoff_prompts:
+    scanner_to_dedup-detective:
+      context: "inventory.json with photo hashes, metadata, quality scores"
+      instruction: "Use SHA256 hashes for exact dedup, perceptual hashes for near-dedup"
+
+    dedup-detective_to_auto-tagger:
+      context: "dedup-report.json with unique photo list (duplicates resolved)"
+      instruction: "Classify only unique photos. Skip archived duplicates."
+
+    auto-tagger_to_face-clusterer:
+      context: "classifications.json with category, tags, confidence per photo"
+      instruction: "Prioritize photos classified as portrait/group_photo for face detection"
+
+    face-clusterer_to_restorer:
+      context: "face-map.json with person-to-photos mapping"
+      instruction: "Use face data to prioritize restoration of photos with identified people"
+
+    restorer_to_organizer:
+      context: "restoration-report.json with restored photo paths and quality metrics"
+      instruction: "Include restored versions in organization. Map both original and restored paths."
+
+# ============================================================================
+# INPUTS
+# ============================================================================
+
+inputs:
+  required:
+    - name: "source_paths"
+      type: "array[path]"
+      description: "One or more directories to process"
+      example: "~/Photos ~/iCloud/Photos"
+
+  optional:
+    - name: "source_hint"
+      type: "string"
+      description: "Explicit source type when auto-detection is unreliable"
+      values: ["iphone", "whatsapp", "dslr", "google_takeout", "apple_photos", "mixed"]
+      default: null
+
+    - name: "skip_phases"
+      type: "array[int]"
+      description: "Phase numbers to skip (e.g., [5] to skip restoration)"
+      default: []
+
+    - name: "resume"
+      type: "boolean"
+      description: "Resume from last checkpoint if available"
+      default: false
+
+    - name: "output_dir"
+      type: "path"
+      description: "Root directory for pipeline outputs"
+      default: "outputs/photo-lab/"
+
+# ============================================================================
+# PHASES
+# ============================================================================
+
+phases:
+
+  # --------------------------------------------------------------------------
+  # Phase 1: Scan & Inventory
+  # --------------------------------------------------------------------------
+  - phase_number: 1
+    name: "Scan & Inventory"
+    id: "scan"
+    agent: "scanner"
+    task: "tasks/scan-library.md"
+    purpose: >-
+      Scan all source directories recursively, extract EXIF/IPTC/XMP metadata,
+      assess technical quality (blur, exposure, corruption), and produce the
+      canonical inventory.json that all downstream phases consume.
+    optional: false
+
+    input:
+      - name: "source_paths"
+        source: "user-provided"
+        description: "Directory path(s) to scan recursively"
+      - name: "source_hint"
+        source: "user-provided"
+        description: "Optional explicit source type override"
+      - name: "checkpoint_file"
+        source: "system"
+        value: ".data/photo-lab/checkpoints/phase-1.json"
+
+    output:
+      - name: "inventory.json"
+        description: "Canonical inventory with one entry per photo (schema in scan-library.md)"
+      - name: "scan-summary.md"
+        description: "Counts by source, format, date coverage, quality distribution"
+      - name: "corruption-log.json"
+        description: "Damaged/truncated/unsupported files with reason codes"
+
+    checkpoint:
+      condition: "Inventory completeness -- all source directories scanned"
+      state_file: ".data/photo-lab/checkpoints/phase-1.json"
+      required_fields:
+        - total_photos
+        - formats_detected
+        - source_types
+        - directories_scanned
+      blocking: true
+
+    progress_format: "[Phase 1/6] Scanning... {current}/{total} files processed"
+
+    steps:
+      - id: "1.1"
+        name: "Validate input paths"
+        action: "Confirm each source path exists and is readable"
+      - id: "1.2"
+        name: "Detect source types"
+        action: "Apply source_hint or auto-detect via EXIF, filename patterns, sidecar JSON"
+      - id: "1.3"
+        name: "Recursive scan"
+        action: "Walk directories, include supported formats (JPEG, PNG, HEIC, RAW, TIFF, WebP, BMP)"
+      - id: "1.4"
+        name: "Extract metadata"
+        action: "Delegate to extract-metadata.md contract"
+      - id: "1.5"
+        name: "Assess quality"
+        action: "Delegate to assess-quality.md contract"
+      - id: "1.6"
+        name: "Generate inventory"
+        action: "Compute SHA256 hashes, emit inventory.json and scan-summary.md"
+      - id: "1.7"
+        name: "Persist checkpoint"
+        action: "Save checkpoint with total_photos, formats_detected, source_types, directories_scanned"
+
+    error_handling:
+      path_not_found: "Fail fast with clear path error"
+      unsupported_format: "Skip file, increment unsupported counter"
+      corrupted_file: "Log in corruption-log.json, assign damaged quality band, continue"
+      interrupted: "Auto-save checkpoint every 100 photos"
+
+  # --------------------------------------------------------------------------
+  # Phase 2: Deduplication
+  # --------------------------------------------------------------------------
+  - phase_number: 2
+    name: "Deduplication"
+    id: "dedup"
+    agent: "dedup-detective"
+    task: "tasks/find-duplicates.md"
+    purpose: >-
+      Find exact duplicates (SHA256) and near-duplicates (perceptual hash) in the
+      inventory. Produce dry-run preview for user review before any destructive action.
+    optional: false
+
+    input:
+      - name: "inventory.json"
+        source: "phase-1"
+        description: "Photo inventory from scan phase"
+      - name: "checkpoint_file"
+        source: "system"
+        value: ".data/photo-lab/checkpoints/phase-2.json"
+
+    output:
+      - name: "dedup-report.json"
+        description: "Exact and near-duplicate groups with similarity scores"
+      - name: "duplicate-groups.json"
+        description: "Grouped duplicates with recommended keep/archive actions"
+
+    checkpoint:
+      condition: "Zero false positive deletions (dry-run verified)"
+      state_file: ".data/photo-lab/checkpoints/phase-2.json"
+      required_fields:
+        - exact_duplicates_count
+        - near_duplicates_groups
+        - dry_run_verified
+      blocking: true
+
+    progress_format: "[Phase 2/6] Deduplicating... {current}/{total} photos analyzed"
+
+    steps:
+      - id: "2.1"
+        name: "Load inventory"
+        action: "Read inventory.json from Phase 1 output"
+      - id: "2.2"
+        name: "Exact duplicate detection"
+        action: "Group photos by SHA256 hash (ultra-fast)"
+      - id: "2.3"
+        name: "Near-duplicate detection"
+        action: "Compute perceptual hashes, group by similarity threshold"
+      - id: "2.4"
+        name: "Generate resolution suggestions"
+        action: "For each group, suggest keep (best resolution > quality > oldest)"
+      - id: "2.5"
+        name: "Dry-run preview"
+        action: "Present duplicate groups for user review before any action"
+      - id: "2.6"
+        name: "Persist checkpoint"
+        action: "Save checkpoint with exact_duplicates_count, near_duplicates_groups, dry_run_verified"
+
+    veto_conditions:
+      - "NEVER auto-delete without user confirmation"
+      - "NEVER skip dry-run preview"
+
+    error_handling:
+      inventory_missing: "Fail with error: inventory.json required from Phase 1"
+      hash_collision: "Flag for manual review, do not auto-resolve"
+
+  # --------------------------------------------------------------------------
+  # Phase 3: Classification & Tagging
+  # --------------------------------------------------------------------------
+  - phase_number: 3
+    name: "Classification & Tagging"
+    id: "classify"
+    agent: "auto-tagger"
+    task: "tasks/classify-photos.md"
+    purpose: >-
+      Visually classify each unique photo (post-dedup) into categories and generate
+      semantic tags. CRITICAL: each photo MUST be visually analyzed individually.
+      No numeric block shortcuts.
+    optional: false
+
+    input:
+      - name: "inventory.json"
+        source: "phase-1"
+        description: "Photo inventory from scan phase"
+      - name: "dedup-report.json"
+        source: "phase-2"
+        description: "Deduplication results (to skip duplicates)"
+      - name: "checkpoint_file"
+        source: "system"
+        value: ".data/photo-lab/checkpoints/phase-3.json"
+
+    output:
+      - name: "classifications.json"
+        description: "Per-photo classification with category, tags[], confidence, description"
+
+    checkpoint:
+      condition: "Per-photo visual verification, confidence > threshold"
+      state_file: ".data/photo-lab/checkpoints/phase-3.json"
+      required_fields:
+        - photos_classified
+        - average_confidence
+        - categories_distribution
+      blocking: true
+
+    progress_format: "[Phase 3/6] Classifying... {current}/{total} photos analyzed"
+
+    steps:
+      - id: "3.1"
+        name: "Load inventory and dedup report"
+        action: "Read inventory.json and dedup-report.json, build unique photo list"
+      - id: "3.2"
+        name: "Classify each photo"
+        action: "For each photo: visual analysis via CLIP/Vision LLM, assign category"
+      - id: "3.3"
+        name: "Generate semantic tags"
+        action: "For each photo: generate descriptive tags (objects, scenes, emotions)"
+      - id: "3.4"
+        name: "Write classifications"
+        action: "Emit classifications.json with category, tags[], confidence, description per photo"
+      - id: "3.5"
+        name: "Persist checkpoint"
+        action: "Save checkpoint with photos_classified, average_confidence, categories_distribution"
+
+    veto_conditions:
+      - "NEVER classify photos without seeing each one individually"
+      - "NEVER assign categories by filename, position, or numeric blocks"
+
+    error_handling:
+      dedup_report_missing: "Warn, proceed with full inventory (no dedup filtering)"
+      classification_failure: "Log error, mark photo as 'unclassified', continue"
+      low_confidence: "Mark photos below threshold as 'needs_review'"
+
+  # --------------------------------------------------------------------------
+  # Phase 4: Face Recognition
+  # --------------------------------------------------------------------------
+  - phase_number: 4
+    name: "Face Recognition"
+    id: "faces"
+    agent: "face-clusterer"
+    task: "tasks/detect-faces.md"
+    purpose: >-
+      Detect faces in photos, generate 128-dimension embeddings, cluster by person
+      using DBSCAN, and present clusters for user naming.
+    optional: false
+
+    input:
+      - name: "inventory.json"
+        source: "phase-1"
+        description: "Photo inventory from scan phase"
+      - name: "classifications.json"
+        source: "phase-3"
+        description: "Visual classification results"
+      - name: "checkpoint_file"
+        source: "system"
+        value: ".data/photo-lab/checkpoints/phase-4.json"
+
+    output:
+      - name: "face-clusters.json"
+        description: "Face detection results with embeddings and cluster assignments"
+      - name: "face-map.json"
+        description: "Person-to-photos mapping with names and representative photos"
+
+    checkpoint:
+      condition: "Detection confidence > 0.8, clusters presented for naming"
+      state_file: ".data/photo-lab/checkpoints/phase-4.json"
+      required_fields:
+        - faces_detected
+        - clusters_created
+        - detection_confidence
+      blocking: true
+
+    progress_format: "[Phase 4/6] Detecting faces... {current}/{total} photos analyzed"
+
+    steps:
+      - id: "4.1"
+        name: "Load inputs"
+        action: "Read inventory.json and classifications.json"
+      - id: "4.2"
+        name: "Detect faces"
+        action: "Run face detection (deepface) on all photos with portraits/group_photos priority"
+      - id: "4.3"
+        name: "Generate embeddings"
+        action: "Compute 128-dimension face embeddings for each detected face"
+      - id: "4.4"
+        name: "Cluster faces"
+        action: "Apply DBSCAN clustering (eps=0.6, min_samples=3)"
+      - id: "4.5"
+        name: "Present for naming"
+        action: "Show representative photo per cluster, prompt user for person names"
+      - id: "4.6"
+        name: "Persist checkpoint"
+        action: "Save checkpoint with faces_detected, clusters_created, detection_confidence"
+
+    error_handling:
+      no_faces_found: "Log info, create empty face-map.json, continue pipeline"
+      classification_missing: "Warn, process all photos (no portrait prioritization)"
+      clustering_failure: "Fall back to larger eps value, warn user of lower precision"
+
+  # --------------------------------------------------------------------------
+  # Phase 5: Restoration (Optional)
+  # --------------------------------------------------------------------------
+  - phase_number: 5
+    name: "Restoration (Optional)"
+    id: "restore"
+    agent: "restorer"
+    task: "tasks/batch-restore.md"
+    purpose: >-
+      Restore, upscale, and enhance photos identified as needing improvement.
+      This phase is OPTIONAL -- user can skip it entirely. Originals are NEVER
+      overwritten; all outputs go to a separate restored/ directory.
+    optional: true
+    skip_prompt: "Skip restoration phase? Photos with quality issues were identified. (y/n)"
+
+    input:
+      - name: "inventory.json"
+        source: "phase-1"
+        description: "Photo inventory from scan phase"
+      - name: "classifications.json"
+        source: "phase-3"
+        description: "Visual classification results (identifies photos needing restoration)"
+      - name: "checkpoint_file"
+        source: "system"
+        value: ".data/photo-lab/checkpoints/phase-5.json"
+
+    output:
+      - name: "restored/"
+        description: "Directory containing restored/enhanced photo copies"
+      - name: "restoration-report.json"
+        description: "Per-photo restoration actions and quality improvement metrics"
+
+    checkpoint:
+      condition: "Originals preserved, quality improvement measured"
+      state_file: ".data/photo-lab/checkpoints/phase-5.json"
+      required_fields:
+        - photos_restored
+        - quality_improvement_avg
+        - originals_preserved
+      blocking: true
+
+    progress_format: "[Phase 5/6] Restoring... {current}/{total} photos processed"
+
+    steps:
+      - id: "5.1"
+        name: "Check skip"
+        action: "Prompt user whether to skip restoration; if skip, save checkpoint noting phase skipped"
+      - id: "5.2"
+        name: "Identify candidates"
+        action: "Filter photos with low quality scores or damaged quality band"
+      - id: "5.3"
+        name: "Run restoration pipeline"
+        action: "Apply upscale -> face restore -> colorize (if B&W) per photo"
+      - id: "5.4"
+        name: "Measure improvement"
+        action: "Compare quality scores before/after for each restored photo"
+      - id: "5.5"
+        name: "Verify originals preserved"
+        action: "Confirm all original files untouched, restored copies in separate folder"
+      - id: "5.6"
+        name: "Persist checkpoint"
+        action: "Save checkpoint with photos_restored, quality_improvement_avg, originals_preserved"
+
+    veto_conditions:
+      - "NEVER overwrite original photos"
+      - "NEVER colorize already-colored photos without explicit --force-colorize"
+      - "NEVER apply restoration without measuring quality improvement"
+
+    error_handling:
+      gpu_unavailable: "Tell the user that photos would be sent to the Replicate API and what it costs; continue only with confirmation"
+      restoration_failure: "Log error, skip photo, continue batch"
+      phase_skipped: "Save checkpoint with phase_skipped=true, continue to Phase 6"
+
+  # --------------------------------------------------------------------------
+  # Phase 6: Organization
+  # --------------------------------------------------------------------------
+  - phase_number: 6
+    name: "Organization"
+    id: "organize"
+    agent: "organizer"
+    task: "tasks/organize-library.md"
+    purpose: >-
+      Rename and organize photos into a structured folder hierarchy using
+      classification data from @auto-tagger and face data from @face-clusterer.
+      Dry-run preview is mandatory before execution.
+    optional: false
+
+    input:
+      - name: "inventory.json"
+        source: "phase-1"
+        description: "Photo inventory from scan phase"
+      - name: "classifications.json"
+        source: "phase-3"
+        description: "Visual classification and tagging results"
+      - name: "face-map.json"
+        source: "phase-4"
+        description: "Face detection and person naming results"
+      - name: "restoration-report.json"
+        source: "phase-5"
+        description: "Restoration results (if phase was executed)"
+        optional: true
+      - name: "checkpoint_file"
+        source: "system"
+        value: ".data/photo-lab/checkpoints/phase-6.json"
+
+    output:
+      - name: "organized/"
+        description: "Structured folder hierarchy with renamed photos"
+      - name: "_manifest.json"
+        description: "Complete old->new path mapping for rollback capability"
+
+    checkpoint:
+      condition: "All files placed, zero orphans, manifest complete"
+      state_file: ".data/photo-lab/checkpoints/phase-6.json"
+      required_fields:
+        - photos_organized
+        - orphans_count
+        - manifest_complete
+      blocking: true
+
+    progress_format: "[Phase 6/6] Organizing... {current}/{total} photos processed"
+
+    steps:
+      - id: "6.1"
+        name: "Load all inputs"
+        action: "Read inventory, classifications, face-map, and restoration report"
+      - id: "6.2"
+        name: "Compute rename plan"
+        action: "Generate new names using classification + face data (NEVER guess categories)"
+      - id: "6.3"
+        name: "Dry-run preview"
+        action: "Present complete rename/move plan to user for approval"
+      - id: "6.4"
+        name: "Execute organization"
+        action: "Rename and move files per approved plan"
+      - id: "6.5"
+        name: "Write manifest"
+        action: "Emit _manifest.json with complete old->new path mapping"
+      - id: "6.6"
+        name: "Verify zero orphans"
+        action: "Confirm all unique photos placed, report any orphans"
+      - id: "6.7"
+        name: "Persist checkpoint"
+        action: "Save checkpoint with photos_organized, orphans_count, manifest_complete"
+
+    veto_conditions:
+      - "NEVER rename without classification data (use @auto-tagger results)"
+      - "NEVER execute without dry-run preview and user approval"
+      - "NEVER overwrite existing files in target directory"
+
+    error_handling:
+      classification_missing: "Fail with error: classifications.json required from Phase 3"
+      face_map_missing: "Warn, organize without person-based naming"
+      restoration_report_missing: "Continue, skip restored photo integration"
+      name_collision: "Append sequence number to resolve"
+
+# ============================================================================
+# RESUME CAPABILITY
+# ============================================================================
+
+resume:
+  enabled: true
+  checkpoint_dir: ".data/photo-lab/checkpoints"
+  detection: |
+    On pipeline start:
+    1. Check if checkpoint_dir exists
+    2. Find highest phase_number checkpoint file
+    3. Validate checkpoint integrity (required_fields present)
+    4. Prompt user: "Resume from Phase {N}? (y/n)"
+    5. If yes: skip phases 1 through N-1, start at phase N
+    6. If no: delete all checkpoints, start fresh from Phase 1
+  checkpoint_schema:
+    phase: "int -- phase number (1-6)"
+    timestamp: "ISO 8601 timestamp of checkpoint creation"
+    state: "enum: completed | in_progress | skipped | failed"
+    outputs: "array of output file paths produced by this phase"
+    metrics: "object with phase-specific metrics (required_fields)"
+    errors: "array of non-fatal errors encountered during phase"
+
+# ============================================================================
+# ERROR HANDLING
+# ============================================================================
+
+error_handling:
+  phase_failure:
+    action: "HALT pipeline, save checkpoint, report error"
+    retry_prompt: "Phase {N} failed. Retry? (y/n/skip)"
+    retry_behavior:
+      "y": "Re-execute failed phase from its last internal checkpoint"
+      "n": "Abort pipeline, preserve all completed checkpoints"
+      "skip": "Skip this phase (only for optional phases), continue pipeline"
+
+  checkpoint_corruption:
+    action: "Warn user, offer fresh start or manual checkpoint repair"
+    options:
+      - "Start fresh (delete all checkpoints)"
+      - "Attempt repair (validate and fix incomplete checkpoint)"
+
+  interrupted_scan:
+    action: "Auto-save checkpoint every 100 photos"
+    resume: "Read last checkpoint, continue from last processed file"
+
+  disk_space:
+    check: "Before each phase, verify sufficient disk space"
+    minimum: "2x remaining library size"
+    action_if_low: "Warn user, suggest cleanup, do not proceed"
+
+# ============================================================================
+# FINAL REPORT
+# ============================================================================
+
+final_report:
+  task: "tasks/generate-report.md"
+  trigger: "After Phase 6 completes (or after last executed phase)"
+  input:
+    - "inventory.json"
+    - "dedup-report.json"
+    - "classifications.json"
+    - "face-map.json"
+    - "restoration-report.json"
+    - "_manifest.json"
+  output:
+    - "library-report.md"
+  description: >-
+    Generate comprehensive library report with summary statistics,
+    distribution tables, face clusters, restoration summary, and
+    organization summary. See tasks/generate-report.md for full schema.
+
+# ============================================================================
+# QUALITY GATES
+# ============================================================================
+
+quality_gates:
+  between_phases:
+    - gate: "Checkpoint validation"
+      check: "All required_fields present in checkpoint JSON"
+      blocking: true
+      action_if_fail: "Halt pipeline, report missing fields"
+
+    - gate: "Output file existence"
+      check: "All declared output files exist and are non-empty"
+      blocking: true
+      action_if_fail: "Halt pipeline, report missing outputs"
+
+    - gate: "Data integrity"
+      check: "Photo count in phase output matches expected count from inventory"
+      blocking: false
+      action_if_fail: "Warn user, log discrepancy, continue"
+
+  pipeline_completion:
+    - gate: "Zero orphan files"
+      check: "All unique photos accounted for in final organized/ structure"
+      blocking: true
+
+    - gate: "Manifest completeness"
+      check: "_manifest.json contains entry for every organized photo"
+      blocking: true
+
+    - gate: "Original preservation"
+      check: "All original files in source directories remain untouched"
+      blocking: true
+
+    - gate: "Report generated"
+      check: "library-report.md exists and contains all sections"
+      blocking: false
+
+# ============================================================================
+# PROGRESS TRACKING
+# ============================================================================
+
+progress_tracking:
+  format: "[Phase {phase_number}/6] {phase_name}... {current}/{total} {unit}"
+  update_interval: 10
+  update_unit: "photos"
+
+  pipeline_summary_format: |
+    Photo Lab Pipeline Progress
+    ===========================
+    Phase 1: Scan & Inventory     [{status}] {photos_scanned} photos
+    Phase 2: Deduplication        [{status}] {duplicates_found} duplicates
+    Phase 3: Classification       [{status}] {photos_classified} classified
+    Phase 4: Face Recognition     [{status}] {faces_detected} faces
+    Phase 5: Restoration          [{status}] {photos_restored} restored
+    Phase 6: Organization         [{status}] {photos_organized} organized
+
+  status_symbols:
+    pending: "..."
+    in_progress: ">>>"
+    complete: "done"
+    failed: "FAIL"
+    skipped: "skip"
+
+# ============================================================================
+# VETO CONDITIONS (PIPELINE-LEVEL)
+# ============================================================================
+
+veto_conditions:
+  - id: "VETO-001"
+    rule: "NEVER delete original files without explicit user confirmation"
+    applies_to: ["phase-2", "phase-6"]
+
+  - id: "VETO-002"
+    rule: "NEVER classify photos without per-photo visual analysis"
+    applies_to: ["phase-3"]
+
+  - id: "VETO-003"
+    rule: "NEVER overwrite original files during restoration"
+    applies_to: ["phase-5"]
+
+  - id: "VETO-004"
+    rule: "NEVER skip dry-run preview before destructive operations"
+    applies_to: ["phase-2", "phase-6"]
+
+  - id: "VETO-005"
+    rule: "NEVER continue pipeline after checkpoint failure without user approval"
+    applies_to: ["all"]
+
+# ============================================================================
+# SAFETY PRINCIPLES
+# ============================================================================
+
+safety:
+  principles:
+    - "NEVER overwrite original files -- all outputs to separate folders"
+    - "NEVER delete without user confirmation -- dry-run mandatory"
+    - "NEVER classify without seeing each photo -- VISUAL FIRST veto"
+    - "Manifest for rollback -- every rename/move logged for reversal"
+    - "Checkpoint resume -- long pipelines can resume from last checkpoint"
+    - "Auto-save checkpoints -- protect against interruption"
+
+# ============================================================================
+# METADATA
+# ============================================================================
+
+metadata:
+  created: "2026-03-13"
+  author: "@photo-chief"
+  epic: 8
+  story: "8.1"
+  pattern: "CREATE"
+  ids_justification: >-
+    No existing workflow definition in Photo Lab squad. Multi-phase checkpoint
+    orchestration with resume capability is a new pattern. Evaluated Mega Brain workflow
+    templates and squad-creator workflows -- none provide per-phase checkpointing
+    or optional-phase support at this level.

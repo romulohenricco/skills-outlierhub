@@ -1,0 +1,173 @@
+name: pitch-deck
+version: 1.1.0
+tested: false
+updated_at: "2026-03-10"
+short-title: Pitch Deck Squad
+description: >-
+  Squad de especialistas em criacao de pitch decks para startups, empresas e ideias.
+  Combina frameworks publicados (10/20/30, Strategic Narrative, Presentation Zen,
+  Business Model Canvas) com handoffs para storytelling, copy e design squads.
+  Orchestrator: @pitch-chief (triage, routing, coordenacao multi-squad).
+author: AIOX Team
+icon: PD
+entry_agent: pitch-chief
+slashPrefix: pitchDeck
+
+settings:
+  activation:
+    show_ecosystem_report: false
+    show_greeting: true
+    show_quick_commands: true
+
+workspace_integration:
+  level: read_only
+  rationale: >-
+    Reads business context, brand positioning, and product information from workspace
+    for pitch deck creation. Write integration handed off to COO/c-level.
+  read_paths:
+    - workspace/businesses/
+    - workspace/domains/brand/
+    - workspace/_templates/product-narrative/
+    - workspace/_templates/product-offerbook/
+  write_paths: []
+  template_namespace: pitch-deck
+  owner: c-level/coo
+  execution_mode: handoff_only
+
+# Pattern Library
+pattern_library:
+  prefix: PD
+  naming_convention:
+    format: "{PREFIX}-{CATEGORY}-{NUMBER}"
+    example: "PD-TP-001"
+  categories:
+    - id: TP
+      name: "Task Patterns"
+      description: "Patterns for pitch deck task structure"
+    - id: EP
+      name: "Executor Patterns"
+      description: "Patterns for executor types and selection"
+    - id: PP
+      name: "Process Patterns"
+      description: "Patterns for pitch creation workflow"
+    - id: NP
+      name: "Narrative Patterns"
+      description: "Patterns for pitch narrative structure"
+    - id: VP
+      name: "Visual Patterns"
+      description: "Patterns for slide visual design"
+  patterns: []
+
+# Task Standards
+task_standards:
+  enforce_anatomy: true
+  validator: "PD-TP-001"
+  required_fields:
+    - task_name
+    - status
+    - responsible_executor
+    - execution_type
+    - input
+    - output
+    - action_items
+    - acceptance_criteria
+  optional_fields:
+    - estimated_time
+    - dependencies
+    - templates
+    - quality_gate
+    - handoff
+
+# Executor Types
+executor_types:
+  human:
+    id: "PD-EP-001"
+    name: "Human Executor"
+    use_for:
+      - "Founder interview / briefing intake"
+      - "Final deck approval"
+      - "Investor relationship decisions"
+  agent:
+    id: "PD-EP-002"
+    name: "Agent Executor (AI)"
+    use_for:
+      - "Narrative structure creation"
+      - "Slide content generation"
+      - "Competitive analysis"
+      - "Market sizing research"
+  hybrid:
+    id: "PD-EP-003"
+    name: "Hybrid Executor"
+    use_for:
+      - "Deck review and scoring"
+      - "Narrative validation"
+      - "Design direction approval"
+  worker:
+    id: "PD-EP-004"
+    name: "Worker Executor"
+    use_for:
+      - "Template generation"
+      - "Slide formatting"
+      - "Export operations"
+
+# Workflow Configuration
+workflow_config:
+  checkpoint_policy: always_active
+  fail_fast: true
+  allow_manual_override: false
+
+# Tier System
+tier_system:
+  orchestrator:
+    agents: ["pitch-chief"]
+    purpose: "Route requests, diagnose pitch type, coordinate multi-squad workflow"
+  tier_0:
+    agents: ["osterwalder"]
+    purpose: "Business model diagnosis, pre-pitch strategic clarity"
+  tier_1:
+    agents: ["kawasaki", "raskin"]
+    purpose: "Deck structure specialists with published frameworks"
+  tier_2:
+    agents: ["cooley", "gallo"]
+    purpose: "Systematizers with specialized methodologies"
+  tier_3:
+    agents: ["reynolds"]
+    purpose: "Visual design specialist"
+  tools:
+    agents: ["sequoia-deck"]
+    purpose: "Standard deck template engine"
+
+# Cross-Squad Handoffs
+handoffs:
+  storytelling:
+    agents: ["oren-klaff", "nancy-duarte", "donald-miller"]
+    use_for: "Deep narrative work (STRONG method, Sparkline, StoryBrand)"
+  copy:
+    agents: ["copy-chief"]
+    use_for: "Persuasive copy, headlines, CTAs, objection handling"
+  design:
+    agents: ["design-chief"]
+    use_for: "Visual templates, slide layouts, component generation"
+  brand:
+    agents: ["brand-chief"]
+    use_for: "Brand consistency, positioning alignment"
+
+# Dependencies
+dependencies:
+  squads:
+    - storytelling
+    - copy
+    - design
+    - brand
+
+metadata:
+  version: "1.1.0"
+  type: "pipeline"
+  score: 0.0
+  stats:
+    agents: 8
+    tasks: 49
+    workflows: 0
+    templates: 1
+    checklists: 8
+    data: 2

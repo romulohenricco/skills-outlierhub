@@ -1,0 +1,103 @@
+# Chart Type Decision Matrix — Dashboard Design Playbook v1.0 + Wave 2 (NN/g Science)
+# Source: Secao 06 + NN/g Preattentive Processing + MDPI Eye-Tracking Study
+# Rule: "Cada dado tem um visual ideal determinado pela sua natureza — nao pela preferencia estetica do designer."
+
+# PREATTENTIVE PROCESSING HIERARCHY (NN/g — Science-backed)
+# Humans process these visual attributes INSTANTANEOUSLY:
+preattentive_hierarchy:
+  - rank: 1
+    attribute: Length
+    efficacy: MOST_EFFECTIVE
+    best_charts: [bar_chart, bullet_chart, progress_bar]
+  - rank: 2
+    attribute: "2D Position"
+    efficacy: SECOND_MOST
+    best_charts: [line_chart, scatter_plot, sparkline]
+  - rank: 3
+    attribute: Area
+    efficacy: IMPRECISE
+    best_charts: [treemap, bubble_chart]
+    warning: "Use with caution — area is interpreted slowly"
+  - rank: 4
+    attribute: Angle
+    efficacy: WEAKEST
+    best_charts: [pie_chart, donut_chart, radial_gauge]
+    warning: "AVOID when possible — notoriously poor for quantitative tasks"
+  - rank: 5
+    attribute: Color
+    efficacy: CATEGORIES_ONLY
+    best_charts: [grouping, status_indicators]
+    warning: "NEVER use for quantitative data — people dont perceive colors as ordered"
+
+chart_types:
+  - data_type: "Progresso ao longo do tempo"
+    chart: "Line Chart"
+    when: "Series temporais, tendencias, crescimento — a linha conecta pontos e mostra direcao"
+    never: "Poucos pontos isolados (use bar), dados nao continuos"
+
+  - data_type: "Comparacao entre categorias"
+    chart: "Bar Chart (horizontal)"
+    when: "Rankings, comparacoes, labels longos ficam melhor no eixo Y horizontal"
+    never: "Mais de 12 categorias (use table), series temporais"
+
+  - data_type: "Composicao de partes do todo"
+    chart: "Donut / Stacked Bar"
+    when: "Mostrar a proporcao de cada parte — maximo 4 a 5 segmentos"
+    never: "Mais de 5 partes, comparar entre periodos diferentes"
+
+  - data_type: "Estado atual unico"
+    chart: "Big Number + Sparkline (PREFERRED) / Bullet Chart / Progress Bar"
+    when: "North Star metric, KPI principal, score composto — clareza maxima"
+    never: "Quando o contexto historico e importante (adicione sparkline ao lado)"
+    science_note: "NN/g: prefer Length (bar/bullet) or Position (big number) over Angle (gauge)"
+    gauge_acceptable_only_when: "0-100% completion, max 1 per screen, always paired with numeric label"
+
+  - data_type: "Distribuicao de valores"
+    chart: "Histogram / Box Plot"
+    when: "Entender onde a maioria dos valores se concentra, detectar outliers"
+    never: "Dados categoricos, quando o usuario precisa de valores exatos"
+
+  - data_type: "Relacao entre duas variaveis"
+    chart: "Scatter Plot"
+    when: "Correlacao, clustering, detectar padroes entre duas metricas"
+    never: "Mais de 500 pontos sem agrupamento, dados categoricos"
+
+  - data_type: "Intensidade em matriz"
+    chart: "Heatmap"
+    when: "Atividade por hora/dia da semana, cohort analysis, correlacao de variaveis"
+    never: "Menos de 20 celulas (use table), valores que precisam ser lidos com precisao"
+
+  - data_type: "Tendencia compacta inline"
+    chart: "Sparkline"
+    when: "Contexto historico junto a um Big Number — esta subindo ou caindo?"
+    never: "Quando o usuario precisa ver valores especificos nos pontos"
+
+  - data_type: "Status de sistema"
+    chart: "Status Grid / Pipeline"
+    when: "Etapas sequenciais, semaforo de saude de servicos, progress de pipeline"
+    never: "Dados numericos com range continuo"
+
+  - data_type: "Value + Range + Target"
+    chart: "Bullet Chart"
+    when: "KPI with target and acceptable range — exploits Length (strongest attribute)"
+    never: "When target is undefined or not meaningful"
+    science_note: "NN/g: bullet charts communicate ranges and targets efficiently"
+
+prohibited:
+  - "Pie chart com mais de 4 categorias (NN/g: 'notoriously poor')"
+  - "Graficos 3D (distorts shapes and alignment)"
+  - "Area chart com series que se cruzam"
+  - "Dual Y-axis sem justificativa forte"
+  - "Animacoes que servem apenas como decoracao"
+  - "Treemaps para comparacao precisa (area is imprecise)"
+  - "Multiplos radial gauges na mesma tela"
+  - "Color como unica codificacao para dados quantitativos"
+
+# Validated by NN/g eye-tracking research + MDPI Sensors 24(18):5966
+validated_principles:
+  - "F-pattern scanning confirmed by eye-tracking"
+  - "Length > Position > Area > Angle — preattentive hierarchy"
+  - "5 colors maximum — 6:3:1 rule"
+  - "5 users = 85% of usability problems"
+  - "Ordered layout > random — chunking strength"
+  - "Pie charts are 'notoriously poor' — NN/g"

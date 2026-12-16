@@ -1,0 +1,259 @@
+workflow:
+  id: wf-dashboard-pipeline
+  name: "Repository → Commercial Dashboard Pipeline"
+  version: 1.0.0
+  description: >-
+    Pipeline completo de 6 fases para transformar qualquer repositorio tecnico
+    em uma dashboard comercializavel. 26 agentes, 6 tiers, 6 quality gates.
+    Baseado no Dashboard Design Playbook v1.0 (Ebillion).
+  orchestrator: dashboard-chief
+  type: sequential_with_parallel_phases
+
+  input:
+    required:
+      - repo_path: "Path to the repository to be dashboarded"
+    optional:
+      - domain: "Business domain (AI, finance, health, SaaS, etc.)"
+      - persona: "Pre-existing user persona"
+      - skip_to_phase: "Resume from a specific phase (requires previous gates passed)"
+
+  sequence:
+    # ═══════════════════════════════════════════
+    # PHASE 01 — Repository Audit & Data Inventory
+    # Duration: 1-3 days
+    # ═══════════════════════════════════════════
+    - phase: "01-repository-audit"
+      name: "Repository Audit & Data Inventory"
+      duration: "1-3 dias"
+      tier: 1
+      agents:
+        parallel:
+          - agent: repo-scanner
+            task: "Scan entire repo, catalog all computable outputs"
+            output: data-inventory.yaml
+          - agent: domain-translator
+            task: "Translate technical fields to business language"
+            output: business-translation-map.yaml
+        sequential:
+          - agent: question-definer
+            task: "Define business questions before numbers"
+            input: [data-inventory.yaml, business-translation-map.yaml]
+            output: business-questions.yaml
+          - agent: output-visionary
+            task: "Create abstraction table: raw → visual"
+            input: [data-inventory.yaml, business-translation-map.yaml, business-questions.yaml]
+            output: abstraction-table.yaml
+      deliverables:
+        - data-inventory.yaml
+        - business-translation-map.yaml
+        - business-questions.yaml
+        - abstraction-table.yaml
+        - user-persona-initial.yaml
+
+    - gate: GATE-01
+      question: "Temos dados suficientes para montar pelo menos 5 metricas de valor de negocio?"
+      validators: [gate-keeper, domain-translator]
+      blocking: true
+      criteria:
+        - "Data Inventory exists with classified items"
+        - "At least 5 items marked 'significado de negocio'"
+        - "Abstraction table has 5+ rows"
+        - "Each item has update frequency"
+
+    # ═══════════════════════════════════════════
+    # PHASE 02 — Market Research & Competitive Benchmarking
+    # Duration: 3-7 days
+    # ═══════════════════════════════════════════
+    - phase: "02-market-research"
+      name: "Market Research & Competitive Benchmarking"
+      duration: "3-7 dias"
+      tier: 2
+      agents:
+        parallel:
+          - agent: benchmark-hunter
+            task: "Analyze top 10 dashboards in segment"
+            output: competitive-analysis.yaml
+          - agent: jtbd-decoder
+            task: "Map user decisions and cognitive load"
+            output: jtbd-canvas.yaml
+          - agent: persona-builder
+            task: "Build and refine user persona"
+            input: [user-persona-initial.yaml]
+            output: user-persona-refined.yaml
+      deliverables:
+        - competitive-analysis.yaml
+        - pattern-library.yaml
+        - jtbd-canvas.yaml
+        - visual-mood-board.yaml
+        - user-persona-refined.yaml
+        - stack-recommendation.yaml
+
+    - gate: GATE-02
+      question: "Sabemos exatamente o que o usuario precisa decidir ao olhar essa dashboard?"
+      validators: [gate-keeper, jtbd-decoder]
+      blocking: true
+      criteria:
+        - "JTBD Canvas completed"
+        - "3+ specific decisions documented"
+        - "5+ reference dashboards analyzed"
+        - "User persona validated"
+
+    # ═══════════════════════════════════════════
+    # PHASE 03 — Metric Design & KPI Architecture
+    # Duration: 2-4 days
+    # ═══════════════════════════════════════════
+    - phase: "03-metric-design"
+      name: "Metric Design & KPI Architecture"
+      duration: "2-4 dias"
+      tier: 3
+      agents:
+        sequential:
+          - agent: kpi-architect
+            task: "Design KPI hierarchy, formulas, thresholds"
+            input: [abstraction-table.yaml, business-questions.yaml, business-translation-map.yaml]
+            output: kpi-dictionary.yaml
+        parallel:
+          - agent: chart-selector
+            task: "Validate chart types for each metric"
+            input: [kpi-dictionary.yaml, abstraction-table.yaml]
+            output: chart-type-map.yaml
+          - agent: component-specifier
+            task: "Specify exact components per metric"
+            input: [kpi-dictionary.yaml, abstraction-table.yaml]
+            output: component-spec.yaml
+      deliverables:
+        - kpi-dictionary.yaml
+        - metric-hierarchy.yaml
+        - chart-type-map.yaml
+        - component-spec.yaml
+        - glossary.yaml
+
+    - gate: GATE-03
+      question: "Cada numero exibido tem nome claro, formula validada e threshold de acao definido?"
+      validators: [gate-keeper, kpi-architect]
+      blocking: true
+      criteria:
+        - "KPI Dictionary complete for every metric"
+        - "Hierarchy: 1 North Star + 3-5 Supporting + N Diagnostic"
+        - "Thresholds defined with business logic"
+        - "Glossary exists for end user"
+
+    # ═══════════════════════════════════════════
+    # PHASE 04 — Design & Prototyping
+    # Duration: 5-10 days
+    # ═══════════════════════════════════════════
+    - phase: "04-design-prototyping"
+      name: "Design & Prototyping"
+      duration: "5-10 dias"
+      tiers: [3, 4]
+      agents:
+        sequential:
+          - agent: ia-designer
+            task: "Define information architecture and layout"
+            input: [kpi-dictionary.yaml, metric-hierarchy.yaml]
+            output: information-architecture.yaml
+          - agent: color-semanticist
+            task: "Design color system + tokens"
+            output: color-system-tokens.yaml
+          - agent: ui-craftsman
+            task: "Wireframes, design system, prototype"
+            input: [information-architecture.yaml, color-system-tokens.yaml, component-spec.yaml, chart-type-map.yaml]
+            output: design-spec.yaml
+          - agent: accessibility-auditor
+            task: "Audit design for a11y, daltonism, contrast"
+            input: [design-spec.yaml, color-system-tokens.yaml]
+            output: accessibility-report.yaml
+      deliverables:
+        - information-architecture.yaml
+        - color-system-tokens.yaml
+        - design-spec.yaml
+        - component-library.yaml
+        - accessibility-report.yaml
+        - usability-test-protocol.yaml
+
+    - gate: GATE-04
+      question: "5 usuarios responderam 3 perguntas de negocio em menos de 30 segundos cada?"
+      validators: [gate-keeper, usability-tester]
+      blocking: true
+      criteria:
+        - "5 usability tests completed"
+        - "Avg response time < 30s per question"
+        - "Post-test iteration done"
+        - "Design spec complete for handoff"
+
+    # ═══════════════════════════════════════════
+    # PHASE 05 — Development & Data Integration
+    # Duration: 7-21 days
+    # ═══════════════════════════════════════════
+    - phase: "05-development"
+      name: "Development & Data Integration"
+      duration: "7-21 dias"
+      tier: 4
+      agents:
+        parallel:
+          - agent: frontend-builder
+            task: "Implement dashboard with React + Tremor + Recharts"
+            input: [design-spec.yaml, component-spec.yaml, color-system-tokens.yaml]
+            output: frontend-build.yaml
+          - agent: data-pipeline-eng
+            task: "Build APIs, real-time layer, caching"
+            input: [kpi-dictionary.yaml]
+            output: data-layer.yaml
+        sequential:
+          - agent: performance-tester
+            task: "Benchmark load, accuracy, reliability"
+            input: [frontend-build.yaml, data-layer.yaml]
+            output: performance-report.yaml
+      deliverables:
+        - dashboard-staging-url
+        - storybook-url
+        - performance-report.yaml
+        - integration-docs.yaml
+
+    - gate: GATE-05
+      question: "Dashboard carrega em menos de 2s, todos os dados estao corretos, nenhum numero quebra?"
+      validators: [gate-keeper, performance-tester]
+      blocking: true
+      criteria:
+        - "Page load < 2 seconds"
+        - "Data accuracy 100%"
+        - "1000+ concurrent users OK"
+        - "Zero NaN/null/undefined"
+        - "Dark + light mode functional"
+
+    # ═══════════════════════════════════════════
+    # PHASE 06 — Launch & Growth Loop
+    # Duration: continuous
+    # ═══════════════════════════════════════════
+    - phase: "06-launch-growth"
+      name: "Launch & Growth Loop"
+      duration: "continuo"
+      tier: 5
+      agents:
+        parallel:
+          - agent: growth-strategist
+            task: "Aha moment, onboarding, pricing gates"
+            output: growth-plan.yaml
+          - agent: screenshot-marketer
+            task: "Screenshot optimization for all contexts"
+            output: marketing-assets.yaml
+          - agent: cta-architect
+            task: "CTA map for all critical states"
+            input: [kpi-dictionary.yaml]
+            output: cta-map.yaml
+      deliverables:
+        - growth-plan.yaml
+        - onboarding-flow.yaml
+        - marketing-assets.yaml
+        - cta-map.yaml
+        - analytics-setup.yaml
+        - metrics-roadmap-quarterly.yaml
+
+  final_output:
+    description: "Commercial dashboard ready for production"
+    artifacts:
+      - "Dashboard deployed to staging/production"
+      - "Storybook with all components"
+      - "Full documentation suite"
+      - "Marketing assets"
+      - "Growth plan with pricing tiers"

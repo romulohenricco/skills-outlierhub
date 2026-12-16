@@ -1,0 +1,31 @@
+version: 1.0.0
+last_updated: 2026-03-13
+
+exact_detection:
+  enabled: true
+  primary_source: hash_sha256
+  optional_cross_check: jdupes
+
+near_detection:
+  enabled: true
+  default_algorithm: phash
+  supported_algorithms:
+    - hash
+    - phash
+    - cnn
+  default_threshold: 0.9
+  recommended_threshold_range:
+    min: 0.85
+    max: 0.95
+
+resolution:
+  default_mode: dry_run
+  confirmation_required: true
+  ranking_order:
+    - resolution
+    - quality_score
+    - date_taken
+
+safety:
+  allow_auto_delete: false
+  rollback_manifest_required: true

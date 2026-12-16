@@ -1,0 +1,43 @@
+# Contrato de entrada e saída do squad design-ops.
+# Lido por scripts/design-manifest-lib.cjs para montar data/design-manifest.yaml.
+
+version: "1.0.0"
+squad: design-ops
+
+inputs:
+  - id: design-brief
+    description: Pedido de design system, com objetivo, público, plataforma e restrições
+    required: true
+    format: texto ou markdown
+  - id: workspace-design-context
+    description: Contratos de design da empresa (tokens, fundamentos, componentes e movimento)
+    required: false
+    path: workspace/businesses/<slug>/L2-tactical/design/
+    owner: usuario
+  - id: source-url
+    description: Endereço de um site, para extrair o DESIGN.md
+    required: false
+    format: url
+
+outputs:
+  - id: design-routing-decision
+    description: Classificação do pedido e rota escolhida
+    template: squads/design-ops/templates/design-routing-decision-tmpl.yaml
+  - id: ds-health-report
+    description: Estado de saúde do design system
+    template: squads/design-ops/templates/ds-health-report-tmpl.yaml
+  - id: ds-tokens-schema
+    description: Estrutura dos tokens
+    template: squads/design-ops/templates/ds-tokens-schema-tmpl.yaml
+  - id: ds-tokens-defaults
+    description: Valores padrão dos tokens
+    template: squads/design-ops/templates/ds-tokens-defaults-tmpl.yaml
+  - id: provider-governance-pack
+    description: Regras de uso e de governança do design system
+    template: squads/design-ops/templates/provider-governance-pack-tmpl.yaml
+
+write_scope:
+  default: outputs/design-ops/
+  note: >-
+    Os contratos em workspace/businesses/ pertencem ao usuário. O squad lê esses arquivos e só os altera quando
+    o usuário pede.

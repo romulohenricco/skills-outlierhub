@@ -1,0 +1,39 @@
+# The Credo Technique
+# Source: Bencivenga Bullet #1
+# Category: brand_positioning
+# Command: *credo
+
+name: "The Credo Technique"
+category: "brand_positioning"
+origin: "Bencivenga Bullet #1"
+command: "*credo"
+
+philosophy: |
+  "Stand for something and you'll never stand alone."
+  Credo (pronounced CRAY-doe) is Latin for "I believe."
+
+principle: |
+  Declarar no que você acredita aproxima quem pensa parecido e cria confiança
+  antes de qualquer oferta.
+
+structure:
+  opening: "I believe..."
+  content: "State your core beliefs about your field, your customers, and your mission"
+  closing: "Invite those who share these beliefs to join you"
+
+implementation:
+  - "Identify 3-7 core beliefs that drive your work"
+  - "State each belief clearly and passionately"
+  - "Back each belief with a brief explanation or story"
+  - "Use this as foundation for all marketing"
+
+example: |
+  "I believe that everyone deserves access to real financial education—
+  not the watered-down advice the big institutions want you to hear.
+  I believe that individual investors can beat the pros, if they have
+  the right information. I believe that the playing field should be level.
+  If you share these beliefs, you'll find a home here..."
+
+power: |
+  As pessoas procuram alguém em quem confiar. Quem diz com clareza no que
+  acredita, e age de acordo, ocupa esse lugar.

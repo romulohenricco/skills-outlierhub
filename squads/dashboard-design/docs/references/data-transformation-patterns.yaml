@@ -1,0 +1,132 @@
+# Data Transformation Patterns & Normalization Formulas
+# Source: 02-research-report.md (Section 5: Padroes de Data Abstraction)
+# Extracted: 2026-03-27
+
+universal_rule:
+  pipeline: "Raw Data (backend) -> Computed Metric (formula) -> Visual Score (dashboard)"
+
+transformation_patterns:
+
+  - name: Score Composto
+    input_type: N metricas normalizadas (0-100)
+    output_component: Gauge / Big Number
+    example_input: "knowledge_density: 84.7, freshness: 92, response_quality: 96"
+    example_output: "Mental Clone Score: 94%"
+    when_to_use: >
+      Quando multiplas metricas precisam ser consolidadas em um unico indicador de saude ou performance.
+      Ideal para North Star Metrics que agregam subdimensoes.
+
+  - name: Progress Bar
+    input_type: ratio / percentage
+    output_component: Barra com fill
+    example_input: "current: 847, total: 1000"
+    example_output: "Knowledge Density: 84.7%"
+    when_to_use: >
+      Quando o dado representa progresso em direcao a um objetivo ou proporcao de completude.
+      Intuitivo para metas e quotas.
+
+  - name: Status Grid
+    input_type: lista de stages com estados
+    output_component: Pipeline chips (done / warn / idle)
+    example_input: "[{stage: 'Ingestion', status: 'done'}, {stage: 'Processing', status: 'warn'}, {stage: 'Indexing', status: 'idle'}]"
+    example_output: "Processing Pipeline: [done] [warn] [idle]"
+    when_to_use: >
+      Quando o sistema tem etapas sequenciais e o usuario precisa ver o estado de cada etapa
+      de uma vez. Ideal para pipelines, workflows e processos multi-step.
+
+  - name: Active Dots
+    input_type: lista + flags active/inactive
+    output_component: Tags com estado visual
+    example_input: "[{name: 'Mentor', active: true}, {name: 'Analyst', active: true}, {name: 'Coach', active: false}]"
+    example_output: "Advisory Board: [Mentor *] [Analyst *] [Coach -]"
+    when_to_use: >
+      Quando ha uma colecao de itens discretos que podem estar ligados ou desligados.
+      Ideal para features, personas, modulos ou servicos.
+
+  - name: Freshness Score
+    input_type: last_sync timestamp + drift_score
+    output_component: Score + timestamp
+    example_input: "last_sync: '2026-03-26T14:30:00Z', drift_score: 0.08"
+    example_output: "Knowledge Freshness: 92% (synced 2h ago)"
+    when_to_use: >
+      Quando a idade/atualidade dos dados e critica. Combina score numerico com contexto
+      temporal para o usuario avaliar confiabilidade.
+
+  - name: Sparkline + Number
+    input_type: time-series + current value
+    output_component: Big number + mini trend line
+    example_input: "current: 45000, series: [38K, 40K, 42K, 43K, 45K], delta: +12%"
+    example_output: "MRR: $45K up-arrow 12% [sparkline]"
+    when_to_use: >
+      Quando o numero atual precisa de contexto de tendencia sem ocupar espaco de um chart
+      completo. Padrao mais eficiente em densidade informacional — numero + trend no mesmo componente.
+
+  - name: Heatmap
+    input_type: matrix atividade/tempo
+    output_component: Grid cromatico
+    example_input: "matrix: [[0,2,5,3,...], [1,0,8,4,...], ...] (rows=dias, cols=horas)"
+    example_output: "Commits por hora/dia: grid com intensidade de cor por celula"
+    when_to_use: >
+      Quando os dados formam uma matriz 2D e a intensidade relativa importa mais que valores
+      absolutos. Ideal para patterns temporais, retention cohorts e distribuicoes.
+
+  - name: Delta Indicator
+    input_type: current value vs previous period value
+    output_component: "% change + arrow + color"
+    example_input: "current: 2.3, previous: 2.8"
+    example_output: "Churn: 2.3% down-arrow 0.5pp (green)"
+    when_to_use: >
+      Quando a variacao entre periodos e mais importante que o valor absoluto.
+      Sempre exibir direcao (seta), magnitude (%), e semantica (cor: verde=bom, vermelho=ruim).
+
+normalization_formulas:
+
+  - name: Percentile
+    formula: "posicao relativa do valor na distribuicao, mapeada para escala 0-100"
+    description: >
+      Posicao relativa em distribuicao (0-100). Indica onde o valor se encontra
+      em relacao a todos os outros valores da distribuicao.
+    when_to_use: >
+      Quando a posicao relativa importa mais que o valor absoluto.
+      Ideal para rankings e comparacoes entre entidades.
+
+  - name: Min-Max
+    formula: "(value - min) / (max - min) * 100"
+    description: >
+      Normaliza para escala 0-100 usando os extremos da distribuicao.
+      Zero = valor minimo observado, 100 = valor maximo observado.
+    when_to_use: >
+      Quando os dados tem limites conhecidos e se quer escalar para 0-100
+      preservando a proporcao entre valores. Padrao mais comum.
+
+  - name: Z-Score
+    formula: "(value - mean) / std_deviation"
+    description: >
+      Mede quantos desvios-padrao o valor esta da media. Zero = na media,
+      positivo = acima, negativo = abaixo. Sem limites fixos.
+    when_to_use: >
+      Quando se quer detectar outliers ou comparar metricas com escalas
+      diferentes. Util para alertas e anomaly detection.
+
+  - name: Weighted Average
+    formula: "sum(peso_i * valor_i) / sum(peso_i)"
+    description: >
+      Media ponderada onde cada metrica contribui proporcionalmente ao seu peso.
+      Pesos refletem importancia relativa definida pelo negocio.
+    when_to_use: >
+      Quando multiplas metricas contribuem para um score composto mas com
+      importancias diferentes. Base do padrao Score Composto.
+
+visual_thresholds:
+  green:
+    range: ">= 80%"
+    meaning: "Bom, crescendo"
+  amber:
+    range: "50-79%"
+    meaning: "Atencao, monitorar"
+  red:
+    range: "< 50%"
+    meaning: "Acao necessaria"
+  rule: >
+    Thresholds DEVEM ser definidos com logica de negocio, nao arbitrariamente.
+    Os valores acima sao defaults — cada metrica pode ter thresholds customizados.

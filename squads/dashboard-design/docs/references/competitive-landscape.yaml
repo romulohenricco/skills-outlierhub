@@ -1,0 +1,196 @@
+# Competitive Landscape — Dashboard Design as Product
+# Source: docs/research/2026-03-26-dashboard-design-playbook/05-spy-players-trends.md (Eixo 1 + Eixo 2)
+# Extracted: 2026-03-27
+
+# -------------------------------------------------------------------
+# Eixo 1: Direct Players (Repo -> Dashboard Commercial)
+# -------------------------------------------------------------------
+
+direct_players:
+  - name: Tremor
+    model: "Open-source component library (MIT). Acquired by Vercel Jan/2025. No direct monetization — serves as infra for v0 and Vercel Dashboard."
+    pricing_entry: "$0 (100% free)"
+    free_tier: "35 components + 300 blocks, all MIT, no restrictions"
+    icp: "React/Next.js devs building dashboards and data apps"
+    positioning: "Copy-and-paste React components for charts and dashboards"
+    differentiation: "Only lib focused exclusively on dashboard UI. 16K GitHub stars, 300K downloads/month. Now feeds v0 for AI dashboard generation."
+    status: active
+
+  - name: v0.dev (Vercel)
+    model: "Freemium with token-based credits. Revenue via upsell to Vercel Cloud (deploy, hosting, analytics)."
+    pricing_entry: "$0 (free with $5 credits/month)"
+    free_tier: "$5 credits/month, basic React + shadcn/ui component generation"
+    icp: "Full-stack devs, startups, teams needing rapid UI"
+    positioning: "Build agents, apps and websites with AI — dashboards are sweet spot (tables, charts, sidebars)"
+    differentiation: "Generative AI producing functional React code. Uses Tremor + shadcn/ui as base. Token-based pricing since Feb/2026."
+    status: active
+
+  - name: Retool
+    model: "Per-seat SaaS with workflow runs. Revenue via enterprise licensing + usage."
+    pricing_entry: "$0 (up to 5 users)"
+    free_tier: "Unlimited apps, 5 users, limited features"
+    icp: "Internal engineers, ops teams, back-office"
+    positioning: "Build internal tools radically faster — dashboards are one use case, not the only one"
+    differentiation: "Drag-and-drop + code. Strong in data connectors (50+ integrations). Charges per standard user ($10/mo) + end user ($5-15/mo) + workflow runs."
+    status: active
+
+  - name: Metabase
+    model: "Open-core: AGPL v3 free + Cloud paid with tiers. Revenue via Cloud hosting + enterprise features (SSO, embedding, row-level security)."
+    pricing_entry: "$0 (self-host) / $85/mo (Starter Cloud, 5 users)"
+    free_tier: "Self-host unlimited (own infra ~$100-200/mo). Cloud Starter: 5 users included."
+    icp: "Data teams, startups, product teams wanting BI without SQL"
+    positioning: "Easy-to-use open source BI and embedded analytics"
+    differentiation: "Simpler than Tableau/Looker. Strong in embedded analytics (static + interactive). Metabot AI (add-on $100/mo). Data Studio (semantic layer) launched 2026."
+    status: active
+
+  - name: Grafana Cloud
+    model: "Open-core + usage-based cloud. Revenue via consumption (metrics, logs, traces beyond free tier)."
+    pricing_entry: "$0 (generous free tier)"
+    free_tier: "10K active metrics, 50 GB logs, 50K traces, 3 users, 14 days retention"
+    icp: "DevOps, SRE, platform teams"
+    positioning: "The open observability platform — monitoring dashboards, not BI"
+    differentiation: "Complete observability ecosystem. 700+ data sources. OSS with massive community. Enterprise min $25K/year."
+    status: active
+
+  - name: Streamlit
+    model: "Open-source framework (MIT). Acquired by Snowflake for $800M in 2022. Monetizes via Snowflake (compute + storage)."
+    pricing_entry: "$0 (Community Cloud)"
+    free_tier: "Free deploy on Community Cloud, limited resources. Streamlit in Snowflake = Snowflake cost."
+    icp: "Data scientists, ML engineers, Python analysts"
+    positioning: "A faster way to build and share data apps — dashboards as interactive data apps"
+    differentiation: "Pure Python, zero frontend skill needed. Strong in ML/AI demos. Native Snowflake integration. No own pricing — monetization via Snowflake."
+    status: active
+
+  - name: Gradio
+    model: "Open-source (Apache 2.0). Part of Hugging Face ecosystem. Monetizes via Hugging Face Spaces (GPU compute)."
+    pricing_entry: "$0 (Gradio + HF Spaces CPU)"
+    free_tier: "Framework free. HF Spaces CPU Basic free. GPU from $0.40/h."
+    icp: "ML engineers, researchers, demo builders"
+    positioning: "Build and share delightful ML apps — ML model dashboards"
+    differentiation: "100% focused on ML model interfaces. Gradio 5 (2025) added streaming and real-time. HF PRO $9/mo. Does not compete in traditional BI."
+    status: active
+
+  - name: Airplane.dev
+    model: "Per-seat SaaS for internal tools. Raised $40.5M total."
+    pricing_entry: "N/A — discontinued"
+    free_tier: "N/A"
+    icp: "Was: eng teams building internal tools"
+    positioning: "Was: Turn scripts into UIs and workflows"
+    differentiation: "Did not survive. Market consolidated into Retool + open-source (Appsmith, Budibase). Signal: internal tools as standalone product is fragile without strong moat."
+    status: dead
+
+  - name: Preset
+    model: "Per-user SaaS + embedded analytics add-on. Founded by Superset creator."
+    pricing_entry: "~$20/user/mo (Starter)"
+    free_tier: "Free for up to 5 users (limited)"
+    icp: "Data teams already using or wanting to migrate from Superset OSS"
+    positioning: "AI-native BI built on Apache Superset — interactive dashboards with zero vendor lock-in"
+    differentiation: "Contributes 75%+ of Superset OSS commits. Embedded dashboards ($500/mo for 50 viewer licenses). No lock-in — can migrate to self-hosted."
+    status: active
+
+  - name: Lightdash
+    model: "Cloud SaaS without per-seat pricing. Also self-hosted free (OSS)."
+    pricing_entry: "$800/mo (Cloud Starter)"
+    free_tier: "Self-host free (open-source). 21-day trial on Cloud."
+    icp: "Data teams with dbt stack"
+    positioning: "AI-first, dbt-native BI — define metrics in dbt, auto-generated dashboards"
+    differentiation: "Only dbt-native BI. Unlimited users on all plans (no seat tax). AI-first approach. Startup program: 50% off 6 months."
+    status: active
+
+# -------------------------------------------------------------------
+# Eixo 2: Indirect Players (Analytics/BI where Dashboard is part of product)
+# -------------------------------------------------------------------
+
+indirect_players:
+  - name: Amplitude
+    dashboard_role: "Customizable dashboard is the central hub — consolidates product metrics, funnels, cohorts. Dashboard is not sold separately, it is the analytics interface."
+    pricing: "Starter: $0 (1K MTUs). Plus: $49/mo. Growth: $22K-250K+/year. Enterprise: custom."
+    free_tier: "1,000 MTUs/month, 12 months retention, core analytics"
+    strongest_visual_insight: "Funnel analysis with cascading conversion rates. Step-by-step drop-off visual used daily by product managers."
+    status: active
+
+  - name: Mixpanel
+    dashboard_role: "Dashboards are composed views of reports (funnels, retention, flows). Product analytics core, dashboard is organization."
+    pricing: "Free: 1M events/mo. Growth: ~$0.28/1K events after 1M. Enterprise: $2-5K/mo for 10M+ events."
+    free_tier: "1M events/month, funnels, retention, user profiles"
+    strongest_visual_insight: "AI anomaly detection — automatically detects significant changes and alerts. Retention cohort grids are market reference."
+    status: active
+
+  - name: PostHog
+    dashboard_role: "All-in-one: analytics + session replay + feature flags + surveys + data warehouse in same interface. Dashboard is the hub, but each product has its own visualization."
+    pricing: "Pay-per-use. Analytics: ~$50/1M events after free tier."
+    free_tier: "1M events, 5K recordings, 1M flag requests, 100K exceptions FREE/month. 98% of clients use free."
+    strongest_visual_insight: "Session replay integrated with analytics. See what user did + metrics together is the visual differentiator. Spend cap per product."
+    status: active
+
+  - name: Datadog
+    dashboard_role: "Observability dashboard is the core product — infra, APM, logs, RUM all in customizable dashboards with alerting."
+    pricing: "Infra: $15/host/mo. APM: $31/host/mo. Logs: $0.10/GB ingested. Typical total: $50K-150K/year mid-size."
+    free_tier: "5 hosts free, basic metrics, 1 day retention"
+    strongest_visual_insight: "Real-time infra topology maps. Service maps showing inter-service dependencies with real-time latency. Revenue $2.7B/2024 (+26% YoY)."
+    status: active
+
+  - name: Stripe Dashboard
+    dashboard_role: "Built-in financial dashboard for all Stripe clients. Not sold separately — it is the reporting interface of the payment processor."
+    pricing: "Included with Stripe (transaction fee: 2.9% + $0.30). Revenue suite ARR ~$1B."
+    free_tier: "Full dashboard included. No additional cost for basic metrics (MRR, churn, LTV)."
+    strongest_visual_insight: "Real-time revenue: number updates live when payment processes. Native MRR charts + churn + subscriber analytics for SaaS."
+    status: active
+
+  - name: Vercel Analytics
+    dashboard_role: "Web analytics embedded in deploy platform. Privacy-first (no cookies). Dashboard is a hosting feature, not a separate product."
+    pricing: "Included in Vercel plans. Plus add-on: $10/mo."
+    free_tier: "Free for Hobby (event limit per cycle). Anonymized data."
+    strongest_visual_insight: "Core Web Vitals visuals — LCP, FID, CLS directly in deploy panel. Performance score per route."
+    status: active
+
+  - name: Plausible
+    dashboard_role: "Minimalist dashboard IS the entire product. One page, everything visible, no complex drill-down. Anti-GA philosophy."
+    pricing: "Starter: $9/mo (10K pageviews). Growth: $14/mo (3 sites, team members). Scales with pageviews."
+    free_tier: "30-day trial. No permanent free tier."
+    strongest_visual_insight: "Single-page dashboard — everything on one screen. Zero learning curve. Real-time, no cookies, GDPR-friendly. 16K+ paying subscribers, 600+ enterprise."
+    status: active
+
+  - name: June.so
+    dashboard_role: "Auto-generated reports per company/account. One dashboard per client. ACQUI-HIRED by Amplitude Jul/2025."
+    pricing: "Discontinued Aug/2025. Clients migrated to Amplitude."
+    free_tier: "N/A"
+    strongest_visual_insight: "Was: 'Customer company dashboard' — one automatic dashboard per each enterprise client of your SaaS. Amplitude absorbed the concept."
+    status: dead
+
+# -------------------------------------------------------------------
+# Consolidated Insights
+# -------------------------------------------------------------------
+
+consolidated_insights:
+  eixo_1_patterns:
+    - insight: "Dominant model is open-core with paid cloud"
+      evidence: "7/10 players have open-source free version + paid cloud tier. Monetization shifted from licensing to usage-based or per-seat with generous free tiers."
+    - insight: "Strategic acquisitions define the market"
+      evidence: "Tremor->Vercel (components), Streamlit->Snowflake ($800M, compute), Airplane->shutdown, June->Amplitude (acqui-hire). Isolated dashboard components do not survive as standalone product — need platform host."
+    - insight: "No player offers Dashboard Design as Product end-to-end"
+      evidence: "Tremor/v0 generate code. Retool/Metabase host. Nobody does the complete cycle with design focus (design -> implementation -> deploy -> monetization)."
+
+  eixo_2_patterns:
+    - insight: "Dashboard as product interface, not standalone product"
+      evidence: "5+ players (Stripe, Vercel, Datadog, Amplitude, Mixpanel) position dashboard as central experience of core product, never sold separately."
+    - insight: "Generous free tiers are mandatory for product-led growth"
+      evidence: "PostHog (98% free users), Amplitude (1K MTUs free), Mixpanel (1M events free) prove conversion happens by usage, not by limited trial."
+    - insight: "AI anomaly detection is table-stakes in 2026"
+      evidence: "Mixpanel, Amplitude, Metabase (Metabot), Datadog all added automatic anomaly detection. Missing it is a competitive disadvantage."
+    - insight: "Niche analytics/dashboard products die or get absorbed"
+      evidence: "June.so (acqui-hire) + Airplane.dev (shutdown) = very niche analytics/dashboard products don't survive. Survivors have platform or ecosystem."
+
+  strategic_gaps:
+    - gap: "Dashboard Design -> Deploy -> Monetize (full cycle)"
+      evidence: "No player does design + build + embed + monetize"
+      opportunity: "Platform that takes from design to revenue"
+    - gap: "Operational Dashboard for SMEs (non-tech)"
+      evidence: "All players focus on devs, data teams or enterprise"
+      opportunity: "Operational dashboard for 50-200 people without technical stack"
+    - gap: "Dashboard Agent with business context"
+      evidence: "Current agents are generic (SQL, charts)"
+      opportunity: "Agent that understands the business (processes, goals, KPIs) and generates contextual dashboards"
+    - gap: "White-label dashboard-as-infrastructure"
+      evidence: "Embedded exists (Metabase, Luzmo) but expensive and complex"
+      opportunity: "Simple infra for SaaS to add dashboards to their product"

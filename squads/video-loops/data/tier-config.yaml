@@ -1,0 +1,78 @@
+# Models, parameters and prices checked on the fal.ai model pages on 2026-12-16. Check them again before a large batch.
+tier_system:
+  description: "Automatic model selection by page type and use case"
+
+  tiers:
+    premium:
+      model: "fal-ai/veo3.1/first-last-frame-to-video"
+      provider: fal
+      endpoint: "fal_client.subscribe"
+      auth_env: FAL_KEY
+      cost_per_5s: "$1.00"  # for comparison: $0.20/s without audio, in clips of 4s, 6s or 8s. The 8s clip below costs $1.60
+      resolution: "1080p"
+      loop_method: "first-last-frame (last_frame_url)"
+      when:
+        - "Hero sections"
+        - "Main landing pages"
+        - "High-conversion pages"
+      params:
+        duration: "8s"
+        aspect_ratio: "16:9"
+        resolution: "1080p"
+        generate_audio: false
+
+    standard:
+      model: "fal-ai/kling-video/o1/image-to-video"
+      provider: fal
+      endpoint: "fal_client.subscribe"
+      auth_env: FAL_KEY
+      cost_per_5s: "$0.56"
+      resolution: "720p"
+      loop_method: "first-last-frame (end_image_url)"
+      when:
+        - "Feature sections"
+        - "Product pages"
+        - "Default for most use cases"
+      params:
+        duration: "5"  # the aspect ratio comes from the base image
+
+    budget:
+      model: "fal-ai/kling-video/v2.5-turbo/pro/image-to-video"
+      provider: fal
+      endpoint: "fal_client.subscribe"
+      auth_env: FAL_KEY
+      cost_per_5s: "$0.35"
+      resolution: "model default"
+      loop_method: "first-last-frame (tail_image_url)"
+      when:
+        - "Subtle backgrounds"
+        - "Internal pages"
+        - "Blog posts"
+      params:
+        duration: "5"
+
+    fallback:
+      model: "fal-ai/wan-25-preview/image-to-video"
+      provider: fal
+      endpoint: "fal_client.subscribe"
+      auth_env: FAL_KEY
+      cost_per_5s: "$0.50"
+      resolution: "720p"
+      loop_method: "ffmpeg crossfade (no native first-last-frame support)"
+      when:
+        - "When other models fail"
+        - "API timeout or error"
+      params:
+        duration: "5"
+        resolution: "720p"
+      post_process: "ffmpeg crossfade required"
+
+  auto_selection:
+    hero: premium
+    landing: premium
+    section: standard
+    feature: standard
+    internal: budget
+    blog: budget
+    footer: budget
+    fallback_on_error: fallback

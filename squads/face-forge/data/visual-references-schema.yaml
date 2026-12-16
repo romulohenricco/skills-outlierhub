@@ -1,0 +1,232 @@
+# Visual References Schema — Face Forge Squad
+# Define como armazenar e usar referências visuais diretas
+
+version: "1.0.0"
+description: |
+  Sistema de referências visuais diretas para APIs de geração.
+  Permite usar --sref (Midjourney), ControlNet (Flux), IP-Adapter automaticamente
+  quando padrões conhecidos são detectados no input.
+
+# ============================================
+# ESTRUTURA DE REFERÊNCIAS POR CATÁLOGO
+# ============================================
+
+catalog_structure:
+  pattern: "catalogs/{project}/references/"
+  contents:
+    - type: "style_references"
+      description: "Imagens para --sref (copiar estilo visual)"
+      path: "sref/"
+      formats: ["png", "jpg", "webp"]
+      max_size: "5MB"
+
+    - type: "character_references"
+      description: "Imagens para --cref (manter personagem)"
+      path: "cref/"
+      formats: ["png", "jpg", "webp"]
+      max_size: "5MB"
+
+    - type: "controlnet_references"
+      description: "Imagens para ControlNet (pose, depth, canny)"
+      path: "controlnet/"
+      subfolders:
+        - pose/
+        - depth/
+        - canny/
+        - seg/
+      formats: ["png", "jpg"]
+
+    - type: "ip_adapter_references"
+      description: "Imagens para IP-Adapter (face + style)"
+      path: "ip-adapter/"
+      formats: ["png", "jpg"]
+
+# ============================================
+# MAPEAMENTO DE REFERÊNCIAS
+# ============================================
+
+reference_mapping:
+  file: "reference-map.yaml"
+  location: "catalogs/{project}/references/reference-map.yaml"
+  schema:
+    project: string
+    updated: date
+
+    # Referências por uso
+    references:
+      - id: string          # ex: "capa-marvel-style"
+        type: sref | cref | controlnet | ip_adapter
+        file: string        # path relativo
+        url: string | null  # URL pública (se hospedada)
+        base64: string | null  # base64 (fallback)
+        description: string
+        use_when:           # Condições para usar automaticamente
+          - format: capa_curso | thumbnail | portrait
+          - style_preset: string | null
+          - keywords: string[]
+        weight: number      # 0.0-1.0 para --sref/--cref
+        tool_specific:
+          midjourney:
+            sref_weight: number  # --sw 0-1000
+          flux:
+            guidance_scale: number
+            controlnet_scale: number
+
+# ============================================
+# TIPOS DE REFERÊNCIA
+# ============================================
+
+reference_types:
+
+  sref_style_reference:
+    description: "Copia estilo visual (cores, mood, composição)"
+    tools: ["midjourney", "leonardo"]
+    api_param: "--sref {url}"
+    weight_param: "--sw {0-1000}"
+    best_for:
+      - "Replicar paleta de cores específica"
+      - "Copiar mood/atmosfera de referência"
+      - "Manter consistência visual entre gerações"
+    requires: "URL pública ou upload prévio"
+
+  cref_character_reference:
+    description: "Mantém personagem consistente entre cenas"
+    tools: ["midjourney"]
+    api_param: "--cref {url}"
+    weight_param: "--cw 0-100"
+    best_for:
+      - "Mesmo personagem em poses diferentes"
+      - "Série de capas com identidade visual"
+      - "Variações de cena mantendo sujeito"
+    requires: "Imagem clara do personagem"
+
+  controlnet:
+    description: "Controle preciso de pose, profundidade, edges"
+    tools: ["flux", "sdxl"]
+    modes:
+      pose: "OpenPose skeleton detection"
+      depth: "Depth map estimation"
+      canny: "Edge detection"
+      seg: "Semantic segmentation"
+      subject: "Subject reference"
+    api_param: "control_image + control_mode"
+    best_for:
+      - "Replicar pose exata de referência"
+      - "Manter composição precisa"
+      - "Integração com fundos específicos"
+
+  ip_adapter:
+    description: "Transferência de face + estilo"
+    tools: ["flux", "sdxl"]
+    api_param: "ip_adapter_image + ip_adapter_scale"
+    best_for:
+      - "Face swap com mais controle de estilo"
+      - "Combinar face com referência de estilo"
+
+# ============================================
+# DECISÃO AUTOMÁTICA
+# ============================================
+
+auto_decision_rules:
+
+  # Regra 1: Padrão conhecido detectado
+  - condition: "pattern_match in known_patterns"
+    action: "use_visual_reference"
+    priority: 1
+    logic: |
+      Se o input menciona um projeto catalogado (ex: "estilo Estilo Fogo"),
+      usar automaticamente as referências visuais desse catálogo.
+
+  # Regra 2: Referência visual fornecida pelo usuário
+  - condition: "user_provided_reference"
+    action: "use_as_sref_or_cref"
+    priority: 2
+    logic: |
+      Se o usuário fornece uma imagem de referência,
+      usar como --sref (estilo) ou --cref (personagem) baseado no contexto.
+
+  # Regra 3: Formato específico com preset
+  - condition: "format + style_preset"
+    action: "load_preset_references"
+    priority: 3
+    logic: |
+      Se o formato (capa/thumb/portrait) + preset está mapeado,
+      carregar referências visuais do preset.
+
+  # Regra 4: Sem padrão conhecido
+  - condition: "no_pattern_match"
+    action: "use_semantic_prompts"
+    priority: 4
+    logic: |
+      Fallback para montagem de prompt via catálogo de componentes.
+      Sem referências visuais diretas.
+
+# ============================================
+# HOSPEDAGEM DE REFERÊNCIAS
+# ============================================
+
+hosting_options:
+
+  local_base64:
+    description: "Converter imagem para base64 e enviar inline"
+    pros: ["Sem dependência externa", "Funciona offline"]
+    cons: ["Aumenta payload", "Não suportado por todos os endpoints"]
+    use_for: ["fal.ai", "algumas APIs"]
+
+  url_publica:
+    description: "Hospedar em CDN/storage e usar URL"
+    pros: ["Suportado por todas as APIs", "Payload menor"]
+    cons: ["Requer hospedagem", "URL deve ser acessível"]
+    options:
+      - "Supabase Storage"
+      - "Cloudflare R2"
+    use_for: ["midjourney/legnext", "ideogram"]
+
+  upload_previo:
+    description: "Upload para API e usar referência retornada"
+    pros: ["Mais confiável", "Integrado"]
+    cons: ["Passo extra", "Nem todas APIs suportam"]
+    use_for: ["PiAPI", "algumas APIs"]
+
+# ============================================
+# EXEMPLO DE REFERENCE-MAP.YAML
+# ============================================
+
+example_reference_map:
+  project: "estilo-fogo"
+  updated: "2026-02-26"
+
+  references:
+    - id: "ef-fire-style"
+      type: sref
+      file: "sref/ef-fire-backlight-style.png"
+      url: null  # TODO: hospedar
+      description: "Estilo fire backlight característico do Estilo Fogo"
+      use_when:
+        - format: capa_curso
+        - style_preset: "ef_fire"
+        - keywords: ["estilo fogo", "fire", "fogo"]
+      weight: 0.75
+      tool_specific:
+        midjourney:
+          sref_weight: 750
+
+    - id: "ef-x-graphic"
+      type: sref
+      file: "sref/ef-x-graphic-overlay.png"
+      description: "X gráfico duplo laranja da capa"
+      use_when:
+        - format: capa_curso
+        - keywords: ["x grafico", "capa principal"]
+      weight: 0.6
+
+    - id: "sujeito-exemplo-cref"
+      type: cref
+      file: "cref/sujeito-exemplo-frontal.png"
+      description: "Referência de personagem sujeito de exemplo"
+      use_when:
+        - keywords: ["sujeito exemplo"]
+      weight: 0.8
+      tool_specific:
+        midjourney:
+          cw: 80

@@ -1,0 +1,211 @@
+workflow:
+  id: wf-ab-test-cycle
+  name: A/B Test Cycle
+  version: 1.0.0
+  purpose: Executar ciclo completo de teste A/B — hipotese, criacao, execucao, analise, decisao
+  description: |
+    Workflow estruturado para testes A/B usando framework Constants vs Variables
+    (Brandon Carter). Isola uma variavel, mede com significancia estatistica,
+    e executa a decisao via API depois da aprovacao da pessoa.
+  orchestrator: ad-midas
+  type: operational
+
+  best_for:
+    - Testar variacoes de criativo
+    - Testar copy (headline, primary text)
+    - Testar audiences
+    - Otimizacao iterativa de campanha
+
+  decision_matrix:
+    when_to_use:
+      - "Campanha ativa com dados suficientes (50+ conversoes)"
+      - "Performance estavel mas quer melhorar"
+      - "Suspeita de creative fatigue"
+      - "Novo angulo ou hook para validar"
+    when_not_to_use:
+      - "Campanha em learning phase"
+      - "Budget < R$50/dia por variante"
+      - "Menos de 7 dias de dados historicos"
+
+  sequence:
+    - phase: hypothesis
+      id: PH_HYPOTHESIS
+      name: "Definicao de Hipotese"
+      agent: ad-midas
+      tier: 0
+      days: 1
+      description: "Definir o que testar, por que, e qual resultado esperado"
+      tasks: []
+      actions:
+        - "Identificar gargalo atual (CTR baixo? CPA alto? Hook rate?)"
+        - "Formular hipotese: 'Se mudar [X], entao [metrica] melhora porque [razao]'"
+        - "Definir variavel isolada (creative|copy|audience|placement)"
+        - "Definir metrica primaria de sucesso"
+        - "Definir duracao e budget minimos"
+      checkpoint:
+        id: CP_HYPOTHESIS
+        decision: APPROVE_HYPOTHESIS
+        human_review: true
+        criteria:
+          - "Hipotese clara e testavel"
+          - "Variavel isolada (uma por vez)"
+          - "Metrica primaria definida"
+          - "Budget suficiente (min R$50/dia por variante)"
+
+    - phase: variant_creation
+      id: PH_VARIANTS
+      name: "Criacao de Variantes"
+      agent: creative-analyst
+      tier: 1
+      days: 1
+      description: "Criar variante B mantendo tudo mais constante"
+      tasks:
+        - run-ab-test
+      actions:
+        - "Gerar variante B baseada na hipotese"
+        - "Validar que apenas a variavel de teste mudou"
+        - "Preparar assets para upload"
+      handoff_prompt: |
+        @creative-analyst — Precisamos de uma variante B para teste A/B.
+        Variavel: {{test_variable}}. Hipotese: {{hypothesis}}.
+        MANTER CONSTANTE: {{constants_list}}.
+        MUDAR APENAS: {{variable_description}}.
+      checkpoint:
+        id: CP_VARIANTS
+        decision: APPROVE_VARIANTS
+        human_review: true
+        criteria:
+          - "Variante B criada"
+          - "Apenas a variavel de teste difere"
+          - "Assets prontos"
+
+    - phase: execution
+      id: PH_EXECUTION
+      name: "Execucao do Teste"
+      agent: performance-analyst
+      tier: 1
+      days: 3
+      description: "Criar split test via API, ativar, monitorar"
+      tasks:
+        - run-ab-test
+      actions:
+        - "Criar split test via meta-ads-mcp"
+        - "Distribuir budget 50/50"
+        - "Ativar teste com aprovacao do usuario"
+        - "Monitorar a cada 12h"
+      checkpoint:
+        id: CP_EXECUTION
+        decision: CONTINUE_OR_EARLY_STOP
+        human_review: false
+        criteria:
+          - "Ambas variantes entregando"
+          - "Nenhuma early stop condition atingida"
+        early_stop: # propor na hora; pausar ou encerrar so com aprovacao do usuario
+          - condition: "Uma variante com CPA > 3x da outra apos 100+ impressoes"
+            action: "Propor KILL da perdedora na hora e pausar so com aprovacao"
+          - condition: "Ambas com CPA > 2x target"
+            action: "KILL teste inteiro. Escalar para @ad-midas"
+
+    - phase: analysis
+      id: PH_ANALYSIS
+      name: "Analise de Resultados"
+      agent: performance-analyst
+      tier: 1
+      days: 1
+      description: "Calcular significancia estatistica e declarar resultado"
+      tasks: []
+      actions:
+        - "Coletar metricas finais de ambas variantes"
+        - "Calcular significancia estatistica (z-test ou t-test)"
+        - "Classificar resultado: winner_clear | marginal | inconclusive | both_bad"
+      checkpoint:
+        id: CP_ANALYSIS
+        decision: DECLARE_RESULT
+        human_review: false
+        criteria:
+          - "Confidence >= 95% para resultado claro"
+          - "Confidence >= 90% para resultado marginal"
+          - "Min 50 conversoes por variante (ideal 100)"
+
+    - phase: action
+      id: PH_ACTION
+      name: "Execucao da Decisao"
+      agent: ad-midas
+      tier: 0
+      days: 1
+      description: "Escalar vencedor, pausar perdedor, documentar learnings"
+      tasks: []
+      actions: # propostas: aplicar so depois da aprovacao do usuario
+        winner_clear:
+          - "Pausar variante perdedora via API"
+          - "Escalar vencedora (+20% budget)"
+          - "Documentar learning"
+          - "Recomendar proximo teste"
+        marginal:
+          - "Manter ambas rodando mais 72h"
+          - "OU aceitar empate e escolher a mais barata"
+        inconclusive:
+          - "Estender teste com mais budget"
+          - "OU redesenhar teste com diferenca mais dramatica"
+        both_bad:
+          - "Kill ambas"
+          - "Repensar hipotese fundamentalmente"
+          - "Escalar para @ad-midas para revisao estrategica"
+      checkpoint:
+        id: CP_ACTION
+        decision: CONFIRM_ACTION
+        human_review: true
+        criteria:
+          - "Acao aprovada pelo usuario e executada via API"
+          - "Learning documentado"
+          - "Proximo teste recomendado"
+
+    - phase: iterate
+      id: PH_ITERATE
+      name: "Proximo Ciclo"
+      agent: ad-midas
+      tier: 0
+      days: 0
+      description: "Definir proximo teste baseado nos learnings"
+      tasks: []
+      actions:
+        - "Analisar o que foi aprendido"
+        - "Formular proxima hipotese"
+        - "Se vencedor de criativo → testar copy"
+        - "Se vencedor de copy → testar audience"
+        - "Loop para PH_HYPOTHESIS"
+
+  completion_signals:
+    success:
+      - "Vencedor declarado com 95%+ de confianca"
+      - "Acao executada (escala/pause)"
+      - "Learning documentado"
+      - "Proximo teste recomendado"
+    failure:
+      - "Budget insuficiente para significancia"
+      - "Ambas variantes fracassaram"
+      - "Delivery desbalanceado (> 70/30)"
+
+  outputs:
+    - test_report
+    - winner_variant
+    - confidence_level
+    - improvement_percentage
+    - action_taken
+    - learnings
+    - next_test_recommendation
+
+  agents_by_phase:
+    hypothesis: ad-midas
+    variant_creation: creative-analyst
+    execution: performance-analyst
+    analysis: performance-analyst
+    action: ad-midas
+    iterate: ad-midas
+
+  metadata:
+    created: "2026-03-15"
+    total_phases: 6
+    estimated_duration: "5-8 dias por ciclo"
+    framework: "Constants vs Variables (Brandon Carter)"
+    min_budget: "R$100/dia (R$50 por variante)"

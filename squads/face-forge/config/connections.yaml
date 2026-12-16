@@ -1,0 +1,163 @@
+# Face Forge Squad — Connections Config (v3.0 — 100% Cloud)
+# =========================================
+# Este arquivo define ONDE buscar cada credencial/conexao.
+# Os VALORES ficam em .env (nunca hardcoded aqui).
+#
+# HIERARQUIA DE BUSCA (ordem de prioridade):
+#   1. Variavel de ambiente (export VAR=value)
+#   2. .env
+#   3. .env local nesta pasta (se existir, apenas dev local)
+
+version: "3.0"
+squad: "face-forge-squad"
+
+# Modelos e precos conferidos nas paginas oficiais em 16/12/2026. Confira de novo antes de um lote grande.
+connections:
+
+  # ── Gemini Native API (PRIMARY — Image Generation) ──────────────────────────
+  nano_banana_gemini:
+    description: "Gemini Native API para geracao de imagens (Nano Banana engine)"
+    status: "REQUIRED — engine principal de imagens"
+    credentials:
+      - key: GEMINI_API_KEY
+        source: ".env"
+        how_to_get: "Google AI Studio → https://aistudio.google.com/apikey"
+        format: "AIzaSy..."
+    endpoints:
+      generate: "POST https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+      list_models: "GET https://generativelanguage.googleapis.com/v1beta/models"
+    auth:
+      header: "x-goog-api-key"
+      value: "$GEMINI_API_KEY"
+    models:
+      flash: { id: "gemini-2.5-flash-image", tier: "speed", cost: "~$0.04/img", max_resolution: "1K" }  # o Google encerra a partir de 15/03/2027
+      flash_latest: { id: "gemini-3.1-flash-image", tier: "speed", cost: "~$0.07/img em 1K, $0.10 em 2K, $0.15 em 4K" }
+      pro: { id: "gemini-3-pro-image", tier: "quality", cost: "~$0.13/img em 1K e 2K, $0.24 em 4K" }
+    limits:
+      free_tier: "nenhum: a API cobra por imagem"
+      aspect_ratios: ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "4:5", "5:4"]
+      resolutions: ["1K (draft)", "2K (standard)", "4K (final)"]
+    fallback: "openrouter"
+
+  # ── OpenRouter (FALLBACK — Gemini via proxy) ────────────────────────────────
+  openrouter:
+    description: "OpenRouter como fallback para Gemini (mesmo resultado, proxy)"
+    status: "OPTIONAL — fallback se Gemini Native falhar"
+    credentials:
+      - key: OPENROUTER_API_KEY
+        source: ".env"
+        how_to_get: "https://openrouter.ai/keys"
+    endpoints:
+      generate: "POST https://openrouter.ai/api/v1/images"
+    auth:
+      header: "Authorization"
+      value: "Bearer $OPENROUTER_API_KEY"
+    models:
+      flash: { id: "google/gemini-2.5-flash-image", cost: "~$0.04/img" }
+      flash_latest: { id: "google/gemini-3.1-flash-image", cost: "~$0.07/img em 1K" }
+      pro: { id: "google/gemini-3-pro-image", cost: "~$0.13/img" }
+
+  # ── Grok Imagine / xAI (VIDEO — text-to-video) ──────────────────────────────
+  grok_imagine:
+    description: "Grok Imagine via xAI API para geracao de video text-to-video"
+    status: "OPTIONAL — necessario apenas para video"
+    credentials:
+      - key: XAI_API_KEY
+        source: ".env"
+        how_to_get: "https://console.x.ai/ → API Keys"
+    endpoints:
+      generate: "POST https://api.x.ai/v1/videos/generations"
+      status: "GET https://api.x.ai/v1/videos/{request_id}"
+      list_models: "GET https://api.x.ai/v1/models"
+    auth:
+      header: "Authorization"
+      value: "Bearer $XAI_API_KEY"
+    async: true
+    polling_interval: "10s"
+    model: "grok-imagine-video-1.5"
+    cost: "~$0.08/second of video"
+
+  # ── Kling O1 via fal.ai (ANIMATION — image-to-video) ─────────────────────
+  kling_o1:
+    description: "Kling O1 via fal.ai para pipeline hibrido: Gemini PNG → Kling MP4"
+    status: "OPTIONAL — necessario apenas para animacao"
+    credentials:
+      - key: FAL_KEY
+        source: ".env"
+        how_to_get: "https://fal.ai/dashboard/keys"
+    endpoints:
+      image_to_video: "POST https://queue.fal.run/fal-ai/kling-video/o1/image-to-video"   # fila: consultar status_url e response_url
+      upscale: "POST https://fal.run/fal-ai/topaz/upscale/image"
+      bg_removal: "POST https://fal.run/fal-ai/bria/background/remove"
+    auth:
+      header: "Authorization"
+      value: "Key $FAL_KEY"
+    cost: "~$0.56/5s animation, $0.08/upscale, $0.02/fundo removido"
+
+  # ── PiAPI (FACE SWAP) ─────────────────────────────────────────────────────
+  piapi:
+    description: "PiAPI para face swap em imagens geradas"
+    status: "OPTIONAL — necessario para injecao de rosto"
+    credentials:
+      - key: PIAPI_API_KEY
+        source: ".env"
+        how_to_get: "https://piapi.ai → Dashboard → API Keys"
+    endpoints:
+      face_swap: "POST https://api.piapi.ai/api/v1/task"
+      status: "GET https://api.piapi.ai/api/v1/task/{task_id}"
+    auth:
+      header: "X-API-Key"
+      value: "$PIAPI_API_KEY"
+    operations:
+      single_face: { cost: "$0.02/swap" }
+      multi_face: { cost: "$0.015/swap" }
+
+  # ── Figma API ──────────────────────────────────────────────────────────────
+  figma:
+    description: "Figma REST API para extracao Tier 1 (valores exatos de tokens)"
+    status: "REQUIRED para Tier 1 — OPTIONAL para Tier 2 (screenshot)"
+    credentials:
+      - key: FIGMA_API_KEY
+        source: ".env"
+        format: "figd_XXXX..."
+        how_to_get: "Figma → Settings → Account → Personal access tokens → Generate new token"
+        scope_needed: "Read-only em arquivos de design"
+      - key: FIGMA_FILE_ID
+        source: ".env"
+        format: "SEU_FILE_ID"
+        how_to_get: "URL do Figma: figma.com/design/{FILE_ID}/..."
+    endpoints:
+      file_info: "https://api.figma.com/v1/files/{file_id}"
+      nodes: "https://api.figma.com/v1/files/{file_id}/nodes?ids={node_ids}"
+      images: "https://api.figma.com/v1/images/{file_id}?ids={node_ids}"
+      styles: "https://api.figma.com/v1/files/{file_id}/styles"
+    mcp_alternative:
+      name: "framelink-figma-mcp"
+      install_via: "@devops *add-mcp framelink-figma-mcp"
+      status: "NOT_INSTALLED — melhora ergonomia mas token ainda necessario"
+
+# ── Status de Conexoes ────────────────────────────────────────────────────────
+connection_status:
+  # Preenchido pelo setup-engineer no seu ambiente; nada foi verificado nesta publicação.
+  last_checked: null
+  gemini_native:
+    status: "NOT_CHECKED"
+    note: "Run *validate-apis to test endpoint"
+  grok_imagine:
+    status: "NOT_CHECKED"
+    note: "Run *validate-apis to test endpoint"
+  kling_o1:
+    status: "NOT_CHECKED"
+    note: "Run *validate-apis to test endpoint"
+  piapi:
+    status: "NOT_CHECKED"
+    note: "Run *validate-apis to test endpoint"
+  openrouter:
+    status: "NOT_CHECKED"
+    note: "Fallback — run *validate-apis to test"
+  figma_api:
+    status: "NOT_CHECKED"
+    tier1_extraction: "NOT_RUN"
+
+# ── Como verificar ────────────────────────────────────────────────────────────
+check_command: "/face-forge:agents:setup-engineer *validate-apis"

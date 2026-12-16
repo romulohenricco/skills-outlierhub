@@ -1,0 +1,85 @@
+prompt_templates:
+  description: "SCDS prompt templates for image and video generation by style"
+
+  image_prompt:
+    template: >-
+      {scene_description}, cinematic composition, wide shot, no text, no people,
+      {lighting_style}, {color_palette}, high detail, professional photography,
+      suitable for website background, 16:9 aspect ratio
+    negative: >-
+      text, watermark, logo, people, faces, hands, fingers, blurry,
+      low quality, pixelated, distorted, ugly, deformed
+
+  video_prompt:
+    template: >-
+      {motion_description}, seamless loop, {camera_instruction},
+      cinematic lighting, slow motion, ambient atmosphere,
+      no sudden changes, continuous flowing motion
+    negative: >-
+      fast movement, abrupt changes, jerky motion, text overlay,
+      people walking, jump cuts, camera shake
+
+  styles:
+    particles:
+      scene: "abstract dark space with floating luminous particles, deep blue and subtle cyan highlights, volumetric light beams"
+      motion: "soft particles of light gently floating upward and drifting sideways, occasional sparkle"
+      lighting: "volumetric light beams, soft glow"
+      colors: "deep blue, cyan, white sparkles"
+
+    water:
+      scene: "calm ocean surface at twilight, moonlight reflections on gentle waves, atmospheric mist on horizon"
+      motion: "gentle waves slowly rolling forward, foam dissolving naturally, water reflecting light"
+      lighting: "moonlight from above, soft reflections"
+      colors: "deep teal, silver, dark blue"
+
+    smoke:
+      scene: "ethereal wisps of smoke against black background, subtle color gradients flowing through vapor"
+      motion: "wisps of smoke slowly curling and dissipating, new wisps forming from below"
+      lighting: "rim lighting from behind, subtle color wash"
+      colors: "dark gray, purple hints, warm amber edges"
+
+    cityscape:
+      scene: "modern city skyline at golden hour, atmospheric haze between buildings, warm sunlight on glass facades"
+      motion: "subtle twinkling lights appearing, very slow atmospheric haze movement, gentle light shifts"
+      lighting: "golden hour, warm directional light"
+      colors: "warm gold, deep orange, dark silhouettes"
+
+    abstract:
+      scene: "flowing abstract gradient with organic shapes, dark background with vibrant color accents, liquid morphing forms"
+      motion: "flowing gradient colors slowly morphing and pulsing, organic shapes expanding and contracting"
+      lighting: "inner glow, soft ambient"
+      colors: "brand accent colors, dark base"
+
+    nature:
+      scene: "lush forest canopy viewed from below, dappled sunlight filtering through leaves, gentle breeze"
+      motion: "leaves gently swaying in breeze, dappled sunlight shifting patterns, floating dust motes"
+      lighting: "dappled sunlight, natural diffusion"
+      colors: "deep green, golden sunbeams, earth tones"
+
+    tech:
+      scene: "dark circuit board landscape with glowing neon traces, data visualization nodes connected by light paths"
+      motion: "pulses of light traveling along circuit traces, nodes gently pulsing, data particles flowing"
+      lighting: "neon glow, dark ambient"
+      colors: "lime green, electric blue, dark black base"
+
+    nebula:
+      scene: "deep space nebula with cosmic dust clouds, distant stars twinkling, purple and blue gas formations"
+      motion: "cosmic dust slowly swirling, stars gently twinkling, gas clouds expanding imperceptibly"
+      lighting: "deep space ambient, star glow"
+      colors: "deep purple, electric blue, pink accents, white stars"
+
+  camera_instructions:
+    static: "static camera, no camera movement"
+    orbit: "very slow 360-degree camera orbit"
+    drift: "extremely subtle camera drift, barely perceptible"
+    push: "imperceptibly slow dolly push"
+
+  best_combinations:
+    seamless_loop:
+      camera: "static"
+      motion: "slow, cyclical"
+      note: "Static camera + slow cyclical motion = melhor seamless"
+    cinematic_loop:
+      camera: "orbit"
+      motion: "slow, ambient"
+      note: "Slow orbit com motion ambiente funciona bem com first-last-frame"

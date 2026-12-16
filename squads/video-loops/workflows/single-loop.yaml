@@ -1,0 +1,245 @@
+# ============================================================================
+# Video Loops - Single Loop Pipeline
+# ============================================================================
+#
+# Full end-to-end pipeline for generating 1 seamless video background loop.
+# Pipeline: Intake -> Design -> Image Gen -> Video Gen -> Post-Process + QA
+#
+# Version: 1.0
+# Last Updated: 2026-03-23
+# ============================================================================
+
+workflow:
+  name: "Single Loop Pipeline"
+  id: "single-loop"
+  version: "1.0"
+  type: "pipeline"
+  description: >-
+    Full pipeline to generate 1 seamless video background loop.
+    5 phases: brief intake, prompt design, base image generation,
+    video generation with first-last-frame, and post-processing with QA gate.
+  orchestrator: "loop-chief"
+  command: "*generate"
+  total_phases: 5
+
+  sequence:
+    - step: intake
+      id: intake
+      phase: 1
+      phase_name: "Intake Brief"
+      agent: loop-chief
+      task: tasks/intake-brief.md
+      creates: brief
+      outputs:
+        - brief.yaml
+      next: design
+      checkpoint:
+        criteria:
+          - "Brief complete per checklist brief-completeness.md"
+          - "Style, mood, colors, usage type and tier defined"
+          - "brief.yaml saved to working directory"
+        human_review: true
+      veto_conditions:
+        - "Incomplete brief (required fields empty)"
+        - "Unrecognized style (outside the list of 8 styles)"
+
+    - step: design
+      id: design
+      phase: 2
+      phase_name: "Prompt Design"
+      agent: loop-designer
+      task: tasks/design-prompt.md
+      requires: brief
+      creates: prompts
+      outputs:
+        - image-prompt.txt
+        - video-prompt.txt
+      next: image
+      checkpoint:
+        criteria:
+          - "Image prompt contains complete SCDS"
+          - "Video prompt contains 'seamless loop' or 'perfect endless loop'"
+          - "Camera instruction defined (static/orbit/drift/push)"
+          - "Negative prompt present"
+          - "Validated per checklist prompt-quality.md"
+        human_review: false
+      veto_conditions:
+        - "Prompt without 'seamless loop' or 'perfect endless loop'"
+        - "No negative prompt"
+        - "Aspect ratio different from 16:9"
+
+    - step: image_generation
+      id: image
+      phase: 3
+      phase_name: "Image Generation"
+      agent: loop-generator
+      task: tasks/generate-image.md
+      requires: prompts
+      creates: base_image
+      outputs:
+        - base-image.png
+      next: video
+      checkpoint:
+        criteria:
+          - "Image generated with 16:9 aspect ratio"
+          - "Minimum resolution 1280x720"
+          - "No people or text in the image"
+          - "Visual style aligned with the brief"
+        human_review: false
+      veto_conditions:
+        - "Wrong aspect ratio (not 16:9)"
+        - "Image contains people or text"
+        - "Gemini API failure"
+
+    - step: video_generation
+      id: video
+      phase: 4
+      phase_name: "Video Generation"
+      agent: loop-generator
+      task: tasks/generate-video.md
+      requires: base_image
+      creates: raw_video
+      outputs:
+        - raw-video.mp4
+      next: post_process
+      checkpoint:
+        criteria:
+          - "Video generated without API error"
+          - "Duration between 5 and 8 seconds"
+          - "First-last-frame applied (or fallback crossfade marked)"
+        human_review: false
+      veto_conditions:
+        - "API error (timeout, rate limit, invalid credential)"
+        - "Video with duration outside the 5-8s range"
+
+    - step: post_process
+      id: post_process
+      phase: 5
+      phase_name: "Post-Process + QA"
+      agent: loop-processor
+      tasks:
+        - tasks/process-loop.md
+        - tasks/optimize-web.md
+        - tasks/qa-gate.md
+      requires: raw_video
+      outputs:
+        - loop-final.mp4
+        - loop-final.webm
+        - poster.jpg
+        - qa-report.json
+      checkpoint:
+        criteria:
+          - "Seamless loop verified (hash match or crossfade applied)"
+          - "MP4 < 2MB with H.264, yuv420p, faststart"
+          - "WebM < 1.5MB with VP9"
+          - "Audio removed (0 audio streams)"
+          - "Poster JPG generated from frame 0"
+          - "Resolution 1080p or 720p"
+          - "24fps"
+          - "QA verdict: PASS"
+        human_review: false
+      veto_conditions:
+        - "MP4 > 2MB after compression"
+        - "WebM > 1.5MB after compression"
+        - "Loop not seamless and crossfade failed"
+        - "Audio present in output"
+        - "QA verdict: FAIL"
+
+    - workflow_end:
+        id: complete
+        action: pipeline_complete
+        summary: "Loop generated, optimized and validated. Ready for production use."
+
+  handoff_prompts:
+    loop-chief_to_loop-designer:
+      context: "brief.yaml with style, mood, colors, camera, tier and usage type"
+      instruction: "Generate SCDS prompts for image and animation prompt aligned with the brief"
+
+    loop-designer_to_loop-generator:
+      context: "image-prompt.txt and video-prompt.txt with validated prompts"
+      instruction: "Execute image generation via Gemini, then video via selected tier"
+
+    loop-generator_to_loop-processor:
+      context: "base-image.png and raw-video.mp4 with model metadata"
+      instruction: "Verify seamless, apply crossfade if needed, optimize for web, run QA gate"
+
+inputs:
+  required:
+    - name: "style"
+      type: "string"
+      description: "Visual style of the loop"
+      values: ["particles", "water", "smoke", "cityscape", "abstract", "nature", "tech", "nebula"]
+
+  optional:
+    - name: "mood"
+      type: "string"
+      description: "Desired atmosphere"
+      default: "calm"
+
+    - name: "colors"
+      type: "array[string]"
+      description: "Color palette"
+      default: []
+
+    - name: "page_type"
+      type: "string"
+      description: "Page type where the loop will be used"
+      values: ["hero", "section", "footer", "internal"]
+      default: "section"
+
+    - name: "tier"
+      type: "string"
+      description: "Quality/cost tier"
+      values: ["premium", "standard", "budget", "auto"]
+      default: "auto"
+
+    - name: "camera"
+      type: "string"
+      description: "Camera movement type"
+      values: ["static", "orbit", "drift", "push"]
+      default: "static"
+
+    - name: "output_dir"
+      type: "path"
+      description: "Output directory"
+      default: "outputs/video-loops/"
+
+error_handling:
+  api_failure:
+    action: "Try fallback tier (Wan 2.5 + ffmpeg crossfade)"
+    max_retries: 2
+    retry_delay_seconds: 10
+
+  quality_gate_fail:
+    action: "Report specific failures, do not re-generate automatically"
+    report: "qa-report.json with details of each check"
+
+  ffmpeg_error:
+    action: "Log full error, HALT pipeline"
+    recovery: "Verify ffmpeg installation and available codecs"
+
+veto_conditions:
+  - id: "VETO-VL-001"
+    rule: "NEVER generate video without approved brief"
+    applies_to: ["phase-1"]
+
+  - id: "VETO-VL-002"
+    rule: "NEVER use prompt without 'seamless loop' in text"
+    applies_to: ["phase-2"]
+
+  - id: "VETO-VL-003"
+    rule: "NEVER deliver video with audio"
+    applies_to: ["phase-5"]
+
+  - id: "VETO-VL-004"
+    rule: "NEVER deliver MP4 > 2MB or WebM > 1.5MB"
+    applies_to: ["phase-5"]
+
+metadata:
+  created: "2026-03-23"
+  author: "loop-chief"
+  pattern: "CREATE"
+  ids_justification: >-
+    Video loop generation pipeline is a new capability with no existing
+    workflow in the Mega Brain ecosystem. Evaluated photo-lab and design-ops
+    workflows, none covers video generation with first-last-frame.

@@ -1,0 +1,128 @@
+# Design Principles — Dashboard Design Playbook v1.0
+# Source: Secao 05 — Principios de Design
+# "Seis principios que, se violados, transformam uma dashboard comercial em um painel tecnico que so o dev entende."
+
+principles:
+  - id: P01
+    name: "North Star → Supporting → Diagnostic"
+    description: >-
+      Toda dashboard comercial tem uma unica metrica principal (North Star),
+      3-5 metricas de suporte, e metricas diagnosticas que aparecem so quando
+      o usuario clica para aprofundar. Nunca tudo no mesmo nivel visual.
+    rule: "Nunca mais que 1 numero gigante por dashboard · 3-5 numeros medios · resto em drill-down"
+    enforced_by: [kpi-architect, ia-designer]
+    violation_signal: "Todas as metricas no mesmo tamanho visual"
+
+  - id: P02
+    name: "Dados tecnicos sao engine, nao cockpit"
+    description: >-
+      O embedding_dim: 1536 e o motor. O "Knowledge Density: 84%" e o velocimetro.
+      O usuario dirige pelo cockpit — ele nunca deve ver o manual tecnico do motor.
+    rule: "Se um numero precisa de explicacao tecnica para ser entendido, ele nao deveria estar na dashboard"
+    enforced_by: [output-visionary, domain-translator]
+    violation_signal: "Variavel tecnica aparecendo na UI (ex: cosine_similarity_avg)"
+
+  - id: P03
+    name: "Cores sao semantica, nao estetica"
+    description: >-
+      Verde = bom/crescendo. Amarelo = atencao. Vermelho = acao necessaria.
+      Cinza = neutro/inativo. Azul = informacao/quantidade. Consistente em 100%.
+    rule: "Se voce usa verde para 'taxa de conversao' e tambem para um 'titulo de secao', voce quebrou a semantica"
+    enforced_by: [color-semanticist]
+    violation_signal: "Mesma cor com significados diferentes na mesma tela"
+
+  - id: P04
+    name: "A dashboard precisa parecer boa em screenshot"
+    description: >-
+      No mundo B2B SaaS, o comprador vai mostrar o print para o gestor antes de fechar.
+      Se nao ficar bom numa apresentacao de PowerPoint ou DM de WhatsApp, voce perde deals.
+    rule: "Teste: screenshot 1280x800, fundo branco, mande para alguem. Se precisar de contexto, redesign."
+    enforced_by: [screenshot-marketer]
+    violation_signal: "Dashboard que nao comunica sozinha fora de contexto"
+
+  - id: P05
+    name: "Densidade consciente"
+    description: >-
+      A tentacao e mostrar tudo. A disciplina e mostrar o essencial.
+      Eye-tracking: usuarios leem em padrao F. O que nao esta no F nao e visto.
+    rule: "Above the fold: max 6-8 numeros · Regra de Miller: max 7 ± 2 na memoria de trabalho"
+    enforced_by: [ia-designer, component-specifier]
+    violation_signal: "Mais de 8 metricas acima da dobra"
+
+  - id: P06
+    name: "Acao, nao observacao"
+    description: >-
+      Dashboard que mostra dados sem indicar o que fazer e um relatorio.
+      Dashboard comercial mostra dado + estado + caminho de acao.
+      O usuario sabe o que fazer em <10s apos ver um problema.
+    rule: "Cada metrica em estado critico deve ter CTA: Ver detalhes, Corrigir agora, Notificar equipe"
+    enforced_by: [cta-architect]
+    violation_signal: "Metrica em vermelho sem nenhum link ou botao de acao"
+
+golden_rules:
+  - "O usuario nunca deve precisar calcular nada"
+  - "Cada numero exibido = resposta a uma pergunta de negocio"
+  - "Defina a pergunta ANTES de definir o numero"
+  - "3 segundos para entender o estado geral do sistema"
+
+# ═══════════════════════════════════════════════════════
+# WAVE 2 — SCIENTIFICALLY VALIDATED PRINCIPLES
+# Source: NN/g, MDPI, Smashing Magazine, Linear, Nastengraph
+# ═══════════════════════════════════════════════════════
+
+science_backed_principles:
+  - id: SCI-01
+    name: "F-pattern scanning"
+    source: "MDPI Sensors 24(18):5966 + NN/g"
+    evidence: "Eye-tracking confirms F-pattern reading in dashboards"
+    implication: "Place most important metric top-left"
+
+  - id: SCI-02
+    name: "Preattentive Processing Hierarchy"
+    source: "NN/g — Dashboards: Preattentive Processing"
+    evidence: "Length > Position > Area > Angle — quantified efficacy"
+    implication: "Prefer bar/bullet (length) over gauge (angle) for quantitative data"
+
+  - id: SCI-03
+    name: "5 Colors Maximum"
+    source: "Smashing Magazine — 6:3:1 Rule"
+    evidence: "60% primary + 30% secondary + 10% highlight + neutrals"
+    implication: "Never exceed 5 semantic colors in palette"
+
+  - id: SCI-04
+    name: "5 Users = 85% of Problems"
+    source: "Smashing Magazine + Jakob Nielsen"
+    evidence: "Usability testing with 5 users finds 85% of issues"
+    implication: "GATE 04 validated by science"
+
+  - id: SCI-05
+    name: "Ordered Layout > Random"
+    source: "MDPI eye-tracking study"
+    evidence: "TFC lower, TGD lower, scanning path shorter, chunking stronger"
+    implication: "Organize cards by importance, not by data type"
+
+  - id: SCI-06
+    name: "Pie Charts Are Poor"
+    source: "NN/g"
+    evidence: "'Notoriously poor at most information-communication tasks'"
+    implication: "Use donut only for max 4 categories, prefer bar chart"
+
+  - id: SCI-07
+    name: "Context, Not Numbers"
+    source: "Linear dashboard principles"
+    evidence: "Always show: current + prior week + trailing highs/lows"
+    implication: "NEVER show a number in isolation — always comparative"
+
+  - id: SCI-08
+    name: "Outside-In, Not Inside-Out"
+    source: "Nastengraph — JTBD for Dashboards"
+    evidence: "WRONG: 'we have data, lets visualize'. RIGHT: 'what jobs exist?'"
+    implication: "Start from user jobs, not from available data"
+
+new_frameworks_from_wave2:
+  - "JTBD 4 Dimensions for Dashboards (Job, Situation, Outcome, Obstacles)"
+  - "Preattentive Processing Hierarchy (Length > Position > Area > Angle)"
+  - "Linear's Context Not Numbers (current + prior + trailing)"
+  - "PLG Metrics (PQLs, TTV, Activation Rate, DAU/MAU, NRR)"
+  - "3-Layer Design Tokens (Primitives → Semantic → Component)"
+  - "hGraph Score Model (N dimensions → central score → radial)"

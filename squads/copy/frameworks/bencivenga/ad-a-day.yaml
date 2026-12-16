@@ -1,0 +1,32 @@
+# Aviso: as frases deste arquivo são paráfrases do método ou falas curtas atribuídas ao autor, sem conferência na fonte.
+# Servem para dar tom ao agente: não publique como fala da pessoa nem como endosso.
+# The Ad-A-Day Habit
+# Source: practice recommended in the Bencivenga method
+# Category: skill_development
+
+name: "The Ad-A-Day Habit"
+category: "skill_development"
+origin: "Practice recommended in the Bencivenga method"
+
+philosophy: |
+  A recommended habit for copywriters and marketers who want to be more
+  successful: read a great direct response ad every day.
+
+principle: |
+  Keep the 'ad-a-day' habit at every level of experience, just to keep sharp.
+  Investing in your own knowledge is always a sound investment.
+
+implementation:
+  daily_practice:
+    - "Find one great direct response ad or sales letter"
+    - "Read it completely, as a consumer would"
+    - "Read it again, analytically, as a copywriter"
+    - "Identify what makes it work"
+    - "Note techniques you can adapt"
+
+  sources:
+    - "Swipe files (yours and others')"
+    - "Classic direct mail pieces"
+    - "Successful online sales letters"
+    - "Award-winning campaigns"
+

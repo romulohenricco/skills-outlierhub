@@ -1,0 +1,190 @@
+workflow:
+  id: wf-launch-campaign
+  name: Launch Campaign (End-to-End)
+  version: 1.0.0
+  purpose: Orquestrar lancamento completo de campanha — da estrategia ao monitoramento pos-launch
+  description: |
+    Workflow operacional que conecta todos os agentes e tasks para publicar
+    uma campanha via Meta API. Cada fase executa via tools, com aprovacao nos checkpoints.
+  orchestrator: ad-midas
+  type: operational
+
+  best_for:
+    - Lancamento de campanha nova
+    - Reativacao de campanha pausada com nova estrategia
+    - Campanha para novo produto/oferta
+
+  sequence:
+    - phase: strategy
+      id: PH_STRATEGY
+      name: "Estrategia e Estrutura"
+      agent: ad-midas
+      tier: 0
+      days: 1
+      description: "Definir objetivo, funil, estrutura de campanha (CBO/ABO)"
+      tasks:
+        - create-campaign
+      checkpoint:
+        id: CP_STRATEGY
+        decision: APPROVE_OR_REVISE
+        human_review: true
+        criteria:
+          - "Objetivo definido e alinhado com meta do negocio"
+          - "Funil selecionado com justificativa"
+          - "Estrutura CBO/ABO definida"
+          - "Budget diario aprovado"
+
+    - phase: tracking
+      id: PH_TRACKING
+      name: "Setup de Tracking"
+      agent: pixel-specialist
+      tier: 1
+      days: 1
+      description: "Instalar pixel, configurar CAPI, validar eventos do funil"
+      tasks:
+        - install-pixel
+      checkpoint:
+        id: CP_TRACKING
+        decision: CONTINUE_OR_FIX
+        human_review: false
+        criteria:
+          - "Pixel ativo e disparando"
+          - "CAPI configurado"
+          - "Eventos do funil configurados"
+          - "EMQ de 6 ou mais (de 10) no evento de conversao"
+        on_fail:
+          action: "Loop — corrigir issues e re-validar"
+          max_retries: 2
+
+    - phase: audience
+      id: PH_AUDIENCE
+      name: "Selecao de Publicos"
+      agent: ad-midas
+      tier: 1
+      days: 1
+      description: "Definir custom audiences, lookalikes e interest-based (a pessoa cria no Gerenciador de Anuncios). Organizar por temperatura."
+      tasks:
+        - select-audience
+      checkpoint:
+        id: CP_AUDIENCE
+        decision: APPROVE_OR_REVISE
+        human_review: true
+        criteria:
+          - "Minimo 2 tiers (warm + cold)"
+          - "Exclusoes configuradas entre tiers"
+          - "Budget alocado por tier"
+          - "Tamanho de audience verificado"
+
+    - phase: creative
+      id: PH_CREATIVE
+      name: "Producao de Criativos"
+      agent: creative-analyst
+      tier: 1
+      days: 2
+      description: "Gerar hooks, copy, briefs. Upload de assets."
+      tasks:
+        - analyze-creatives
+      handoff_prompt: |
+        @creative-analyst — Precisamos de criativos para a campanha {{campaign_name}}.
+        Produto: {{product}}. Funil: {{funnel_type}}.
+        Gerar minimo 3 variacoes com hooks em 6 categorias.
+        Entregar: primary text, headline, description, CTA para cada variacao.
+      checkpoint:
+        id: CP_CREATIVE
+        decision: APPROVE_CREATIVES
+        human_review: true
+        criteria:
+          - "Minimo 3 variacoes de ad"
+          - "Hooks em pelo menos 3 categorias diferentes"
+          - "Copy com framework aplicado (PAS, AIDA, etc)"
+          - "Assets prontos para upload"
+
+    - phase: publish
+      id: PH_PUBLISH
+      name: "Publicacao da Campanha"
+      agent: ad-midas
+      tier: 0
+      days: 1
+      description: "Criar campanha, adsets, ads via API. Ativar apos aprovacao."
+      tasks:
+        - publish-campaign
+      checkpoint:
+        id: CP_PUBLISH
+        decision: APPROVE_LAUNCH
+        human_review: true
+        criteria:
+          - "Campanha criada com IDs validos"
+          - "Adsets com audiences e budgets corretos"
+          - "Ads com criativos aprovados"
+          - "Tracking vinculado (pixel + events)"
+          - "UTMs configurados"
+        on_approve:
+          action: "Ativar campanha (status: ACTIVE) e conferir se adsets e ads estao ligados"
+
+    - phase: monitor
+      id: PH_MONITOR
+      name: "Monitoramento Pos-Launch"
+      agent: performance-analyst
+      tier: 1
+      days: 7
+      description: "Monitorar metricas, aplicar kill/scale rules, reportar."
+      tasks:
+        - optimize-campaign
+      schedule:
+        4h: "Verificar delivery e aprovacao de ads"
+        24h: "Primeiro diagnostico completo (CPA, CTR, CPM)"
+        48h: "Status do learning phase"
+        72h: "Avaliar kill/scale rules — decisao formal da pessoa"
+        7d: "Report completo com recomendacao de escala"
+      checkpoint:
+        id: CP_MONITOR
+        decision: SCALE_OR_OPTIMIZE_OR_KILL
+        human_review: true
+        criteria:
+          - "Learning phase completo"
+          - "CPA dentro do target"
+          - "ROAS >= breakeven"
+          - "Frequency < 2.0"
+
+  completion_signals:
+    success:
+      - "Campanha ativa e entregando"
+      - "Primeiro report de 72h positivo"
+      - "Kill/scale decision tomada"
+    failure:
+      - "Tracking nao validado apos 2 tentativas"
+      - "Todos os ads rejeitados"
+      - "CPA > 3x target apos 72h"
+
+  outputs:
+    - campaign_id
+    - adset_ids
+    - ad_ids
+    - audience_ids
+    - pixel_status
+    - performance_report_72h
+    - scale_decision
+
+  agents_by_phase:
+    strategy: ad-midas
+    tracking: pixel-specialist
+    audience: ad-midas
+    creative: creative-analyst
+    publish: ad-midas
+    monitor: performance-analyst
+
+  error_handling:
+    api_failure:
+      action: "Retry 3x com backoff. Se persistir, alertar usuario."
+    creative_rejection:
+      action: "Handoff para @creative-analyst para ajuste. Re-submeter."
+    tracking_failure:
+      action: "PAUSAR publicacao. Handoff para @pixel-specialist."
+      severity: BLOCKING
+
+  metadata:
+    created: "2026-03-15"
+    total_phases: 6
+    estimated_duration: "3-5 dias"
+    requires_approval: true
+    approval_points: [CP_STRATEGY, CP_AUDIENCE, CP_CREATIVE, CP_PUBLISH, CP_MONITOR]

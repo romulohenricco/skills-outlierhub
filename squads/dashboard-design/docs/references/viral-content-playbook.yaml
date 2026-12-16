@@ -1,0 +1,126 @@
+# Viral Content Playbook — Dashboard Design
+# Source: docs/research/2026-03-26-dashboard-design-playbook/07-spy-viral-references.md (sections 6.2, 6.3, 6.4)
+# Extracted: 2026-03-27
+
+product_hunt_patterns:
+  dominant_theme: "AI + data visualization products dominate upvotes"
+  gap: "No PH product in 2025-2026 positioned as 'dashboard design system as a service'"
+  top_products:
+    - name: ChartGen AI
+      period: "Feb 2026"
+      position: "#1 Product of the Day, #2 of the Week"
+      differentiator: "AI-powered: charts + dashboards + diagrams + PPT. Evolved from single tool to full data communication platform."
+    - name: v0 by Vercel
+      period: "2025 (shipped 2x)"
+      position: "Top of Year"
+      differentiator: "Generates UI via prompt. Developers use it to prototype complete dashboards in minutes."
+    - name: Product Huntr
+      period: "2025"
+      position: "Trending"
+      differentiator: "Meta-analytics: analyzes 12K+ launches to find market gaps. Dashboard about dashboards."
+    - name: Hunted.space
+      period: "2025-2026"
+      position: "Utility"
+      differentiator: "Real-time PH tracking: upvotes, speed, ranking in first 4 hours. Launch monitoring dashboard."
+    - name: Dimension
+      period: "2025"
+      position: "Community Favorite"
+      differentiator: "Proactive AI assistant. UI praised by developer community."
+
+x_twitter_patterns:
+  what_works:
+    - format: "Pure screenshots"
+      views: "27K-34K"
+      example: "@marcelkargul polished dashboard screenshots"
+      insight: "'Show, don't tell' works for design posts"
+    - format: "Before/after transformations"
+      views: "17.3K"
+      example: "@marcelkargul wireframe -> design transformation"
+      insight: "Design process generates curiosity"
+    - format: "Educational breakdowns"
+      views: "High engagement"
+      example: "@MarkKnd 'Every SaaS owner wants a clean dashboard... Here's the only breakdown you'll need'"
+      insight: "Educational + visual = bookmark bait"
+    - format: "Curated lists"
+      views: "Viral"
+      example: "@zazzygfx 'Designers you should follow in 2026'"
+      insight: "List format = high reshare"
+  anti_patterns:
+    - pattern: "Long posts about 'dashboard principles' without visuals"
+      result: "Low engagement"
+  viral_posts:
+    - author: "@marcelkargul"
+      text: "dashboard perfection has been reached"
+      views: 34500
+    - author: "@marcelkargul"
+      text: "nah this is our cleanest dashboard design"
+      views: 27000
+    - author: "@marcelkargul"
+      text: "Wireframe -> Design transformation"
+      views: 17300
+    - author: "@MarkKnd"
+      text: "Every SaaS owner wants a clean dashboard... Here's the only breakdown you'll need"
+      views: null  # described as "high engagement"
+
+dribbble_styles_2026:
+  source: "400+ shots + 22 Muzli-curated examples (2026)"
+  dark_vs_light:
+    dark_mode:
+      percentage: 55
+      count: 12
+      dominant_in: "fintech, crypto, cybersecurity, energy"
+    light_mode:
+      percentage: 36
+      count: 8
+      dominant_in: "healthcare, education, logistics, CRM"
+    hybrid:
+      percentage: 9
+      count: 2
+      dominant_in: "generic admin panels"
+  visual_styles:
+    - style: "Dark + Neon Accents"
+      percentage: null  # most liked
+      examples: "ZenWallet, Rabbet, AI Cybersecurity"
+      characteristics: "Deep blacks, vivid purple/green/teal accents. 'Cinematic' feel."
+      note: "Most 'liked' shots on Dribbble use this style"
+    - style: "Dark + Gradients"
+      percentage: null
+      examples: "Financia, NobleFinance, Charts Mega UI Kit"
+      characteristics: "Vibrant gradients on dark background. Premium feel."
+    - style: "Light + Soft Pastels"
+      percentage: null
+      examples: "Intelly, Warehouse Inventory, Rinesk"
+      characteristics: "Pastel tones, rounded shapes, 'friendly' aesthetic. Healthcare/edu."
+    - style: "Light + Blue Gradients"
+      percentage: null
+      examples: "iHealth, Dashboard Modern Admin"
+      characteristics: "Clean white + soft blue. Clinical, professional, calming."
+    - style: "Glassmorphism"
+      percentage: null
+      examples: "LifeStats"
+      characteristics: "Transparent layers, subtle gradients, futuristic feel."
+      trend: "Declining vs 2024"
+    - style: "Dark + Glowing Cards"
+      percentage: null
+      examples: "Hynex Healthcare, Fobework"
+      characteristics: "Luminous accent colors on dark background. Data cards that 'glow'."
+  density_patterns:
+    - level: "High density"
+      where: "Fintech, analytics, trading"
+      approach: "Many metrics per screen. Power users. Tooltips and micro-interactions."
+    - level: "Medium density"
+      where: "SaaS B2B, CRM, admin"
+      approach: "Balance: cards + charts + tables. Breathes but informs."
+    - level: "Low density"
+      where: "Healthcare, wellness, education"
+      approach: "Lots of whitespace. 1 main insight per section. Progressive disclosure."
+
+benchmark_galleries:
+  - name: SaaSFrame
+    url: https://www.saasframe.io/categories/dashboard
+    screenshots: 166
+    description: "Largest curated collection of real SaaS dashboard screenshots. Figma files available. Filterable by category."
+  - name: Muzli Dribbble Curation
+    curated_examples: 22
+    dark_mode_shots: 400
+    description: "22 hand-curated dashboard designs from Muzli 2026 + 400+ dark mode dashboard shots on Dribbble."

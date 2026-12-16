@@ -1,0 +1,205 @@
+name: romantasia
+version: 1.1.0
+tested: true
+updated_at: "2026-03-18"
+short-title: Romantasia Writing Squad
+description: >-
+  Squad especializado em escrita criativa de romantasia (romance + fantasia).
+  Orquestra 7 agentes para worldbuilding, estrutura, arco romantico,
+  revisao de prosa e consistencia narrativa. O brownfield upgrade
+  materializa a superficie operacional minima para comandos, tasks, templates,
+  checklists, data files e workflow chief-first.
+author: AIOX Community
+entry_agent: romantasia-chief
+slashPrefix: romantasia
+quality_threshold: 8.5
+
+workspace_integration:
+  level: none
+  rationale: >-
+    Squad de escrita criativa auto-contido. Nao depende de workspace
+    empresarial nem publica outputs canonicos em workspace/businesses/.
+  read_paths: []
+  write_paths: []
+  template_namespace: romantasia
+  owner: self
+  execution_mode: standalone
+
+distribution_contract:
+  shared_default_access_tier: pro
+  default_runtime_mode: portable_docs_mode
+  shared_safe_projection_root: docs/romantasia/
+  full_workspace_requires:
+    - explicit business context
+    - explicit product context
+    - explicit app context
+    - standalone scope must remain share-safe and docs-projected
+  enterprise_assumptions_allowed: false
+
+settings:
+  activation:
+    show_greeting: true
+    show_quick_commands: true
+    show_runtime_status: true
+
+agents:
+  roster:
+    - romantasia-chief
+    - world-builder
+    - romance-architect
+    - plot-weaver
+    - character-sculptor
+    - prose-alchemist
+    - continuity-guardian
+
+pattern_library:
+  prefix: RT
+  naming_convention:
+    format: "{PREFIX}-{CATEGORY}-{NUMBER}"
+    example: "RT-TP-001"
+  categories:
+    - id: TP
+      name: Task Patterns
+      description: Padroes para tarefas de escrita e planejamento
+    - id: EP
+      name: Executor Patterns
+      description: Padroes para selecao de executor por fase
+    - id: PP
+      name: Process Patterns
+      description: Padroes para workflows de escrita
+    - id: SP
+      name: Story Patterns
+      description: Padroes para estrutura narrativa e beats
+    - id: CP
+      name: Character Patterns
+      description: Padroes para arcos de personagem
+  patterns: []
+
+task_standards:
+  enforce_anatomy: true
+  validator: RT-TP-001
+  required_fields:
+    - task_name
+    - status
+    - responsible_executor
+    - execution_type
+    - input
+    - output
+    - action_items
+    - acceptance_criteria
+  optional_fields:
+    - estimated_time
+    - dependencies
+    - templates
+    - quality_gate
+    - handoff
+
+executor_types:
+  human:
+    id: RT-EP-001
+    name: Human Executor
+    use_for:
+      - scene writing
+      - creative decisions
+      - final review
+  agent:
+    id: RT-EP-002
+    name: Agent Executor
+    use_for:
+      - worldbuilding assist
+      - consistency checks
+      - beat suggestions
+      - coaching feedback
+  hybrid:
+    id: RT-EP-003
+    name: Hybrid Executor
+    use_for:
+      - collaborative outlining
+      - prose review
+      - character development
+  worker:
+    id: RT-EP-004
+    name: Worker Executor
+    use_for:
+      - timeline tracking
+      - word count tracking
+      - repeatable validation
+
+executor_selection:
+  requires_creativity: human
+  requires_judgment:
+    - human
+    - hybrid
+  requires_speed:
+    - agent
+    - worker
+  requires_consistency: worker
+  requires_validation: hybrid
+  requires_learning: agent
+
+workflow_config:
+  chief_first: true
+  checkpoint_policy: always_active
+  checkpoint_modes:
+    always_active: Every checkpoint must pass
+    skip_on_override: Can skip with manual approval
+    advisory: Only alerts, does not block
+  fail_fast: false
+  allow_manual_override: true
+
+tier_system:
+  tier_0:
+    name: Orquestracao
+    agents:
+      - romantasia-chief
+  tier_1:
+    name: Pilares Estruturais
+    agents:
+      - world-builder
+      - romance-architect
+      - plot-weaver
+      - character-sculptor
+  tier_2:
+    name: Craft e Qualidade
+    agents:
+      - prose-alchemist
+      - continuity-guardian
+
+pipeline:
+  phase_1:
+    name: Arquitetura
+    sessions: 11 sessoes de 30min
+    agents:
+      - romantasia-chief
+      - world-builder
+      - character-sculptor
+      - romance-architect
+      - plot-weaver
+    description: World bible, cards de personagens, beat sheet romantico e outline unificado.
+  phase_2:
+    name: Draft
+    sessions: 60-80 sessoes
+    agents:
+      - romantasia-chief
+    description: Escrita guiada com micro-sessoes, checkpoints e suporte anti-perfeccionismo.
+  phase_3:
+    name: Revisao
+    sessions: 20-30 sessoes
+    agents:
+      - prose-alchemist
+      - continuity-guardian
+      - plot-weaver
+      - romance-architect
+      - character-sculptor
+    description: Polimento de prosa, consistencia, beats obrigatorios e arcos completos.
+
+metadata:
+  score: 9.0
+  type: brownfield_upgraded
+  upgraded_from: 1.0.0
+  integration_surface:
+    tasks: 40
+    templates: 8
+    checklists: 12
+    data_files: 15
+    workflows: 1

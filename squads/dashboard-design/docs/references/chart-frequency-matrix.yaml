@@ -1,0 +1,149 @@
+# Chart Type Usage Frequency Matrix — 10 Benchmark Players
+# Source: 06-spy-benchmarks-gaps.md (Section: Chart Types)
+# Players: Linear, Vercel, Stripe, Datadog, Amplitude, Grafana, PostHog, Clerk, Supabase, Railway
+# Extracted: 2026-03-27
+
+players:
+  - Linear
+  - Vercel
+  - Stripe
+  - Datadog
+  - Amplitude
+  - Grafana
+  - PostHog
+  - Clerk
+  - Supabase
+  - Railway
+
+chart_types:
+
+  - type: Line/Timeseries
+    count_out_of_10: 10
+    players_using:
+      - Linear
+      - Vercel
+      - Stripe
+      - Datadog
+      - Amplitude
+      - Grafana
+      - PostHog
+      - Clerk
+      - Supabase
+      - Railway
+    insight: Universal. Todo player usa. Base obrigatoria de qualquer dashboard.
+
+  - type: Bar/Column
+    count_out_of_10: 9
+    players_using:
+      - Linear
+      - Vercel
+      - Stripe
+      - Datadog
+      - Amplitude
+      - Grafana
+      - PostHog
+      - Clerk
+      - Supabase
+    players_not_using:
+      - Railway
+    insight: Quase universal. Railway e o unico que nao usa — filosofia blank canvas minimalista.
+
+  - type: Big Number/Stat
+    count_out_of_10: 9
+    players_using:
+      - Linear
+      - Vercel
+      - Stripe
+      - Datadog
+      - Amplitude
+      - PostHog
+      - Clerk
+      - Supabase
+      - Railway
+    players_not_using:
+      - Grafana  # opcional, nao default
+    insight: Grafana oferece como widget opcional, nao como default. Todos os demais usam como elemento primario above the fold.
+
+  - type: Table
+    count_out_of_10: 8
+    players_using:
+      - Linear
+      - Stripe
+      - Datadog
+      - Amplitude
+      - Grafana
+      - PostHog
+      - Clerk
+      - Supabase
+    players_not_using:
+      - Vercel
+      - Railway
+    insight: Essencial para drill-down e detalhes diagnosticos. Players minimalistas (Vercel, Railway) preferem cards a tabelas.
+
+  - type: Sparkline inline
+    count_out_of_10: 4
+    players_using:
+      - Stripe
+      - Vercel
+      - Linear
+      - Datadog
+    insight: >
+      Padrao mais subusado — apenas 4/10 players usam, mas e visualmente mais eficiente
+      que chart separado. Numero + mini-trend no mesmo componente elimina necessidade de
+      charts separados para trending.
+
+  - type: Funnel
+    count_out_of_10: 3
+    players_using:
+      - Amplitude
+      - PostHog
+      - Stripe
+    insight: Exclusivo de players com foco em analytics de conversao e product analytics.
+
+  - type: Heatmap/Retention matrix
+    count_out_of_10: 3
+    players_using:
+      - Amplitude
+      - PostHog
+      - Grafana
+    insight: Usado para retention analysis (Amplitude, PostHog) e observability (Grafana). Requer dados matriciais.
+
+  - type: Geomap
+    count_out_of_10: 3
+    players_using:
+      - Datadog
+      - Grafana
+      - Amplitude
+    insight: Aparece em observability (Datadog, Grafana) e analytics com dados geograficos (Amplitude).
+
+  - type: Gauge
+    count_out_of_10: 2
+    players_using:
+      - Datadog
+      - Grafana
+    insight: Exclusivo de ferramentas de observability/monitoring. Util para SLOs e thresholds visuais.
+
+rules:
+
+  minimum_viable_chart_set:
+    description: "Line + Big Number + Table cobre ~90% dos casos de uso de todos os players."
+    charts:
+      - Line/Timeseries
+      - Big Number/Stat
+      - Table
+    coverage: "~90%"
+    source: "06-spy-benchmarks-gaps.md"
+
+  max_chart_types_per_dashboard:
+    description: "Maximo 2-3 tipos de grafico por dashboard."
+    limit: 2-3
+    source: "Eleken — SaaS Dashboard Anatomy (02-research-report.md, Section 2.3)"
+    rationale: >
+      Consistencia visual. Mais de 3 tipos de grafico no mesmo dashboard aumenta cognitive load
+      e quebra a hierarquia visual. Escolher os 2-3 que melhor servem os dados daquele dashboard.
+
+  sparkline_opportunity:
+    description: >
+      Sparkline inline e o padrao mais subusado no mercado (4/10 players), mas e o mais
+      eficiente em densidade informacional. Numero + mini-trend no mesmo componente.
+    recommendation: "Adotar sparkline inline como componente padrao para KPI cards."

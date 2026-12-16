@@ -1,0 +1,291 @@
+workflow:
+  id: wf-daily-optimization
+  name: Daily Optimization Cycle
+  version: 1.0.0
+  purpose: Ciclo diario de otimizacao — coletar metricas, avaliar regras, propor e aplicar o que for aprovado
+  description: |
+    Workflow operacional que roda diariamente para monitorar campanhas ativas,
+    aplicar kill/scale rules (Jeremy Haynes), realocar budget, e detectar
+    creative fatigue. Via API; muda a conta so com aprovacao da pessoa.
+  orchestrator: performance-analyst
+  type: operational
+
+  best_for:
+    - Otimizacao diaria de campanhas ativas
+    - Monitoramento automatizado de performance
+    - Deteccao proativa de problemas
+    - Manutencao de ROAS/CPA dentro do target
+
+  sequence:
+    - phase: pull_metrics
+      id: PH_METRICS
+      name: "Coleta de Metricas"
+      agent: performance-analyst
+      tier: 1
+      days: 0
+      description: "Puxar metricas de todas as campanhas ativas via API"
+      tasks:
+        - optimize-campaign
+      actions:
+        - action: "Listar campanhas ativas"
+          api_call:
+            tool: meta-ads-mcp
+            action: get_campaigns
+            params:
+              status: ACTIVE
+
+        - action: "Puxar metricas por adset (ultimas 24h + 7d)"
+          api_call:
+            tool: meta-ads-mcp
+            action: get_account_insights
+            params:
+              level: adset
+              date_preset: "last_7d"
+
+        - action: "Puxar metricas por ad"
+          api_call:
+            tool: meta-ads-mcp
+            action: get_account_insights  # retencao de video (p25 a p100): get_ad_insights, um anuncio por vez
+            params:
+              level: ad
+              date_preset: "last_7d"
+      checkpoint:
+        id: CP_METRICS
+        decision: CONTINUE
+        human_review: false
+        criteria:
+          - "Metricas coletadas com sucesso"
+          - "Dados de pelo menos 24h disponiveis"
+
+    - phase: apply_rules
+      id: PH_RULES
+      name: "Aplicar Kill/Scale Rules"
+      agent: performance-analyst
+      tier: 1
+      days: 0
+      description: "Aplicar regras sistematicas de Jeremy Haynes para cada adset/ad"
+      tasks: []
+      actions:
+        - action: "Classificar cada adset/ad"
+          rules:
+            # KILL RULES (Jeremy Haynes): toda pausa pede aprovacao, salvo se a pessoa ja autorizou esse tipo de pausa
+            # O servidor deste squad nao tem update_adset nem update_ad: passe os IDs e os valores aprovados, e a pessoa aplica no Gerenciador de Anuncios
+            critical:
+              - rule: "ROAS < 0.5 em 3+ dias"
+                action: PAUSE_IMMEDIATELY
+                api_call:
+                  tool: meta-ads-mcp
+                  action: update_adset
+                  params:
+                    adset_id: "{{adset_id}}"
+                    status: PAUSED
+                severity: CRITICAL
+                escalate: ad-midas
+
+              - rule: "CPA > target x 2.0"
+                action: PAUSE_ADSET
+                api_call:
+                  tool: meta-ads-mcp
+                  action: update_adset
+                  params:
+                    adset_id: "{{adset_id}}"
+                    status: PAUSED
+                severity: CRITICAL
+
+            high:
+              - rule: "CTR < 0.5% apos 1000 impressoes"
+                action: PAUSE_AD
+                api_call:
+                  tool: meta-ads-mcp
+                  action: update_ad
+                  params:
+                    ad_id: "{{ad_id}}"
+                    status: PAUSED
+                severity: HIGH
+
+              - rule: "Hook rate < 15% (video)"
+                action: FLAG_CREATIVE_FATIGUE
+                handoff: creative-analyst
+                severity: HIGH
+
+              - rule: "Frequency > 3.0"
+                action: PAUSE_OR_EXPAND_AUDIENCE
+                severity: HIGH
+
+            warning:
+              - rule: "CPA > target x 1.3 (tendencia de 3 dias)"
+                action: MONITOR_CLOSELY
+                note: "Nao pausar ainda, mas alertar"
+                severity: MEDIUM
+
+              - rule: "Frequency > 2.0"
+                action: PLAN_AUDIENCE_EXPANSION
+                severity: MEDIUM
+
+            # SCALE RULES
+            scale:
+              - rule: "ROAS > 2.5 estavel por 3+ dias"
+                action: INCREASE_BUDGET_20PCT
+                api_call:
+                  tool: meta-ads-mcp
+                  action: update_adset
+                  params:
+                    adset_id: "{{adset_id}}"
+                    daily_budget: "{{current_budget * 1.2}}"
+                requires_approval: true
+                max_increase: "20% a cada 48h"
+
+              - rule: "ROAS > 3.0 AND Frequency < 2.0"
+                action: DUPLICATE_WITH_NEW_AUDIENCE
+                requires_approval: true
+                escalate: ad-midas
+
+              - rule: "CPA < target x 0.7 estavel por 5+ dias"
+                action: SCALE_AGGRESSIVELY
+                requires_approval: true
+                escalate: ad-midas
+
+      checkpoint:
+        id: CP_RULES
+        decision: APPLY_OR_OVERRIDE
+        human_review: true
+        criteria:
+          - "Todas as campanhas classificadas"
+          - "Pausas CRITICAL e HIGH aplicadas so se a pessoa ja autorizou esse tipo de pausa"
+          - "Acoes SCALE aplicadas so com aprovacao da pessoa"
+
+    - phase: budget_reallocation
+      id: PH_BUDGET
+      name: "Realocacao de Budget"
+      agent: performance-analyst
+      tier: 1
+      days: 0
+      description: "Realocar budget de adsets pausados para performers"
+      tasks: []
+      actions:
+        - action: "Calcular budget liberado de adsets pausados"
+        - action: "Propor a redistribuicao para top performers (menor CPA)"
+          requires_approval: true
+          api_call:
+            tool: meta-ads-mcp
+            action: update_adset
+            params:
+              adset_id: "{{top_performer_adset}}"
+              daily_budget: "{{new_budget}}"
+          rule: |
+            Budget liberado vai para adsets com:
+            1. CPA < target
+            2. ROAS > breakeven
+            3. Frequency < 2.0
+            Distribuir proporcionalmente ao ROAS de cada adset.
+      checkpoint:
+        id: CP_BUDGET
+        decision: APPROVE_BUDGET
+        human_review: true
+
+    - phase: creative_health
+      id: PH_CREATIVE
+      name: "Check de Saude Criativa"
+      agent: creative-analyst
+      tier: 1
+      days: 0
+      description: "Detectar creative fatigue e recomendar refresh"
+      tasks:
+        - analyze-creatives
+      actions:
+        - action: "Analisar tendencia de CTR por ad (7d)"
+          fatigue_signals:
+            - "CTR caindo 3 dias consecutivos"
+            - "Hook rate < 15% (video)"
+            - "Frequency > 2.5 no mesmo audience"
+            - "CPM subindo sem mudanca de audience"
+
+        - action: "Se fatigue detectada"
+          handoff: creative-analyst
+          command: "*refresh {{campaign_id}}"
+          output: "Novos hooks e copy para swap"
+
+        - action: "Se ads com performance decrescente, propor a pausa ao usuario"
+          api_call:
+            tool: meta-ads-mcp
+            action: update_ad
+            params:
+              ad_id: "{{fatigued_ad}}"
+              status: PAUSED
+          requires_approval: true
+          note: "Pausar ad fatigado antes que desperdice budget"
+      checkpoint:
+        id: CP_CREATIVE
+        decision: CONTINUE
+        human_review: false
+
+    - phase: report
+      id: PH_REPORT
+      name: "Daily Report"
+      agent: performance-analyst
+      tier: 1
+      days: 0
+      description: "Gerar report diario com acoes tomadas e status"
+      tasks: []
+      actions:
+        - action: "Compilar report"
+          format: |
+            ## Daily Optimization Report — {{date}}
+
+            ### Resumo
+            - Campanhas ativas: {{count}}
+            - Spend total: R${{total_spend}}
+            - ROAS medio: {{avg_roas}}
+            - CPA medio: R${{avg_cpa}}
+
+            ### Acoes Executadas
+            | Acao | Adset/Ad | Motivo | Resultado |
+            |------|----------|--------|-----------|
+            {{actions_table}}
+
+            ### Alertas
+            {{warnings}}
+
+            ### Proximos Passos
+            {{next_steps}}
+      checkpoint:
+        id: CP_REPORT
+        decision: REPORT_DELIVERED
+        human_review: false
+
+  completion_signals:
+    success:
+      - "Metricas coletadas"
+      - "Kill/scale rules aplicadas"
+      - "Realocacao de budget proposta, e aplicada so com aprovacao"
+      - "Creative health verificado"
+      - "Report entregue"
+
+  outputs:
+    - daily_report
+    - actions_taken
+    - budget_changes
+    - creative_fatigue_alerts
+    - scale_opportunities
+
+  agents_by_phase:
+    pull_metrics: performance-analyst
+    apply_rules: performance-analyst
+    budget_reallocation: performance-analyst
+    creative_health: creative-analyst
+    report: performance-analyst
+
+  schedule:
+    frequency: daily
+    preferred_time: "09:00 BRT"
+    skip_weekends: false
+    note: "Ads rodam 24/7. Otimizacao tambem."
+
+  metadata:
+    created: "2026-03-15"
+    total_phases: 5
+    estimated_duration: "15-30 minutos por execucao"
+    framework: "Kill/Scale Rules (Jeremy Haynes)"
+    requires_approval: true
+    auto_actions: ["PAUSE ads/adsets com regras CRITICAL, quando a pessoa ja autorizou esse tipo de pausa"]
+    manual_actions: ["Budget +20% em scale rules", "Realocacao de budget", "Scale agressivo (>20%)", "Duplicate campaigns"]

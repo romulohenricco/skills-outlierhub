@@ -1,0 +1,113 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# MEDIA BUYER SQUAD — Catalog Config
+# ═══════════════════════════════════════════════════════════════════════════════
+# Standardized config.yaml generated from the existing squad.yaml (v3.0.0) plus the
+# agent files present on disk. Consumed by scripts/build-agent-routing-index.js.
+# squad.yaml remains the rich operational definition; this file is the catalog SOT.
+
+name: media-buyer-squad
+version: "3.0.0"
+score: 9.2
+slashPrefix: media-buyer-squad
+title: "Media Buyer Squad — Operational Paid Traffic (Meta/Google Ads)"
+description: >
+  Squad operacional de tráfego pago (Meta Ads, Google Ads). Quatro agentes
+  EXECUTAM via Meta Marketing API com aprovação da pessoa: publicação de campanhas,
+  instalação de pixel, testes A/B, edição de anúncios e otimização diária. 47 frameworks de 5 experts. Abstração agnóstica de plataforma.
+author: "Thiago Finch (BILHON) + SynkraAI Base"
+icon: "🎯"
+type: operational
+domain: marketing
+
+pack:
+  name: media-buyer-squad
+  version: "3.0.0"
+  description: >
+    Squad operacional de tráfego pago multi-plataforma. Lead concierge @ad-midas
+    orquestra 3 especialistas de execução (performance, creative, pixel).
+  domain: marketing
+  entry_agent: ad-midas
+  keywords:
+    - media-buyer
+    - paid-traffic
+    - meta-ads
+    - google-ads
+    - roas
+    - facebook-ads
+    - performance-marketing
+    - trafego-pago
+    - api-first
+    - operational
+
+workspace_integration_level: controlled_runtime_consumer
+
+entry_agent: ad-midas
+
+agents:
+  - ad-midas
+  - performance-analyst
+  - creative-analyst
+  - pixel-specialist
+
+tasks:
+  - analyze-creatives
+  - audit-tracking
+  - create-campaign
+  - edit-ad
+  - install-pixel
+  - optimize-campaign
+  - publish-campaign
+  - run-ab-test
+  - scale-campaign
+  - select-audience
+
+workflows:
+  - wf-launch-campaign
+  - wf-daily-optimization
+  - wf-ab-test-cycle
+
+checklists:
+  - campaign-launch
+  - scaling-readiness
+
+data:
+  - benchmarks-brasil
+  - platform-adapters
+
+templates:
+  - campaign-audit
+  - creative-brief
+  - performance-report
+
+dependencies:
+  required:
+    - name: mega-brain
+      description: "Mega Brain core framework runtime"
+  optional:
+    - name: meta-ads-mcp
+      description: "Meta Marketing API — campaigns, ad sets, ads, creatives and insights"
+    - name: meta-pixel
+      description: "Pixel info, CAPI events, EMQ monitoring"
+    - name: exa
+      description: "Web search, competitor research, benchmarks"
+    - name: context7
+      description: "Framework/library documentation"
+    - name: playwright
+      description: "Browser automation, visual QA, pixel verification"
+
+environment:
+  required:
+    - name: META_ACCESS_TOKEN
+      description: "Meta access token (shared by meta-ads-mcp and meta-pixel)"
+
+tags:
+  - ads
+  - traffic
+  - campaigns
+  - meta-ads
+  - google-ads
+  - roas
+  - cpa
+  - media-buying
+  - api-first
+  - multi-platform

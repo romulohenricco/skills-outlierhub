@@ -1,0 +1,129 @@
+name: ads-audit-squad
+version: "1.0.0"
+slashPrefix: ads-audit
+title: "Ads Audit — Multi-Platform Paid Advertising Audit & Optimization"
+description: >
+  Squad especializado em auditoria e otimizacao de publicidade paga.
+  225+ checks across Google Ads, Meta Ads, LinkedIn Ads, TikTok Ads,
+  Microsoft Ads, Apple Search Ads, e YouTube Ads. Scoring ponderado,
+  6 agentes paralelos para full audit, 11 templates por industria,
+  e 12 arquivos de referencia (RAG on-demand). Baseado no claude-ads
+  de AgriciDaniel (MIT License). Nao conecta diretamente a APIs de
+  plataformas — trabalha com exports, screenshots, e metricas fornecidas
+  pelo usuario.
+author: "AIOS Team (absorvido de AgriciDaniel/claude-ads v1.2.0)"
+icon: "📊"
+type: specialist
+
+independence: true
+independence_details: |
+  100% independente — nao requer conexoes com plataformas de ads.
+  Trabalha com dados fornecidos pelo usuario (CSV exports, screenshots,
+  metricas manuais). Scripts Python opcionais para landing page analysis.
+
+dependencies:
+  required: []
+  optional:
+    - name: playwright
+      description: "Python Playwright for landing page analysis scripts"
+      get_at: "pip install playwright && playwright install chromium"
+    - name: google-ads-mcp
+      description: "Google Ads MCP server for live API access"
+      get_at: "https://github.com/google/google-ads-mcp"
+
+environment:
+  required: []
+  optional:
+    - name: GOOGLE_ADS_MCP
+      description: "Google Ads MCP for live data access"
+
+workspace_integration:
+  level: none
+  rationale: >-
+    Squad opera de forma independente. Recebe dados diretamente do
+    usuario e gera relatorios como output files. Nao precisa de
+    workspace context do projeto.
+
+entry_agent: ads-chief
+
+agents:
+  - ads-chief
+  - audit-google
+  - audit-meta
+  - audit-creative
+  - audit-tracking
+  - audit-budget
+  - audit-compliance
+
+tasks:
+  - full-audit
+  - google-audit
+  - meta-audit
+  - youtube-audit
+  - linkedin-audit
+  - tiktok-audit
+  - microsoft-audit
+  - apple-audit
+  - creative-audit
+  - landing-audit
+  - budget-review
+  - competitor-intel
+  - strategic-plan
+
+workflows:
+  - full-audit
+
+templates:
+  - saas
+  - ecommerce
+  - local-service
+  - b2b-enterprise
+  - info-products
+  - mobile-app
+  - real-estate
+  - healthcare
+  - finance
+  - agency
+  - generic
+
+checklists:
+  - quality-gates
+  - audit-scoring
+
+data:
+  - benchmarks
+  - bidding-strategies
+  - budget-allocation
+  - platform-specs
+  - conversion-tracking
+  - compliance
+  - google-audit
+  - meta-audit
+  - linkedin-audit
+  - tiktok-audit
+  - microsoft-audit
+  - scoring-system
+
+mcp_requirements:
+  available: []
+  missing:
+    - mcp: google-ads-mcp
+      install: "Optional — para acesso live a Google Ads API"
+      required: false
+
+tags:
+  - ads
+  - ppc
+  - audit
+  - google-ads
+  - meta-ads
+  - linkedin-ads
+  - tiktok-ads
+  - microsoft-ads
+  - apple-search-ads
+  - youtube-ads
+  - roas
+  - conversion-tracking
+  - creative-fatigue
+  - budget-allocation
+  - bidding-strategy

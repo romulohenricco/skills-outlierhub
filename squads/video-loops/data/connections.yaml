@@ -1,0 +1,53 @@
+connections:
+  description: "API endpoints and parameters for video generation"
+
+  gemini:
+    name: "Google Gemini (base image)"
+    auth:
+      env_var: GEMINI_API_KEY
+      header: "x-goog-api-key"
+    endpoints:
+      image_generation:
+        model: "gemini-2.5-flash-image"
+        sdk: "google-genai"
+        method: "client.models.generate_content"
+    notes:
+      - "Google shut down veo-3.1-generate-preview on 2026-10-22. Video goes through fal.ai, below."
+      - "SynthID watermark embedded (invisible)"
+
+  fal:
+    name: "fal.ai (Multi-Model Gateway)"
+    auth:
+      env_var: FAL_KEY
+      header: "Authorization: Key"
+    sdk: "fal-client"
+    pattern: "fal_client.subscribe('fal-ai/{model}', arguments={...})"
+    models:
+      veo_31:
+        id: "fal-ai/veo3.1/first-last-frame-to-video"
+        loop_param: "last_frame_url"
+        loop_desc: "Same URL for first_frame_url and last_frame_url"
+      kling_o1:
+        id: "fal-ai/kling-video/o1/image-to-video"
+        loop_param: "end_image_url"
+        loop_desc: "Same URL for start_image_url and end_image_url"
+      kling_25_turbo:
+        id: "fal-ai/kling-video/v2.5-turbo/pro/image-to-video"
+        loop_param: "tail_image_url"
+        loop_desc: "Same URL for image_url and tail_image_url"
+      wan_25:
+        id: "fal-ai/wan-25-preview/image-to-video"
+        loop_param: null
+        loop_desc: "No native support. Use ffmpeg crossfade."
+
+  ffmpeg:
+    name: "FFmpeg (local)"
+    type: "local_binary"
+    required_version: "5.0+"
+    codecs:
+      h264: "libx264"
+      vp9: "libvpx-vp9"
+    scripts:
+      loop_process: "scripts/loop-process.sh"
+      web_optimize: "scripts/web-optimize.sh"
+      generate_poster: "scripts/generate-poster.sh"

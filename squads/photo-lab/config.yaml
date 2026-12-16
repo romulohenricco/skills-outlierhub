@@ -1,0 +1,202 @@
+squad:
+  name: photo-lab
+  version: 1.9.0
+  short-title: Photo Lab Squad
+  description: >-
+    Squad operacional para gerenciamento completo de bibliotecas de fotos.
+    Pipeline end-to-end: ingest, dedup, classify, face recognition, restore, organize,
+    geocode, OCR, NSFW filter, semantic search, video thumbnails, backup.
+    Baseado em ferramentas e pipelines, nao em minds/especialistas humanos.
+    Orquestra 34 tools (MCPs, CLIs, Python libs, Cloud APIs) para processar
+    milhares de fotos de multiplas fontes (iPhone, DSLR, WhatsApp, Google Photos).
+  author: AIOX Community
+  icon: PL
+  entry_agent: photo-chief
+  slashPrefix: PhotoLab
+  tested: true
+
+workspace_integration:
+  level: none
+  rationale: "Squad operacional standalone. Processa fotos locais sem dependencia de workspace businesses/domains."
+  read_paths: []
+  write_paths: []
+  template_namespace: null
+  owner: null
+  execution_mode: standalone
+
+# Pattern Library (PL-xxx)
+pattern_library:
+  prefix: PL
+  naming_convention:
+    format: "{PREFIX}-{CATEGORY}-{NUMBER}"
+    example: "PL-TP-001"
+  categories:
+    - id: TP
+      name: "Task Patterns"
+      description: "Patterns for photo processing task structure"
+    - id: EP
+      name: "Executor Patterns"
+      description: "Patterns for executor types and selection"
+    - id: PP
+      name: "Process Patterns"
+      description: "Patterns for pipeline workflow processes"
+    - id: IP
+      name: "Integration Patterns"
+      description: "Patterns for tool integrations (MCP, CLI, API)"
+    - id: AP
+      name: "Automation Patterns"
+      description: "Patterns for batch processing automation"
+  patterns: []
+
+# Task Standards (HO-TP-001 inspired)
+task_standards:
+  enforce_anatomy: true
+  validator: "PL-TP-001"
+  required_fields:
+    - task_name
+    - status
+    - responsible_executor
+    - execution_type
+    - input
+    - output
+    - action_items
+    - acceptance_criteria
+  optional_fields:
+    - estimated_time
+    - dependencies
+    - templates
+    - quality_gate
+    - handoff
+
+# Executor Types
+executor_types:
+  human:
+    id: "PL-EP-001"
+    name: "Human Executor"
+    use_for:
+      - "Person naming (face clusters)"
+      - "Duplicate resolution confirmation"
+      - "Quality review of restorations"
+  agent:
+    id: "PL-EP-002"
+    name: "Agent Executor (AI)"
+    use_for:
+      - "Visual classification"
+      - "Scene tagging"
+      - "Pipeline orchestration"
+  hybrid:
+    id: "PL-EP-003"
+    name: "Hybrid Executor"
+    use_for:
+      - "Duplicate resolution (AI suggests, human confirms)"
+      - "Face cluster naming (AI clusters, human labels)"
+  worker:
+    id: "PL-EP-004"
+    name: "Worker Executor"
+    use_for:
+      - "Hash computation (SHA256, perceptual)"
+      - "EXIF extraction"
+      - "File operations (rename, move, copy)"
+      - "Metadata writing"
+
+# Workflow Configuration
+workflow_config:
+  checkpoint_policy: always_active
+  fail_fast: true
+  allow_manual_override: false
+
+# Tool Dependencies (34 tools)
+tools:
+  mcp_servers:
+    # --- Existing ---
+    - name: exif-mcp
+      repo: stass/exif-mcp
+      purpose: EXIF/XMP/GPS/IPTC read (offline)
+      maturity: production-ready
+    - name: exiftool_mcp
+      repo: joshmsimpson/exiftool_mcp
+      purpose: EXIF/IPTC/XMP read + write
+      maturity: unverified
+    - name: local-mcp-image-analysis
+      repo: 2squirrelsai/local-mcp-image-analysis-server
+      purpose: Heuristic analysis + smart naming
+      maturity: immature
+    - name: mcp-images
+      repo: IA-Programming/mcp-images
+      purpose: Enterprise image processing
+      maturity: stable
+    # --- New (discovery 2026-03-13) ---
+    - name: geocode-mcp
+      repo: X-McKay/geocode-mcp
+      purpose: Reverse geocoding (GPS coords → city/country via Nominatim, free)
+      maturity: stable
+      cost: free
+    - name: mcp-ocr
+      repo: rjn32s/mcp-ocr
+      purpose: OCR text extraction via Tesseract (local, no cloud)
+      maturity: stable
+      cost: free
+  python_libs:
+    # --- Existing ---
+    - Pillow
+    - pillow-heif
+    - OpenCLIP (open-clip-torch)
+    - deepface
+    - imagededup
+    - fastdup
+    - face_recognition
+    - Real-ESRGAN (realesrgan)
+    - CodeFormer
+    - GFPGAN
+    - DeOldify
+    - rawpy
+    - replicate
+    # --- New (discovery 2026-03-13) ---
+    - name: reverse_geocoder
+      purpose: Offline GPS → city/country (K-D tree, no API calls, batch-optimized)
+      cost: free
+    - name: EasyOCR
+      purpose: 80+ language OCR, GPU optional, handwritten + printed text
+      cost: free
+    - name: Marqo/nsfw-image-detection-384
+      purpose: Lightweight NSFW detection (98.56% accuracy, 18x smaller than alternatives)
+      cost: free
+    - name: clip-retrieval
+      purpose: Turnkey CLIP indexing + semantic search (1500 img/s on 3080)
+      cost: free
+    - name: faiss-cpu
+      purpose: Vector similarity search engine (Facebook Research, ANN)
+      cost: free
+    - name: scikit-image
+      purpose: CLAHE auto-contrast, histogram equalization, exposure correction
+      cost: free
+    - name: osxphotos
+      purpose: Read Apple Photos .photoslibrary metadata (macOS only)
+      cost: free
+    - name: PySceneDetect (scenedetect)
+      purpose: Video scene detection + keyframe extraction
+      cost: free
+  cli_tools:
+    # --- Existing ---
+    - ExifTool
+    - jdupes
+    - STAG
+    # --- New (discovery 2026-03-13) ---
+    - name: ffmpeg
+      purpose: Video thumbnail extraction, keyframe detection, format conversion
+      install: brew install ffmpeg
+      cost: free
+    - name: ffprobe
+      purpose: Video metadata extraction (JSON output), included with ffmpeg
+      install: brew install ffmpeg
+      cost: free
+    - name: rclone
+      purpose: Pre-operation backup copy (Google Drive, iCloud Drive)
+      install: brew install rclone
+      cost: free
+    - name: tesseract
+      purpose: CLI OCR engine (backend for EasyOCR and mcp-ocr)
+      install: brew install tesseract
+      cost: free
+  optional:
+    - FaceCluster

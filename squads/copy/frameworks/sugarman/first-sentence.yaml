@@ -1,0 +1,43 @@
+# O princípio da primeira frase - leitura própria dos princípios de Joe Sugarman
+# Category: copywriting_structure
+#
+# Resumo em palavras próprias. O enunciado original está em "The Adweek Copywriting Handbook" (Joe Sugarman).
+
+name: "The First Sentence Principle"
+category: copywriting_structure
+origin: "Joe Sugarman - princípios 2 e 3 (resumo em palavras próprias)"
+command: "*first-sentence"
+
+axiom_2: |
+  Título, imagem e legenda têm uma tarefa só: fazer alguém ler a primeira frase.
+
+axiom_3: |
+  A primeira frase serve para fazer ler a segunda.
+
+first_sentence_rules:
+  - "Keep it short (under 10 words if possible)"
+  - "Make it intriguing or unexpected"
+  - "Don't try to sell in the first sentence"
+  - "Create curiosity or agreement"
+  - "Use conversational tone"
+
+first_sentence_formulas:
+  intrigue:
+    examples:
+      - "I was skeptical too."
+      - "It happened by accident."
+      - "Let me be completely honest."
+      - "I almost didn't tell you this."
+      - "This isn't what you think."
+
+  question:
+    examples:
+      - "Have you ever wondered...?"
+      - "What if I told you...?"
+      - "Remember when...?"
+
+  direct:
+    examples:
+      - "I lied to you."
+      - "We failed."
+      - "It was free."

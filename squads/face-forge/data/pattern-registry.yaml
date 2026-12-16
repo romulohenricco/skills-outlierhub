@@ -1,0 +1,304 @@
+# Pattern Registry — Face Forge Squad
+# Mapeia padrões conhecidos para referências visuais e configurações
+
+version: "1.0.0"
+description: |
+  Registro de padrões visuais conhecidos.
+  Quando detectados no input, o sistema carrega automaticamente
+  referências visuais e configurações otimizadas.
+
+# ============================================
+# PADRÕES POR PROJETO
+# ============================================
+
+patterns:
+
+  # ------------------------------------------------
+  # ESTILO FOGO
+  # ------------------------------------------------
+  estilo_fogo:
+    aliases:
+      - "estilo fogo"
+      - "estilo-fogo"
+
+    detection_keywords:
+      primary: ["estilo fogo"]
+      style: ["fire", "fogo", "explosao", "epic", "action", "gta"]
+      elements: ["x grafico", "dinheiro voando", "palmeiras", "cofre"]
+
+    visual_profile:
+      temperature: warm_only
+      dominant_colors: ["#FF6030", "#FF8800", "#E05000"]
+      forbidden_colors: ["#00C8E8", "teal", "cyan", "blue"]
+      lighting: fire_backlight
+      mood: epic_action_wild
+
+    references:
+      catalog_path: "catalogs/estilo-fogo/references/"
+      default_sref: "sref/ef-fire-style.png"
+      default_cref: null  # Depende do sujeito
+
+    generation_config:
+      primary_api: gemini_native
+      fallback_api: openrouter
+      model: gemini-3-pro-image
+
+    prompt_overrides:
+      always_include:
+        - "fire backlight from below #FF6030"
+        - "amber rim light #FF8800"
+        - "near-black background"
+        - "ember particles"
+      always_exclude:
+        - "teal"
+        - "cyan"
+        - "bilateral split lighting"
+        - "glitch"
+        - "scan-lines"
+
+  # ------------------------------------------------
+  # ESTILO TEAL
+  # ------------------------------------------------
+  estilo_teal:
+    aliases:
+      - "estilo teal"
+      - "estilo-teal"
+
+    detection_keywords:
+      primary: ["estilo teal"]
+      style: ["tech", "premium", "teal", "bilateral"]
+      elements: ["glitch", "ui mockup", "scan-lines", "tech overlay"]
+
+    visual_profile:
+      temperature: cool_warm_bilateral
+      dominant_colors: ["#00C8E8", "#FFB87A", "#0A0A14"]
+      lighting: bilateral_rim_split
+      mood: tech_premium_controlled
+
+    references:
+      catalog_path: "catalogs/estilo-teal/references/"
+      default_sref: "sref/et-teal-amber-style.png"
+
+    generation_config:
+      primary_api: gemini_native
+      fallback_api: openrouter
+      model: gemini-3-pro-image
+
+    prompt_overrides:
+      always_include:
+        - "teal rim light left side #00C8E8"
+        - "amber rim light right side #FFB87A"
+        - "near-black background with purple tint"
+        - "glitch overlay subtle"
+      always_exclude:
+        - "fire"
+        - "flames"
+        - "warm only"
+        - "explosion"
+
+  # ------------------------------------------------
+  # MARCA DE EXEMPLO (genérico)
+  # ------------------------------------------------
+  marca_exemplo:
+    aliases:
+      - "marca exemplo"
+
+    detection_keywords:
+      primary: ["marca exemplo"]
+      context_dependent: true  # Precisa de mais contexto
+
+    visual_profile:
+      note: "A marca tem vários produtos com estilos diferentes"
+      requires_clarification: true
+
+    generation_config:
+      primary_api: gemini_native
+      model: gemini-3-pro-image
+      ask_which_product: true
+
+# ============================================
+# PADRÕES POR FORMATO
+# ============================================
+
+format_patterns:
+
+  capa_curso:
+    detection_keywords:
+      - "capa"
+      - "cover"
+      - "netflix"
+      - "marvel"
+      - "curso"
+      - "modulo"
+
+    default_config:
+      resolution: "1920x1080"
+      aspect_ratio: "16:9"
+      primary_api: gemini_native
+      model: gemini-3-pro-image
+      style: cinematic_dramatic
+
+    visual_cues:
+      - "dramatic lighting"
+      - "high contrast"
+      - "cinematic composition"
+      - "8K quality"
+
+  thumbnail_youtube:
+    detection_keywords:
+      - "thumbnail"
+      - "thumb"
+      - "youtube"
+      - "miniatura"
+
+    default_config:
+      resolution: "1280x720"
+      aspect_ratio: "16:9"
+      primary_api: gemini_native
+      model: gemini-2.5-flash-image
+      style: high_ctr_punchy
+
+    visual_cues:
+      - "punchy contrast"
+      - "bold colors"
+      - "face prominent"
+      - "attention grabbing"
+
+  portrait:
+    detection_keywords:
+      - "portrait"
+      - "retrato"
+      - "headshot"
+      - "profile"
+
+    default_config:
+      resolution: "1024x1024"
+      aspect_ratio: "1:1"
+      primary_api: gemini_native
+      model: gemini-3-pro-image
+      style: photorealistic
+
+    visual_cues:
+      - "sharp focus on face"
+      - "professional lighting"
+      - "clean background"
+
+# ============================================
+# PADRÕES POR SUJEITO
+# ============================================
+
+subject_patterns:
+
+  sujeito_exemplo:            # pessoa que autorizou por escrito o uso da imagem
+    aliases:
+      - "sujeito exemplo"
+
+    detection:
+      name_match: true
+      face_match: false  # não usar reconhecimento facial
+
+    cref_available: true
+    cref_path: "references/subjects/sujeito-exemplo/"
+
+    preferred_expressions:
+      estilo_fogo: "determined, powerful, looking left"
+      estilo_teal: "calm confident, direct gaze"
+
+    face_reference:
+      frontal: "sujeito-exemplo-frontal.png"
+      three_quarter: "sujeito-exemplo-3-4.png"
+      profile: "sujeito-exemplo-profile.png"
+
+# ============================================
+# LÓGICA DE DETECÇÃO
+# ============================================
+
+detection_logic:
+
+  priority_order:
+    1: "explicit_project_mention"   # "estilo estilo fogo"
+    2: "subject_name_match"         # "sujeito exemplo"
+    3: "style_keywords_match"       # "fire backlight", "teal bilateral"
+    4: "format_keywords_match"      # "capa netflix"
+    5: "fallback_to_intake"         # Perguntar ao usuário
+
+  match_thresholds:
+    explicit_match: 1     # Uma keyword primária = match
+    style_match: 2        # Duas keywords de estilo = possível match
+    weak_match: 3         # Três keywords genéricas = perguntar
+
+  confidence_levels:
+    high: ">=90% - usar referências visuais automaticamente"
+    medium: "60-89% - sugerir referências, confirmar com usuário"
+    low: "<60% - usar prompts semânticos, sem referências visuais"
+
+# ============================================
+# AÇÕES POR NÍVEL DE CONFIANÇA
+# ============================================
+
+confidence_actions:
+
+  high_confidence:
+    visual_references: true
+    sref_enabled: true
+    cref_enabled: "if_subject_known"
+    prompt_source: "prompt_library + overrides"
+    user_confirmation: false
+
+  medium_confidence:
+    visual_references: "suggest"
+    sref_enabled: "ask_user"
+    cref_enabled: "ask_user"
+    prompt_source: "prompt_library"
+    user_confirmation: true
+    message: |
+      Detectei padrão similar a '{pattern_name}'.
+      Usar referências visuais desse estilo?
+      [Sim] [Não, usar prompts] [Ver exemplos]
+
+  low_confidence:
+    visual_references: false
+    sref_enabled: false
+    cref_enabled: false
+    prompt_source: "component_catalog"
+    user_confirmation: false
+    fallback: "intake_questionnaire"
+
+# ============================================
+# EXEMPLO DE USO
+# ============================================
+
+usage_examples:
+
+  - input: "Gera uma capa estilo Estilo Fogo com meu rosto"
+    detection:
+      project: estilo_fogo
+      confidence: high
+      keywords_matched: ["estilo fogo", "capa"]
+    action:
+      load_catalog: "catalogs/estilo-fogo/"
+      use_sref: "sref/ef-fire-style.png"
+      use_cref: "provided_by_user"
+      prompt_source: "prompt_library.yaml → capa_principal"
+      apply_overrides: true
+
+  - input: "Thumbnail com fogo atrás de mim"
+    detection:
+      project: null
+      format: thumbnail_youtube
+      style_hints: ["fire"]
+      confidence: medium
+    action:
+      suggest_pattern: estilo_fogo
+      ask_confirmation: true
+      fallback: "component_catalog → fire_backlight"
+
+  - input: "Retrato profissional"
+    detection:
+      project: null
+      format: portrait
+      confidence: low
+    action:
+      use_catalog: "component_catalog"
+      no_visual_refs: true
+      run_intake: "intake_questionnaire_v3"

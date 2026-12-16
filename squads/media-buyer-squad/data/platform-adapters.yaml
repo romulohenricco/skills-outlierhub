@@ -1,0 +1,339 @@
+# Platform Adapters — Camada de Abstracao Agnostica
+# Permite que os agentes operem em qualquer plataforma de ads
+# atraves de uma interface unificada.
+#
+# Cada operacao generica mapeia para o MCP server + action da plataforma.
+# O agente chama a operacao generica; o adapter resolve para a plataforma.
+
+version: 1.0.0
+description: |
+  Mapeamento de operacoes genericas para MCP servers especificos.
+  Permite que a squad opere de forma agnostica — mesmos tasks/workflows,
+  plataformas diferentes.
+
+# Plataformas suportadas
+platforms:
+  meta:
+    id: meta
+    name: Meta Ads (Facebook/Instagram)
+    mcp_server: meta-ads-mcp
+    pixel_server: meta-pixel
+    status: active
+    api_version: "v26.0"  # META_API_VERSION troca; a Meta aposenta cada versao cerca de um ano depois
+    auth:
+      type: access_token
+      env_var: META_ACCESS_TOKEN
+      scopes:
+        - ads_management
+        - ads_read
+        - business_management
+        - pages_manage_ads
+
+  google:
+    id: google
+    name: Google Ads (Search/Display/YouTube)
+    mcp_server: google-ads-mcp
+    status: planned
+    api_version: "v17"
+    auth:
+      type: oauth2
+      env_var: GOOGLE_ADS_TOKEN
+
+  tiktok:
+    id: tiktok
+    name: TikTok Ads
+    mcp_server: tiktok-ads-mcp
+    status: planned
+    api_version: "v1.3"
+    auth:
+      type: access_token
+      env_var: TIKTOK_ACCESS_TOKEN
+
+# Operacoes Genericas → Plataforma-Especificas
+# O meta-ads-mcp deste squad nao tem todas (faltam update_adset, update_ad, publicos, search_targeting, upload_video, create_ad_study).
+# Se a acao nao existir no MCP conectado, avise a pessoa; nao invente ID nem resultado.
+operations:
+  # === CAMPAIGN MANAGEMENT ===
+  create_campaign:
+    description: "Criar nova campanha"
+    platforms:
+      meta:
+        action: create_campaign
+        params_map:
+          name: name
+          objective: objective  # OUTCOME_SALES | OUTCOME_LEADS | OUTCOME_TRAFFIC
+          budget: daily_budget
+          status: status
+          bid_strategy: bid_strategy
+      google:
+        action: create_campaign
+        params_map:
+          name: name
+          objective: campaign_type  # SEARCH | DISPLAY | VIDEO | SHOPPING
+          budget: daily_budget_micros
+          status: status
+      tiktok:
+        action: create_campaign
+        params_map:
+          name: campaign_name
+          objective: objective_type
+          budget: budget
+
+  update_campaign:
+    description: "Atualizar campanha existente"
+    platforms:
+      meta:
+        action: update_campaign_status
+        params_map:
+          campaign_id: campaign_id
+          status: status
+          budget: daily_budget
+          confirm: confirm  # true so depois do aceite
+
+  get_campaigns:
+    description: "Listar campanhas"
+    platforms:
+      meta:
+        action: get_campaigns
+        params_map:
+          status_filter: status
+
+  # === ADSET / AD GROUP MANAGEMENT ===
+  create_adset:
+    description: "Criar adset/ad group"
+    platforms:
+      meta:
+        action: create_adset
+        params_map:
+          campaign_id: campaign_id
+          name: name
+          targeting: targeting
+          budget: daily_budget
+          optimization: optimization_goal
+          billing: billing_event
+          pixel_id: promoted_object.pixel_id
+          conversion_event: promoted_object.custom_event_type
+          status: status  # nasce PAUSED
+          confirm: confirm  # true so depois do aceite, para criar ACTIVE
+      google:
+        action: create_ad_group
+        params_map:
+          campaign_id: campaign_id
+          name: name
+          targeting: targeting_setting
+          bid: cpc_bid_micros
+
+  update_adset:
+    description: "Atualizar adset (budget, status, targeting)"
+    platforms:
+      meta:
+        action: update_adset
+        params_map:
+          adset_id: adset_id
+          status: status
+          budget: daily_budget
+
+  # === AD MANAGEMENT ===
+  create_ad:
+    description: "Criar anuncio"
+    platforms:
+      meta:
+        action: create_ad
+        params_map:
+          adset_id: adset_id
+          name: name
+          creative_id: creative_id  # de create_creative; as UTMs vao no link do criativo
+          tracking: tracking_specs
+          status: status  # nasce PAUSED
+          confirm: confirm  # true so depois do aceite, para criar ACTIVE
+
+  update_ad:
+    description: "Atualizar anuncio"
+    platforms:
+      meta:
+        action: update_ad
+        params_map:
+          ad_id: ad_id
+          creative_id: creative.creative_id
+          status: status
+
+  # === CREATIVE MANAGEMENT ===
+  upload_image:
+    description: "Upload de imagem"
+    platforms:
+      meta:
+        action: upload_image
+        params_map:
+          url: image_url  # URL publica da imagem
+        output: image_hash
+
+  upload_video:
+    description: "Upload de video"
+    platforms:
+      meta:
+        action: upload_video
+        params_map:
+          file: source
+        output: video_id
+
+  create_creative:
+    description: "Criar creative (combinacao de assets + copy)"
+    platforms:
+      meta:
+        action: create_ad_creative
+        params_map:
+          name: name
+          page_id: page_id
+          image: image_hash
+          headline: headline
+          primary_text: message
+          description: description
+          cta: call_to_action_type
+          url: link
+
+  # === AUDIENCE MANAGEMENT ===
+  create_custom_audience:
+    description: "Criar custom audience"
+    platforms:
+      meta:
+        action: create_custom_audience
+        params_map:
+          name: name
+          subtype: subtype  # WEBSITE | ENGAGEMENT | CUSTOMER_LIST
+          rule: rule
+          pixel_id: pixel_id
+
+  create_lookalike:
+    description: "Criar lookalike audience"
+    platforms:
+      meta:
+        action: create_lookalike_audience
+        params_map:
+          name: name
+          source_audience: origin_audience_id
+          country: target_country
+          percentage: ratio
+
+  search_targeting:
+    description: "Buscar opcoes de targeting (interesses, comportamentos)"
+    platforms:
+      meta:
+        action: search_targeting
+        params_map:
+          query: q
+          type: type  # adinterest | adinterestsuggestion
+
+  # === METRICS / INSIGHTS ===
+  get_insights:
+    description: "Puxar metricas de performance"
+    platforms:
+      meta:
+        action: get_account_insights  # um objeto so: get_campaign_insights, get_adset_insights ou get_ad_insights
+        params_map:
+          level: level
+          period: date_preset
+          breakdowns: breakdowns
+      google:
+        action: get_report
+        params_map:
+          resource: resource_name
+          metrics: metrics
+          segments: segments
+          date_range: date_range
+
+  # === PIXEL / TRACKING ===
+  get_pixel_info:
+    description: "Info do pixel"
+    platforms:
+      meta:
+        server: meta-pixel
+        action: get_pixel_info
+
+  get_pixel_stats:
+    description: "Estatisticas do pixel"
+    platforms:
+      meta:
+        server: meta-pixel
+        action: get_pixel_stats
+
+  send_server_event:
+    description: "Enviar evento server-side (CAPI)"
+    platforms:
+      meta:
+        server: meta-pixel
+        action: send_event
+        params_map:
+          event: event_name
+          event_time: event_time
+          event_id: event_id
+          event_source_url: event_source_url
+          user_data: user_data
+          custom_data: custom_data
+
+  test_event:
+    description: "Testar evento"
+    platforms:
+      meta:
+        server: meta-pixel
+        action: test_event
+
+  get_match_quality:
+    description: "Event Match Quality score"
+    platforms:
+      meta:
+        server: meta-pixel
+        action: get_emq_score
+
+  # === A/B TESTING ===
+  create_split_test:
+    description: "Criar teste A/B nativo"
+    platforms:
+      meta:
+        action: create_ad_study
+        params_map:
+          name: name
+          type: type  # SPLIT_TEST
+          cells: cells
+          confidence: confidence_level
+          start: start_time
+          end: end_time
+          metric: primary_outcome
+
+# Resolucao de Plataforma
+resolution:
+  default_platform: meta
+  auto_detect: |
+    Se campaign_id comeca com numero → Meta
+    Se campaign_id tem formato 'customers/XXX' → Google
+    Se campaign_id tem prefixo 'tt_' → TikTok
+
+  fallback: |
+    Se plataforma nao suportada, retornar erro:
+    "Plataforma [X] ainda nao suportada. Plataformas ativas: [list]"
+
+# Dashboard Integration
+dashboard:
+  status_mapping:
+    meta:
+      ACTIVE: active
+      PAUSED: paused
+      DELETED: deleted
+      ARCHIVED: archived
+      IN_PROCESS: processing
+      WITH_ISSUES: error
+
+  metric_normalization:
+    cost:
+      meta: "spend (BRL)"
+      google: "cost_micros / 1000000 (BRL)"
+      tiktok: "spend (USD → BRL)"
+
+    conversions:
+      meta: "actions[action_type=offsite_conversion]"
+      google: "conversions"
+      tiktok: "conversion"
+
+    cpa:
+      meta: "cost_per_action_type[offsite_conversion]"
+      google: "cost_per_conversion"
+      tiktok: "cost_per_conversion"

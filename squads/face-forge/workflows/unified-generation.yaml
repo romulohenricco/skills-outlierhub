@@ -1,0 +1,123 @@
+name: unified-generation
+description: "Fluxo unificado: intake decide branches → SCDS prompt → Gemini/Grok/Kling → QA"
+version: 3.0.0
+id: unified-generation
+type: legacy
+steps:
+  - id: intake
+    task: intake-questionnaire-v3.md
+    agent: forge-lead
+    description: "Questionario unificado: rosto, tipo (imagem/video), estilo, parametros"
+    elicit: true
+    blocking: true
+  - id: extract-style
+    task: extract-style-dna.md
+    agent: style-extractor
+    description: Iris extrai Style DNA das referencias
+    depends_on:
+      - intake
+    condition: intake.style_method == 'style_dna'
+  - id: craft-prompt
+    agent: prompt-artist
+    description: Muse cria SCDS prompt — preset, DNA, catalogo ou custom
+    depends_on:
+      - intake
+      - extract-style?
+    blocking: true
+    notes: |
+      Muse recebe:
+        - Se preset: keywords do style-presets.yaml
+        - Se catalog_ref: pattern additions/exclusions
+        - Se style_dna: Style DNA Profile da Iris
+        - Se custom: descricao livre do usuario
+      Muse SEMPRE gera prompt original via SCDS.
+  - id: generate
+    agent: prompt-artist
+    description: Muse executa geracao via Gemini/Grok/Kling
+    depends_on:
+      - craft-prompt
+    blocking: true
+    dynamic_task: true
+    notes: |
+      Task real depende do tipo de output:
+        - image/portrait → generate-image-gemini.md
+        - image/cover → generate-image-gemini.md
+        - image/thumbnail → generate-image-gemini.md
+        - video/text_to_video → generate-video.md
+        - video/animate_image → generate-image-gemini.md + animate-image.md
+        - batch → batch-generate.md (loop)
+  - id: quality-check
+    task: quality-check.md
+    agent: qa-inspector
+    description: Lens valida qualidade (image criteria ou video criteria)
+    depends_on:
+      - generate
+    blocking: true
+    notes: |
+      Se referencia usada:
+        - Adiciona Originality Check
+        - Similarity < 40% = ORIGINAL (ideal)
+        - Similarity > 60% = TOO SIMILAR → re-gerar
+  - id: adjust-and-regenerate
+    agent: prompt-artist
+    description: "PRIO framework: analyze → isolate → variate → select"
+    depends_on:
+      - quality-check
+    condition: quality-check.verdict IN ['NEEDS_ADJUSTMENT', 'REJECT']
+    max_iterations: 3
+workflow:
+  id: unified-generation
+  name: unified-generation
+  version: 3.0.0
+  description: "Fluxo unificado: intake decide branches → SCDS prompt → Gemini/Grok/Kling → QA"
+  type: legacy
+  sequence:
+    - step: intake
+      id: intake
+      phase: 1
+      phase_name: Step 1
+      agent: forge-lead
+      action: intake-questionnaire-v3-md
+      next: extract-style
+    - step: extract-style
+      id: extract-style
+      phase: 3
+      phase_name: Step 3
+      agent: style-extractor
+      action: extract-style-dna-md
+      next: craft-prompt
+    - step: craft-prompt
+      id: craft-prompt
+      phase: 4
+      phase_name: Step 4
+      agent: prompt-artist
+      action: execute_muse-cria-scds-prompt-preset-dna-catalogo-ou-custom
+      next: generate
+    - step: generate
+      id: generate
+      phase: 5
+      phase_name: Step 5
+      agent: prompt-artist
+      action: execute_muse-executa-geracao-via-gemini-grok-kling
+      next: quality-check
+    - step: quality-check
+      id: quality-check
+      phase: 6
+      phase_name: Step 6
+      agent: qa-inspector
+      action: quality-check-md
+      next: adjust-and-regenerate
+    - step: adjust-and-regenerate
+      id: adjust-and-regenerate
+      phase: 7
+      phase_name: Step 7
+      agent: prompt-artist
+      action: execute_prio-framework-analyze-isolate-variate-select
+    - workflow_end:
+        id: complete
+        action: workflow_complete
+  handoff_prompts:
+    forge-lead_to_style-extractor: Handoff context from forge-lead to style-extractor. Preserve outputs, risks, and open decisions.
+    style-extractor_to_prompt-artist: Handoff context from style-extractor to prompt-artist. Preserve outputs, risks, and open decisions.
+    prompt-artist_to_qa-inspector: Handoff context from prompt-artist to qa-inspector. Preserve outputs, risks, and open decisions.
+    qa-inspector_to_prompt-artist: Handoff context from qa-inspector to prompt-artist. Preserve outputs, risks, and open decisions.

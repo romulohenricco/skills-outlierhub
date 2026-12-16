@@ -1,0 +1,379 @@
+# =============================================================================
+# FACE FORGE - Component Catalog for AI Image Generation
+# =============================================================================
+# Prompt building blocks for any image model. Engines in use: config/connections.yaml
+# Each component is a building block - combine them for your final prompt
+# =============================================================================
+
+version: "1.0.0"
+updated: "2026-02-26"
+
+# -----------------------------------------------------------------------------
+# CAPAS DE CURSO (Marvel/Netflix Style)
+# -----------------------------------------------------------------------------
+capa_curso:
+  description: "Capas dramáticas estilo Marvel/Netflix para cursos online"
+  recommended_tools:
+    primary: "gemini-3-pro-image"
+    api_fallback: "OpenRouter (google/gemini-3-pro-image)"
+
+  aspect_ratios:
+    - "16:9"   # YouTube/Hotmart padrão
+    - "3:4"    # Mobile-first
+    - "1:1"    # Redes sociais
+
+  backgrounds:
+    explosao:
+      prompt_fragment: "explosive energy burst, particle effects, debris flying"
+      mood: "impacto, ação"
+      colors: ["laranja", "vermelho", "amarelo"]
+
+    gradiente_drama:
+      prompt_fragment: "dramatic gradient background, cinematic lighting"
+      mood: "profissional, premium"
+      colors: ["azul escuro para preto", "roxo para azul", "vermelho para preto"]
+
+    cidade_noturna:
+      prompt_fragment: "night cityscape, neon lights, cyberpunk atmosphere"
+      mood: "tecnologia, futuro"
+      colors: ["neon azul", "rosa", "roxo"]
+
+    tempestade:
+      prompt_fragment: "stormy sky, lightning bolts, dramatic clouds"
+      mood: "transformação, poder"
+      colors: ["cinza", "azul elétrico", "branco"]
+
+    fumaça_dramatica:
+      prompt_fragment: "dramatic smoke effects, volumetric fog"
+      mood: "mistério, intensidade"
+      colors: ["preto", "cinza", "tons sutis de cor"]
+
+    metal_texturizado:
+      prompt_fragment: "brushed metal texture, industrial background"
+      mood: "força, solidez"
+      colors: ["prata", "grafite", "dourado"]
+
+    cosmos:
+      prompt_fragment: "cosmic space background, nebula, stars"
+      mood: "infinito, visão"
+      colors: ["roxo", "azul", "rosa cósmico"]
+
+  poses:
+    heroi_frontal:
+      prompt_fragment: "heroic frontal pose, confident stance, looking at camera"
+      use_case: "autoridade, confiança"
+
+    poder_lateral:
+      prompt_fragment: "powerful side profile, dramatic angle, 3/4 view"
+      use_case: "determinação, foco"
+
+    confronto:
+      prompt_fragment: "confrontational pose, arms crossed, chin up"
+      use_case: "desafio, superação"
+
+    mentor:
+      prompt_fragment: "wise mentor pose, thoughtful expression, slight smile"
+      use_case: "conhecimento, guia"
+
+    acao_dinamica:
+      prompt_fragment: "dynamic action pose, movement blur, energy"
+      use_case: "transformação, mudança"
+
+    visionario:
+      prompt_fragment: "visionary pose, looking upward, inspired expression"
+      use_case: "futuro, possibilidades"
+
+  lighting:
+    rim_light_azul:
+      prompt_fragment: "blue rim lighting, edge glow, cinematic backlight"
+      effect: "separação dramática do fundo"
+
+    golden_hour:
+      prompt_fragment: "golden hour lighting, warm sun, dramatic shadows"
+      effect: "sucesso, conquista"
+
+    neon_split:
+      prompt_fragment: "split neon lighting, pink and blue, cyberpunk"
+      effect: "moderno, tech"
+
+    dramatic_single:
+      prompt_fragment: "single dramatic light source, harsh shadows, noir style"
+      effect: "intensidade, foco"
+
+    soft_diffused:
+      prompt_fragment: "soft diffused lighting, beauty lighting, flattering"
+      effect: "acessível, amigável"
+
+    underlighting:
+      prompt_fragment: "dramatic underlighting, villain style, mysterious"
+      effect: "poder, mistério"
+
+  color_grades:
+    teal_orange:
+      prompt_fragment: "teal and orange color grading, hollywood blockbuster"
+      mood: "cinema, blockbuster"
+
+    marvel_saturado:
+      prompt_fragment: "highly saturated colors, vibrant, comic book style"
+      mood: "energia, impacto"
+
+    dark_moody:
+      prompt_fragment: "dark moody color grade, desaturated, high contrast"
+      mood: "sério, premium"
+
+    neon_cyberpunk:
+      prompt_fragment: "neon color palette, cyberpunk aesthetic, glowing"
+      mood: "futuro, tech"
+
+    warm_inspirational:
+      prompt_fragment: "warm color palette, inspiring, golden tones"
+      mood: "motivação, sucesso"
+
+    cold_professional:
+      prompt_fragment: "cold blue tones, professional, corporate"
+      mood: "business, seriedade"
+
+  effects:
+    particulas:
+      prompt_fragment: "floating particles, dust motes, magical atmosphere"
+
+    energia:
+      prompt_fragment: "energy effects, glowing aura, power emanating"
+
+    fragmentacao:
+      prompt_fragment: "fragmentation effect, pieces breaking apart, dramatic"
+
+    reflexos:
+      prompt_fragment: "lens flares, light reflections, cinematic"
+
+    texto_integrado:
+      prompt_fragment: "integrated typography space, text area, banner zone"
+
+# -----------------------------------------------------------------------------
+# THUMBNAILS YOUTUBE
+# -----------------------------------------------------------------------------
+thumbnail_youtube:
+  description: "Thumbnails de alto CTR para YouTube"
+  recommended_tools:
+    primary: "gemini-2.5-flash-image"
+    secondary: "gemini-3.1-flash-image"
+    text_overlay: "Canva/Photoshop (pós-produção)"
+
+  aspect_ratio: "16:9"
+  resolution: "1280x720"
+
+  backgrounds:
+    solid_vibrante:
+      prompt_fragment: "solid vibrant background, eye-catching color"
+      colors: ["amarelo", "vermelho", "laranja", "verde limão"]
+
+    gradiente_bold:
+      prompt_fragment: "bold gradient background, striking colors"
+      direction: ["diagonal", "radial", "horizontal"]
+
+    blur_contextual:
+      prompt_fragment: "blurred contextual background, bokeh effect"
+      use_case: "foco no sujeito"
+
+    pattern_geometrico:
+      prompt_fragment: "geometric pattern background, modern design"
+      style: ["triangles", "circles", "lines"]
+
+  expressions:
+    surpresa:
+      prompt_fragment: "surprised expression, wide eyes, open mouth"
+      emotion: "curiosidade, clickbait"
+
+    determinacao:
+      prompt_fragment: "determined expression, focused eyes, slight frown"
+      emotion: "seriedade, valor"
+
+    celebracao:
+      prompt_fragment: "celebrating expression, big smile, excitement"
+      emotion: "sucesso, resultado"
+
+    pensativo:
+      prompt_fragment: "thoughtful expression, hand on chin, pondering"
+      emotion: "análise, review"
+
+    chocado:
+      prompt_fragment: "shocked expression, jaw dropped, disbelief"
+      emotion: "revelação, descoberta"
+
+    confiante:
+      prompt_fragment: "confident smirk, knowing look, one eyebrow raised"
+      emotion: "segredo, insider"
+
+  compositions:
+    rule_of_thirds:
+      prompt_fragment: "rule of thirds composition, subject on intersection"
+      text_zone: "lado oposto ao sujeito"
+
+    central_impact:
+      prompt_fragment: "centered subject, strong central composition"
+      text_zone: "topo ou base"
+
+    diagonal_energy:
+      prompt_fragment: "diagonal composition, dynamic energy, movement"
+      text_zone: "cantos"
+
+    split_screen:
+      prompt_fragment: "split screen composition, before/after style"
+      use_case: "comparação, transformação"
+
+  contrast_boosters:
+    outline:
+      prompt_fragment: "strong outline around subject, cutout effect"
+
+    drop_shadow:
+      prompt_fragment: "dramatic drop shadow, depth effect"
+
+    glow:
+      prompt_fragment: "glowing outline, neon edge, stand out"
+
+    3d_pop:
+      prompt_fragment: "3D pop out effect, breaking the frame"
+
+# -----------------------------------------------------------------------------
+# PORTRAITS (Perfil/Avatar)
+# -----------------------------------------------------------------------------
+portrait:
+  description: "Retratos profissionais e estilizados"
+  recommended_tools:
+    primary: "gemini-3-pro-image"
+    face_swap: "PiAPI"
+
+  aspect_ratios:
+    - "1:1"   # Avatar/perfil
+    - "4:5"   # Instagram
+    - "3:4"   # LinkedIn
+
+  styles:
+    corporate_profissional:
+      prompt_fragment: "professional corporate portrait, business attire, clean background"
+      lighting: "soft studio lighting"
+      background: "solid neutral gray or white"
+
+    lifestyle_casual:
+      prompt_fragment: "casual lifestyle portrait, natural setting, relaxed"
+      lighting: "natural daylight"
+      background: "blurred outdoor or home"
+
+    editorial_magazine:
+      prompt_fragment: "editorial magazine portrait, high fashion, dramatic"
+      lighting: "dramatic studio lighting"
+      background: "solid color or gradient"
+
+    tech_founder:
+      prompt_fragment: "tech founder portrait, modern, innovative look"
+      lighting: "cool toned lighting"
+      background: "dark with subtle tech elements"
+
+    creative_artist:
+      prompt_fragment: "creative artist portrait, expressive, unique"
+      lighting: "dramatic or colorful"
+      background: "textured or artistic"
+
+    influencer_glam:
+      prompt_fragment: "influencer glamour portrait, polished, aspirational"
+      lighting: "beauty lighting, ring light"
+      background: "aesthetic, on-brand"
+
+  camera_angles:
+    eye_level:
+      prompt_fragment: "eye level camera angle, direct connection"
+      mood: "acessível, honesto"
+
+    slightly_above:
+      prompt_fragment: "camera slightly above eye level, flattering angle"
+      mood: "friendly, approachable"
+
+    slightly_below:
+      prompt_fragment: "camera slightly below eye level, powerful"
+      mood: "autoridade, poder"
+
+    profile_3_4:
+      prompt_fragment: "3/4 profile view, classic portrait angle"
+      mood: "artístico, clássico"
+
+  retouching_levels:
+    natural:
+      description: "Mínimo retoque, pele real, imperfeições visíveis"
+      prompt_fragment: "natural skin texture, real pores, authentic"
+
+    enhanced:
+      description: "Suavização sutil, ainda realista"
+      prompt_fragment: "slightly retouched skin, natural looking, subtle enhancement"
+
+    polished:
+      description: "Pele suave, look de revista"
+      prompt_fragment: "polished skin, magazine quality, professional retouch"
+
+    artistic:
+      description: "Estilizado, pode ser surreal"
+      prompt_fragment: "artistic portrait, stylized, creative interpretation"
+
+# -----------------------------------------------------------------------------
+# PROMPT TEMPLATES (Combináveis)
+# -----------------------------------------------------------------------------
+# A proporcao vai em imageConfig.aspectRatio, nao no texto do prompt.
+prompt_templates:
+  capa_marvel:
+    structure: |
+      {subject}, {pose}, {background}, {lighting}, {color_grade},
+      {effects}, cinematic composition, 8K, ultra detailed,
+      professional photography, dramatic atmosphere
+    example: |
+      confident businessman in suit, heroic frontal pose looking at camera,
+      explosive energy burst background with particle effects,
+      blue rim lighting with edge glow, teal and orange color grading,
+      floating particles and energy effects, cinematic composition,
+      8K, ultra detailed, professional photography
+
+  thumbnail_ctr:
+    structure: |
+      {subject} with {expression}, {composition}, {background},
+      {contrast_booster}, YouTube thumbnail style, bold colors,
+      high contrast, attention grabbing
+    example: |
+      tech reviewer with surprised expression wide eyes open mouth,
+      rule of thirds composition, solid vibrant yellow background,
+      strong outline around subject, YouTube thumbnail style,
+      bold colors, high contrast
+
+  portrait_profissional:
+    structure: |
+      professional portrait of {subject}, {style}, {camera_angle},
+      {lighting}, {background}, {retouching_level},
+      high resolution, sharp focus
+    example: |
+      professional portrait of confident entrepreneur,
+      tech founder portrait modern innovative look,
+      eye level camera angle, cool toned soft lighting,
+      dark background with subtle tech elements,
+      slightly retouched natural looking skin,
+      high resolution, sharp focus
+
+# -----------------------------------------------------------------------------
+# NEGATIVE PROMPTS (O que evitar)
+# -----------------------------------------------------------------------------
+negative_prompts:
+  universal: |
+    blurry, low quality, pixelated, oversaturated, undersaturated,
+    bad anatomy, deformed, ugly, duplicate, morbid, mutilated,
+    poorly drawn face, mutation, extra limbs, watermark, signature,
+    text, logo, cropped, worst quality, low resolution
+
+  portraits: |
+    asymmetrical face, distorted features, unnatural skin,
+    plastic look, overprocessed, uncanny valley, dead eyes
+
+  thumbnails: |
+    cluttered, busy background, low contrast, muted colors,
+    small text, illegible, boring composition
+
+  capas: |
+    flat lighting, amateur, stock photo look, generic,
+    lack of depth, no atmosphere, plain background
+
+# APIs, modelos e custos em uso: config/connections.yaml e workflows/cloud-generation.yaml

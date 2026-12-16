@@ -1,0 +1,65 @@
+workflow:
+  id: romantasia-book-pipeline
+  name: Romantasia Book Pipeline
+  version: "1.1.1"
+  description: Chief-first workflow for architecture, draft preparation and revision planning in a romantasia project.
+  type: squad
+  handoff_prompts:
+    chief_to_world: Convert the project brief into world constraints that generate romance pressure.
+    world_to_romance: Use the world constraints to make the romance harder, riskier and more specific.
+    romance_to_outline: Merge romance escalation with the external fantasy spine.
+    outline_to_session: Turn the outline into the next concrete writing session.
+    session_to_revision: Convert session output into revision targets and continuity checks.
+  outputs:
+    - project-brief.md
+    - world-bible.md
+    - romance-beat-sheet.md
+    - outline.md
+    - next-session.md
+    - revision-plan.md
+    - continuity-report.md
+  sequence:
+    - id: capture-brief
+      agent: romantasia-chief
+      task: start-book.md
+      action: capture_project_brief
+      creates: project-brief.md
+    - id: shape-world
+      agent: world-builder
+      task: compile-world-bible.md
+      action: establish_world_constraints
+      requires: project-brief.md
+      creates: world-bible.md
+    - id: design-romance
+      agent: romance-architect
+      task: design-romance-arc.md
+      action: design_romance_pressure
+      requires: world-bible.md
+      creates: romance-beat-sheet.md
+    - id: unify-outline
+      agent: plot-weaver
+      task: create-unified-outline.md
+      action: merge_story_spines
+      requires: romance-beat-sheet.md
+      creates: outline.md
+    - id: plan-next-session
+      agent: romantasia-chief
+      task: plan-session.md
+      action: convert_outline_into_session
+      requires: outline.md
+      creates: next-session.md
+    # Só depois de a sessão ter sido escrita (Fase 3). O prose-alchemist nunca entra durante o draft.
+    - id: prep-revision
+      agent: prose-alchemist
+      task: review-prose.md
+      action: identify_revision_targets
+      requires: next-session.md
+      parallel_group: post-session-audit
+      creates: revision-plan.md
+    - id: validate-continuity
+      agent: continuity-guardian
+      task: check-consistency.md
+      action: validate_story_continuity
+      requires: next-session.md
+      parallel_group: post-session-audit
+      creates: continuity-report.md

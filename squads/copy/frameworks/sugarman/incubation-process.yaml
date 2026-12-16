@@ -1,0 +1,34 @@
+# O processo de incubação - leitura própria dos princípios de Joe Sugarman
+# Category: creative_process
+#
+# Resumo em palavras próprias. O enunciado original está em "The Adweek Copywriting Handbook" (Joe Sugarman).
+
+name: "The Incubation Process"
+category: creative_process
+origin: "Joe Sugarman - princípio 10 (resumo em palavras próprias)"
+command: "*incubate"
+
+axiom_10: |
+  Parte da solução aparece quando você para de pensar no problema. Quatro coisas
+  mudam esse resultado: tempo, preparo criativo, ambiente e ego.
+
+philosophy: |
+  Estude o assunto, afaste-se e volte depois. A cabeça continua trabalhando
+  enquanto você faz outra coisa.
+
+factors:
+  time:
+    description: "Allow adequate time for your subconscious to work"
+    application: "Don't rush to solutions - sleep on it"
+
+  creative_orientation:
+    description: "Prime your mind with the problem"
+    application: "Immerse yourself in research before stepping away"
+
+  environment:
+    description: "Create conditions conducive to insight"
+    application: "Change environments, take walks, do unrelated activities"
+
+  ego:
+    description: "Don't let ego rush you to premature solutions"
+    application: "Be willing to admit 'I don't know yet'"

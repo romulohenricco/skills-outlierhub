@@ -1,0 +1,250 @@
+squad:
+  name: slides-creator
+  version: 8.0.0
+  short-title: Slides Creator Squad
+  description: >-
+    Squad de agents especializados que automatizam o ciclo completo de geracao
+    de slide decks profissionais: do briefing a entrega validada. Brand-agnostic
+    por design -- gera slides para qualquer marca via {{handlebars}} e CSS variables.
+    Baseado em SOP-SLIDES-003 (brand-agnostic) e PPTEval (Design, Content, Coherence, GAD).
+  author: AIOX Community
+  icon: "SC"
+  entry_agent: slide-chief
+  slashPrefix: SlidesCreator
+  tested: true
+
+metadata:
+  version: 8.0.0
+  score: 8.9
+
+workspace_integration:
+  level: controlled_runtime_consumer
+  rationale: >-
+    Slides Creator depende de contexto canonico de brand no workspace e precisa
+    publicar a apresentacao final na superficie funcional de `apps/brand-site`.
+    O squad nao e owner da integracao com o app; a readiness e o handoff ficam
+    sob gate do COO/megabrain-workspace.
+  read_paths:
+    - workspace/config.yaml
+    - workspace/businesses/
+  write_paths: []
+  template_namespace: slides
+  owner: "megabrain-workspace/coo"
+  execution_mode: "handoff_only"
+  readiness_owner: workspace-chief
+  readiness_resolver: workspace/scripts/resolve-squad-workspace-readiness.cjs
+  delivery_targets:
+    - apps/brand-site/src/app/(brandbook)/brandbook/showcase/slides/page.tsx
+    - apps/brand-site/src/components/brandbook/pages/slides-page.tsx
+    - apps/brand-site/src/components/brandbook/slides/slide-fullscreen.tsx
+
+# Pattern Library (SC-xxx)
+pattern_library:
+  prefix: SC
+  naming_convention:
+    format: "{PREFIX}-{CATEGORY}-{NUMBER}"
+    example: "SC-TP-001"
+  categories:
+    - id: TP
+      name: "Task Patterns"
+      description: "Patterns for slide generation task structure"
+    - id: EP
+      name: "Executor Patterns"
+      description: "Patterns for executor types and selection"
+    - id: PP
+      name: "Process Patterns"
+      description: "Patterns for presentation workflow processes"
+    - id: IP
+      name: "Integration Patterns"
+      description: "Patterns for brand config and template integration"
+    - id: AP
+      name: "Automation Patterns"
+      description: "Patterns for automated slide generation"
+    - id: DP
+      name: "Documentation Patterns"
+      description: "Patterns for slide documentation and SOPs"
+  patterns: []
+
+# Task Standards (SC-TP-001)
+task_standards:
+  enforce_anatomy: true
+  validator: "SC-TP-001"
+  required_fields:
+    - task_name
+    - status
+    - responsible_executor
+    - execution_type
+    - input
+    - output
+    - action_items
+    - acceptance_criteria
+  optional_fields:
+    - estimated_time
+    - dependencies
+    - templates
+    - quality_gate
+    - handoff
+
+# Executor Types
+executor_types:
+  human:
+    id: "SC-EP-001"
+    name: "Human Executor"
+    characteristics:
+      - judgment
+      - creativity
+      - brand_alignment
+    cost: "$$$"
+    speed: slow
+    use_for:
+      - "Brand config definition"
+      - "Briefing creation"
+      - "Final visual approval"
+  agent:
+    id: "SC-EP-002"
+    name: "Agent Executor (AI)"
+    characteristics:
+      - analysis
+      - generation
+      - pattern_recognition
+    cost: "$$$$"
+    speed: fast
+    use_for:
+      - "Outline generation"
+      - "TSX component generation"
+      - "Quality evaluation"
+      - "Template matching"
+  hybrid:
+    id: "SC-EP-003"
+    name: "Hybrid Executor"
+    characteristics:
+      - ai_assisted
+      - human_validated
+    cost: "$$"
+    speed: moderate
+    use_for:
+      - "Content review"
+      - "Visual QA"
+      - "Brand compliance check"
+  worker:
+    id: "SC-EP-004"
+    name: "Worker Executor"
+    characteristics:
+      - deterministic
+      - api_integration
+      - file_operations
+    cost: "$"
+    speed: very_fast
+    use_for:
+      - "Image search and validation"
+      - "WCAG contrast calculation"
+      - "Lint and typecheck execution"
+
+executor_selection:
+  requires_creativity: human
+  requires_judgment: [human, hybrid]
+  requires_speed: [agent, worker]
+  requires_consistency: worker
+  requires_validation: hybrid
+  requires_learning: agent
+
+# Workflow Configuration
+workflow_config:
+  checkpoint_policy: always_active
+  checkpoint_modes:
+    always_active: "Every checkpoint MUST pass"
+    skip_on_override: "Can skip with manual approval"
+    advisory: "Only alerts, doesn't block"
+  fail_fast: true
+  allow_manual_override: false
+
+settings:
+  activation:
+    show_context_report: true
+    show_greeting: true
+    show_quick_commands: true
+    quick_commands_limit: 6
+  preload:
+    max_shared_files: 4
+    max_brand_files: 4
+
+tier_system:
+  tier_0:
+    description: Entry point and delivery gate
+    agents:
+      - slide-chief
+  tier_1:
+    description: Narrative, grounding, and template decisions
+    agents:
+      - content-architect
+      - template-curator
+  tier_2:
+    description: Rendering and asset resolution
+    agents:
+      - design-renderer
+      - visual-scout
+  tier_3:
+    description: Quality scoring and release veto
+    agents:
+      - qa-inspector
+
+agents:
+  - slide-chief
+  - content-architect
+  - template-curator
+  - design-renderer
+  - visual-scout
+  - qa-inspector
+
+tasks:
+  - create-presentation
+  - normalize-briefing
+  - prepare-brand-site-presenter
+  - review-presentation
+  - update-slides-creator
+  - delete-slides-creator
+
+workflows:
+  - generate-presentation
+
+checklists:
+  - presentation-readiness-checklist
+
+templates:
+  - README
+
+# Dependencies
+dependencies:
+  frameworks:
+    - name: "React"
+      version: ">=18.0.0"
+      purpose: "TSX component rendering"
+    - name: "Framer Motion"
+      version: ">=10.0.0"
+      purpose: "Animation presets (7 presets)"
+    - name: "TypeScript"
+      version: ">=5.0.0"
+      purpose: "Type safety for slide components"
+    - name: "Next.js"
+      version: ">=16.0.0"
+      purpose: "brand-site app surface integration"
+  mcp_servers:
+    - name: "exa"
+      purpose: "Image search for visual-scout agent"
+  data:
+    - name: "Template Registry"
+      purpose: "Canonical mirror of the 56 implemented brand-site slide templates with provenance"
+      location: "data/template-registry.yaml"
+    - name: "Asset Resolution"
+      purpose: "Fallback chain, degraded policy, and blocked visual anti-patterns"
+      location: "data/asset-resolution.yaml"
+    - name: "SOP-SLIDES-003"
+      purpose: "Core brand-agnostic reference for slide generation"
+      location: "data/SOP-SLIDES-003.md"
+    - name: "SOP-SLIDES-001"
+      purpose: "Rules and quality gates reference"
+      location: "data/SOP-SLIDES-001.md"
+  app_surfaces:
+    - name: "brand-site slides presenter"
+      purpose: "Canonical runtime surface for preview and fullscreen presentation parity"
+      location: "apps/brand-site/src/components/brandbook/pages/slides-page.tsx"

@@ -1,0 +1,138 @@
+# Source Profiles - Photo Lab Squad
+#
+# Purpose: Defines configuration profiles for each photo source type.
+# Used by the @scanner agent to determine how to handle files from
+# different origins (iPhone, DSLR, WhatsApp, Google Photos, etc.).
+#
+# Each profile specifies:
+#   - common_formats: file extensions typically produced by this source
+#   - primary_handler: main tool/library for metadata extraction
+#   - fallback_handler: backup tool if primary is unavailable
+#   - metadata_strategy: how to extract/infer metadata for this source
+#   - detection_rules: how to auto-detect this source type from files
+#   - notes: edge cases, warnings, and special handling instructions
+#
+# Data sourced from PRD Section 3.5 (Multi-Source Format Support).
+# Handler references align with tools declared in config.yaml.
+#
+# This file is squad-agnostic. No business-specific data.
+
+sources:
+  - id: iphone
+    name: "iPhone"
+    common_formats: [HEIC, HEIF, MOV, JPEG]
+    primary_handler: "exif-mcp + pillow-heif"
+    fallback_handler: "ExifTool CLI"
+    metadata_strategy: >-
+      EXIF via exif-mcp (GPS, DateTimeOriginal, Camera).
+      pillow-heif for HEIC/HEIF decode.
+    detection_rules:
+      exif_make: ["Apple"]
+      exif_model_contains: ["iPhone"]
+      format_hint: ["HEIC", "HEIF"]
+      live_photo_flag: true  # MOV companion file with same basename
+    notes:
+      - "Live Photos: HEIC + MOV pair sharing same basename"
+      - "ProRAW: DNG format on iPhone 12 Pro+, treat as DSLR/RAW path"
+
+  - id: dslr
+    name: "DSLR"
+    common_formats: [CR2, NEF, ARW, DNG, JPEG]
+    primary_handler: "exif-mcp (metadata) + rawpy (preview extraction)"
+    fallback_handler: "ExifTool CLI"
+    metadata_strategy: >-
+      Full EXIF via exif-mcp. rawpy for RAW preview/thumbnail extraction.
+    detection_rules:
+      exif_make: ["Canon", "Nikon", "Sony", "Fujifilm", "Olympus", "Panasonic", "Pentax", "Leica"]
+      format_hint: ["CR2", "NEF", "ARW", "DNG", "RAF", "ORF", "RW2"]
+    notes:
+      - "RAW files are large; extract embedded JPEG preview for classification"
+      - "DNG is universal RAW; can come from any camera or smartphone"
+
+  - id: whatsapp
+    name: "WhatsApp"
+    common_formats: [JPEG, WEBP]
+    primary_handler: "Regex filename parser (IMG-YYYYMMDD-WAnnnn)"
+    fallback_handler: "Filesystem date (os.path.getmtime)"
+    metadata_strategy: >-
+      EXIF usually stripped by WhatsApp compression. Infer date from
+      filename pattern. Fallback to filesystem modified date.
+    detection_rules:
+      filename_regex: "^IMG-\\d{8}-WA\\d{4}\\.(jpg|jpeg|webp)$"
+      exif_absent: true  # WhatsApp strips EXIF
+    notes:
+      - "WhatsApp compresses images and strips most EXIF data"
+      - "WEBP format increasingly common in newer WhatsApp versions"
+      - "Date from filename is the SENT date, not necessarily the TAKEN date"
+
+  - id: google_takeout
+    name: "Google Photos"
+    common_formats: [JPEG, JSON]
+    primary_handler: "Custom JSON sidecar parser"
+    fallback_handler: "ExifTool"
+    metadata_strategy: >-
+      Google Takeout exports a JSON sidecar per photo with metadata
+      (title, timestamp, geoData, description). Parse JSON companion
+      file to recover metadata stripped during cloud processing.
+    detection_rules:
+      has_json_sidecar: true  # filename.jpg.json companion
+      directory_pattern: "Takeout/Google Photos/"
+    notes:
+      - "JSON sidecar contains: title, description, imageViews, creationTime, photoTakenTime, geoData, geoDataExif"
+      - "photoTakenTime.timestamp is Unix epoch in seconds"
+      - "geoData has latitude, longitude, altitude"
+      - "Some exports include metadata.json at album level"
+      - "Parser is trivial: json.load() + field extraction"
+
+  - id: apple_photos
+    name: "Apple Photos"
+    common_formats: [HEIC, JPEG]
+    primary_handler: "exif-mcp + pillow-heif"
+    fallback_handler: "ExifTool"
+    metadata_strategy: >-
+      EXIF via exif-mcp. Apple Photos exports preserve EXIF.
+      HEIC format requires pillow-heif for decode.
+    detection_rules:
+      exif_software_contains: ["Apple", "Photos"]
+      directory_pattern: "Photos Library.photoslibrary/"
+      format_hint: ["HEIC", "JPEG"]
+    notes:
+      - "Apple Photos exports come in two forms: drag-drop (preserves EXIF) and export (may convert HEIC to JPEG)"
+      - "Albums and metadata may be partially lost on export"
+      - "Live Photos exported as separate HEIC + MOV"
+
+  - id: external_hd
+    name: "HD Externo"
+    common_formats: [JPEG, PNG, HEIC, TIFF, BMP, CR2, NEF, ARW, DNG, WEBP]
+    primary_handler: "exif-mcp + Pillow"
+    fallback_handler: "ExifTool CLI"
+    metadata_strategy: >-
+      Attempt EXIF via exif-mcp for all files. Pillow for format
+      detection and basic image info. ExifTool CLI as universal
+      fallback for obscure formats.
+    detection_rules:
+      fallback_source: true  # Used when no other source pattern matches
+    notes:
+      - "HD externo is a catch-all for mixed-format collections"
+      - "May contain files from any of the other sources"
+      - "Source detection should attempt to classify files into specific sources first"
+      - "Files that match no specific source pattern default to external-hd"
+
+  - id: screenshot
+    name: "Screenshots"
+    common_formats: [PNG, JPEG]
+    primary_handler: "Pillow"
+    fallback_handler: null  # No fallback needed
+    metadata_strategy: >-
+      Classify as 'screenshot' category. Extract dimensions and date
+      from filesystem. Screenshots rarely have meaningful EXIF beyond
+      creation date.
+    detection_rules:
+      filename_contains: ["Screenshot", "Screen Shot", "Captura de Tela", "Captura de pantalla"]
+      dimensions_hint: "Matches common screen resolutions (e.g., 1170x2532 iPhone, 2560x1440 desktop)"
+      exif_software_contains: ["Screenshot", "Grab"]
+    notes:
+      - "Screenshots are automatically classified as category 'screenshot'"
+      - "No restoration or face processing needed for screenshots"
+      - "macOS: 'Screen Shot YYYY-MM-DD at HH.MM.SS' or 'Captura de Tela'"
+      - "iOS: 'IMG_NNNN.PNG' but with specific dimensions matching device screen"

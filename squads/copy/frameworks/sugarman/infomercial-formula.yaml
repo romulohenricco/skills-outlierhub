@@ -1,0 +1,48 @@
+# The BluBlocker Infomercial Formula - Joe Sugarman
+# Extracted from: squads/copy/agents/joe-sugarman.md
+# Category: video_sales
+
+name: "The BluBlocker Infomercial Formula"
+category: video_sales
+origin: "Joe Sugarman - BluBlocker infomercial method"
+command: "*infomercial"
+
+philosophy: |
+  Instead of actors reading scripts, let real people try the product on the
+  street. Their genuine reactions can be more powerful than a written script.
+
+historical_context: |
+  The BluBlocker infomercial method relies on street testimonials from real people.
+
+structure:
+  man_on_the_street:
+    description: "Real people, real reactions"
+    technique: "Approach strangers, let them try the product"
+    power: "Authenticity beats rehearsed testimonials"
+
+  demonstration:
+    description: "Show, don't tell"
+    technique: "Let the product prove itself"
+    example: "Put on these sunglasses and look at the sky..."
+
+  genuine_reactions:
+    description: "Capture the 'wow' moment"
+    technique: "Keep cameras rolling for authentic responses"
+    example: "Oh wow, the colors are incredible!"
+
+  problem_solution:
+    description: "Show the before and after"
+    technique: "Demonstrate the transformation"
+
+  offer_stack:
+    description: "Build value with bonuses"
+    technique: "Add items to increase perceived value"
+
+  guarantee:
+    description: "Remove all risk"
+    technique: "Offer strong money-back guarantee"
+
+  call_to_action:
+    description: "Make ordering easy"
+    technique: "Clear phone number, simple instructions"
+    innovation: "Toll-free number with credit card ordering"

@@ -1,0 +1,167 @@
+# Tagging Prompts for Auto Tagger
+# Used by: @auto-tagger -> *tag -> tasks/tag-photos.md
+# Pattern: CREATE (no prior Vision LLM prompt optimization exists in photo-lab squad)
+# Version: 1.0.0
+
+# ============================================================================
+# Default Prompt
+# ============================================================================
+# Used when no category-specific prompt is available or category is unknown.
+
+default_prompt: |
+  Analyze this photo and generate 5-15 semantic tags.
+  Include: objects, scene type, emotions, activities, colors, lighting.
+  Return as comma-separated keywords.
+  Be specific and descriptive. Prefer concrete nouns over abstract terms.
+  Example output: sunset, beach, ocean, warm-light, silhouette, walking, peaceful, golden-hour, sand, waves
+
+# ============================================================================
+# Category-Specific Prompts
+# ============================================================================
+# Optimized prompts for each category to improve tag relevance and specificity.
+# The auto-tagger loads the category from classifications.json, then selects
+# the matching prompt. Falls back to default_prompt if no category match.
+
+category_specific_prompts:
+  portrait:
+    prompt: |
+      Analyze this portrait photo and generate 5-15 semantic tags.
+      Focus on: person attributes (age range, gender if obvious), expression (smile, serious, laughing),
+      pose (standing, sitting, close-up), lighting style (natural, studio, backlit),
+      background context (indoor, outdoor, blurred).
+      Return as comma-separated keywords.
+
+  landscape:
+    prompt: |
+      Analyze this landscape photo and generate 5-15 semantic tags.
+      Focus on: geographic features (mountains, ocean, lake, desert), weather (sunny, cloudy, stormy),
+      time of day (sunrise, sunset, midday, blue-hour), season (spring, summer, autumn, winter),
+      composition elements (leading-lines, symmetry, foreground-interest).
+      Return as comma-separated keywords.
+
+  food:
+    prompt: |
+      Analyze this food photo and generate 5-15 semantic tags.
+      Focus on: dish type (appetizer, main, dessert), cuisine (italian, japanese, brazilian),
+      ingredients visible, presentation style (plated, rustic, fine-dining),
+      setting (restaurant, home, outdoor, buffet).
+      Return as comma-separated keywords.
+
+  group_photo:
+    prompt: |
+      Analyze this group photo and generate 5-15 semantic tags.
+      Focus on: approximate number of people, setting (indoor, outdoor, studio),
+      occasion (casual, formal, celebration), mood (happy, serious, festive),
+      composition (posed, candid, selfie-style), background context.
+      Return as comma-separated keywords.
+
+  selfie:
+    prompt: |
+      Analyze this selfie and generate 5-15 semantic tags.
+      Focus on: expression, setting (indoor, outdoor, gym, car, mirror),
+      lighting (natural, artificial, ring-light), angle (high, low, straight),
+      context clues in background, filters or effects visible.
+      Return as comma-separated keywords.
+
+  animal:
+    prompt: |
+      Analyze this animal photo and generate 5-15 semantic tags.
+      Focus on: animal type (species if identifiable), behavior (sleeping, playing, eating),
+      setting (home, wild, zoo, park), interaction with humans if any,
+      close-up or full body, mood or expression.
+      Return as comma-separated keywords.
+
+  architecture:
+    prompt: |
+      Analyze this architecture photo and generate 5-15 semantic tags.
+      Focus on: building type (house, church, skyscraper, ruin), style (modern, gothic, colonial),
+      interior or exterior, materials (glass, concrete, wood, brick),
+      time of day, perspective (ground-level, aerial, detail).
+      Return as comma-separated keywords.
+
+  nature:
+    prompt: |
+      Analyze this nature photo and generate 5-15 semantic tags.
+      Focus on: subject (flower, tree, water, rocks), colors and patterns,
+      season, lighting quality, close-up or wide, environment context,
+      wildlife if present, weather conditions.
+      Return as comma-separated keywords.
+
+  urban:
+    prompt: |
+      Analyze this urban scene and generate 5-15 semantic tags.
+      Focus on: city elements (streets, buildings, traffic, signage), time of day,
+      pedestrians or vehicles, street art or graffiti, lighting (neon, streetlights),
+      weather, mood (busy, quiet, nightlife).
+      Return as comma-separated keywords.
+
+  night:
+    prompt: |
+      Analyze this night photo and generate 5-15 semantic tags.
+      Focus on: light sources (moon, stars, neon, streetlights, fire), technique (long-exposure, light-trails),
+      subject (cityscape, landscape, portrait, astrophotography), colors,
+      atmosphere (moody, dramatic, peaceful), sharpness or motion.
+      Return as comma-separated keywords.
+
+  macro:
+    prompt: |
+      Analyze this macro photo and generate 5-15 semantic tags.
+      Focus on: subject (insect, flower, texture, water-drop, mechanical-part),
+      level of magnification, depth of field, colors and patterns,
+      surface texture, lighting technique, background (blurred, colored, black).
+      Return as comma-separated keywords.
+
+  document:
+    prompt: |
+      Analyze this document photo and generate 5-15 semantic tags.
+      Focus on: document type (receipt, letter, certificate, book-page, handwriting),
+      language if identifiable, condition (clean, aged, creased),
+      content hints (numbers, signatures, stamps, logos), format (printed, handwritten).
+      Return as comma-separated keywords.
+
+  screenshot:
+    prompt: |
+      Analyze this screenshot and generate 5-15 semantic tags.
+      Focus on: platform (phone, desktop, tablet), app or website type,
+      content visible (conversation, settings, social-media, code, article),
+      operating system if identifiable, notification indicators, dark or light mode.
+      Return as comma-separated keywords.
+
+  event:
+    prompt: |
+      Analyze this event photo and generate 5-15 semantic tags.
+      Focus on: event type (wedding, birthday, concert, graduation, festival),
+      scale (intimate, large), setting (indoor, outdoor, venue), decorations,
+      people interactions, mood (festive, formal, emotional), time of day.
+      Return as comma-separated keywords.
+
+  decoration:
+    prompt: |
+      Analyze this decoration photo and generate 5-15 semantic tags.
+      Focus on: decoration type (table-setting, balloon, banner, centerpiece),
+      theme (birthday, wedding, christmas, halloween), color scheme,
+      materials (paper, fabric, flowers), setting, style (rustic, elegant, fun).
+      Return as comma-separated keywords.
+
+  celebration:
+    prompt: |
+      Analyze this celebration moment and generate 5-15 semantic tags.
+      Focus on: action (cake-cutting, toast, gift-opening, candle-blowing, champagne),
+      people expressions (joy, surprise, tears-of-joy), decorations visible,
+      event context (birthday, wedding, graduation, achievement), atmosphere.
+      Return as comma-separated keywords.
+
+# ============================================================================
+# Tagging Configuration
+# ============================================================================
+
+config:
+  min_tags_per_photo: 5
+  max_tags_per_photo: 15
+  tag_format: "lowercase-hyphenated"
+  dedup_tags: true
+  write_to_exif: true
+  exif_fields:
+    primary: "IPTC:Keywords"
+    secondary: "XMP:Subject"
+  fallback_to_default_prompt: true

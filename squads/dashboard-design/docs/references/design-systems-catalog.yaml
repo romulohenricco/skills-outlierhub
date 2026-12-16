@@ -1,0 +1,118 @@
+# Design Systems Catalog — Dashboard-Ready Public Systems
+# Source: docs/research/2026-03-26-dashboard-design-playbook/07-spy-viral-references.md (section 6.6)
+# Extracted: 2026-03-27
+
+systems:
+  - name: Cloudscape
+    organization: AWS / Amazon
+    url: https://cloudscape.design/foundation/visual-foundation/data-vis-colors/
+    status: open-source
+    data_viz_tokens: >
+      50-value categorical palette across 5 hues (blue, pink, teal, purple, orange).
+      makeChevronPalette() algorithm for custom palettes maximizing contrast between
+      adjacent series. Separate status/severity palette.
+    dark_mode_support: true
+    exceptional_feature: >
+      Most complete publicly-documented data viz token system.
+      50 categorical values with chevron algorithm for adjacent contrast.
+    token_naming_convention: "$color-charts-[hue]-[value]"
+
+  - name: Saga
+    organization: Grafana Labs
+    url: https://grafana.com/developers/saga/about/overview/
+    status: open-source
+    data_viz_tokens: >
+      Color foundations with core + semantic tokens.
+      Synced with Figma Variables for design-dev parity.
+    dark_mode_support: true
+    exceptional_feature: "Light + dark theme libraries synced with Figma Variables"
+    token_naming_convention: "core + semantic layers"
+
+  - name: Carbon
+    organization: IBM
+    url: https://carbondesignsystem.com/data-visualization/dashboards/
+    status: open-source
+    data_viz_tokens: >
+      Dashboard guidelines + data viz components.
+      Semantic color usage documentation.
+    dark_mode_support: true
+    exceptional_feature: "Dedicated dashboard guidelines with data visualization components"
+    token_naming_convention: "semantic color usage"
+
+  - name: Material Design 3
+    organization: Google
+    url: https://m3.material.io/foundations/design-tokens
+    status: open-source
+    data_viz_tokens: >
+      Design tokens as CSS custom properties.
+      Tertiary color designated for charts/tags/avatars.
+    dark_mode_support: true
+    exceptional_feature: "Light/dark/high-contrast via just 3 variables"
+    token_naming_convention: "CSS custom properties"
+
+  - name: shadcn/ui
+    organization: Vercel community
+    url: https://ui.shadcn.com/examples/dashboard
+    status: open-source
+    data_viz_tokens: >
+      Dashboard example page with copy-paste components.
+      Tailwind-based token system.
+    dark_mode_support: true
+    exceptional_feature: "Copy-paste model (not npm install) — highest recent adoption growth"
+    token_naming_convention: "Tailwind CSS variables"
+
+  - name: Tremor
+    organization: Tremor Labs
+    url: https://www.tremor.so/
+    status: open-source
+    data_viz_tokens: >
+      35+ chart components purpose-built for data viz.
+      Tailwind + Radix UI. 250+ blocks available.
+    dark_mode_support: true
+    exceptional_feature: "Only library focused exclusively on dashboard UI — 16K stars, 300K downloads/month"
+    token_naming_convention: "Tailwind + Radix primitives"
+
+  - name: USWDS
+    organization: US Government
+    url: https://designsystem.digital.gov/design-tokens/color/system-tokens/
+    status: open-source
+    data_viz_tokens: >
+      System color tokens documented.
+      Semantic token structure for government-grade accessibility.
+    dark_mode_support: partial
+    exceptional_feature: "Government-grade accessibility compliance and semantic token structure"
+    token_naming_convention: "system color tokens"
+
+  - name: Pajamas
+    organization: GitLab
+    url: https://design.gitlab.com/product-foundations/design-tokens-using/
+    status: open-source
+    data_viz_tokens: >
+      Design tokens usage guide.
+      Semantic colors with dark mode support.
+    dark_mode_support: true
+    exceptional_feature: "Comprehensive design tokens usage guide with dark mode semantics"
+    token_naming_convention: "semantic colors"
+
+  - name: Backbase
+    organization: Backbase
+    url: https://designsystem.backbase.com/design-tokens/semantic-colors
+    status: public-docs
+    data_viz_tokens: >
+      Semantic colors documented with design tokens.
+      Banking/fintech-oriented system.
+    dark_mode_support: true
+    exceptional_feature: "Fintech-oriented semantic color system with design tokens"
+    token_naming_convention: "semantic colors"
+
+token_architecture_pattern:
+  description: >
+    The most robust dashboard design systems use a 3-layer token structure.
+  layers:
+    - name: Primitive / Reference
+      purpose: "Raw values (hex, hsl, lch)"
+    - name: Semantic
+      purpose: "Function-based (color-success, color-warning, background-primary)"
+    - name: Component
+      purpose: "Specific usage (button-primary-bg, chart-line-1)"
+  best_in_class: "Cloudscape (AWS) — 50 categorical values with chevron algorithm"

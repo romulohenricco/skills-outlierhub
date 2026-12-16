@@ -1,0 +1,96 @@
+pack:
+  name: design-ops
+  version: "1.0.0"
+  description: >-
+    Squad de design system: tokens, fundamentos, componentes-base, acessibilidade,
+    registro, metadados e extração de DESIGN.md a partir de uma URL.
+  icon: "🎯"
+  author: Synkra Hub
+  slashPrefix: design-ops
+  title: Design Ops Squad
+
+megabrain:
+  minVersion: "2.1.0"
+  type: squad
+
+type: specialist
+entry_agent: design-chief
+
+supported_modes:
+  - CRIAR
+  - VALIDAR
+  - CONFIGURAR
+
+artifact_contracts:
+  - artifact_id: "design-routing-decision"
+    template_path: templates/design-routing-decision-tmpl.yaml
+    lifecycle_states: [draft, validated, approved]
+  - artifact_id: "ds-health-report"
+    template_path: templates/ds-health-report-tmpl.yaml
+    lifecycle_states: [draft, validated, approved]
+  - artifact_id: "ds-tokens-schema"
+    template_path: templates/ds-tokens-schema-tmpl.yaml
+    lifecycle_states: [draft, validated, approved]
+  - artifact_id: "ds-tokens-defaults"
+    template_path: templates/ds-tokens-defaults-tmpl.yaml
+    implements: "ds-tokens-schema"
+    lifecycle_states: [draft, validated, approved]
+  - artifact_id: "provider-governance-pack"
+    template_path: templates/provider-governance-pack-tmpl.yaml
+    lifecycle_states: [draft, validated, approved]
+
+workspace_integration:
+  level: optional_read_only
+  rationale: >-
+    Os scripts que recebem --business leem contratos de design em
+    workspace/businesses/<slug>/. Essa pasta é do usuário e não acompanha o
+    repositório.
+  read_paths:
+    - workspace/businesses/
+  write_paths: []
+
+provider_scope:
+  owns:
+    - tokens
+    - foundations
+    - base-components
+    - accessibility
+    - registry
+    - metadata
+    - design-md-extraction
+  delegates:
+    page_creation: [frontend-design, ui-ux-pro-max, taste-skill]
+    dashboards: [squads/dashboard-design]
+    brand_and_logo: [squads/brand]
+    image_and_video: [squads/face-forge, squads/photo-lab, squads/video-loops]
+
+tier_system:
+  orchestrator:
+    description: "Ponto de entrada único do squad"
+    agent: design-chief
+
+agents:
+  - id: design-chief
+    name: "Design Chief"
+    role: "Triagem, encaminhamento e sequência do trabalho de design system"
+    tier: orchestrator
+    executor_profile:
+      story_role: "executor"
+      can_execute: true
+      megabrain_type: Agent
+      human_in_the_loop: true
+      output_schema: design-routing-decision
+
+metadata:
+  name: design-ops
+  status: active
+  domain: design-ops
+  version: 1.0.0
+
+workflows:
+  ds-static-to-dynamic-migration:
+    path: workflows/ds-static-to-dynamic-migration.yaml
+    description: >-
+      Migra um design system estático (HTML, CSS tokens e kits JSX) para
+      Next.js, Tailwind v4, shadcn/ui e TypeScript strict. Perfis lean e full.
+    tags: [design-system, migration, nextjs, tailwind-v4, shadcn, typescript]

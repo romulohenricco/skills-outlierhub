@@ -1,0 +1,63 @@
+# Color System — Dashboard Design Playbook v1.0
+# Source: Secao 07 — Sistema de Cores
+# Rule: "Cores como linguagem — comunicacao imediata e consistente, NAO beleza."
+
+semantic_colors:
+  - name: Success Green
+    hex: "#1DB87B"
+    meaning: "Bom · Crescendo · OK"
+    css_var: "--color-success"
+
+  - name: Warning Amber
+    hex: "#D4880A"
+    meaning: "Atencao · Monitorar"
+    css_var: "--color-warning"
+
+  - name: Critical Red
+    hex: "#D44B4A"
+    meaning: "Acao necessaria · Critico"
+    css_var: "--color-critical"
+
+  - name: Info Blue
+    hex: "#3B8BD4"
+    meaning: "Quantidade · Neutro · Informacional"
+    css_var: "--color-info"
+
+  - name: Inactive Gray
+    hex: "#5A5855"
+    meaning: "Inativo · Secundario"
+    css_var: "--color-inactive"
+
+rules:
+  - "Nunca use cor apenas por estetica — cada uso deve ter significado definido no Design System"
+  - "Sempre teste com simulacao de daltonismo (8% dos homens tem protanopia ou deuteranopia)"
+  - "Nunca use vermelho e verde como UNICA distincao — reforce com icone, texto ou forma"
+  - "Se voce usa verde para 'taxa de conversao' E para 'titulo de secao', voce quebrou a semantica"
+
+dark_light_mode:
+  - "Dark mode NAO e opcional para produtos B2B tecnicos — e expectativa do ICP"
+  - "Use CSS tokens desde o dia 1 — implementar dark mode depois custa 3x mais"
+  - "Saturacao das cores semanticas precisa ser ajustada por tema"
+  - "Verde no dark mode NAO e o mesmo hex do light mode"
+
+backgrounds:
+  dark:
+    black: "#080808"
+    surface: "#0f0f0f"
+    surface2: "#161616"
+    surface3: "#1c1c1c"
+    border: "rgba(255,255,255,0.07)"
+    border_bright: "rgba(255,255,255,0.14)"
+  text:
+    primary: "#F0EDE6"
+    secondary: "#8A877F"
+    tertiary: "#4A4845"
+  accent:
+    gold: "#C9A84C"
+    gold_dim: "#8A6E2F"
+    gold_glow: "rgba(201,168,76,0.12)"
+
+typography:
+  display: "'Syne', sans-serif"
+  body: "'Inter', sans-serif"
+  mono: "'IBM Plex Mono', monospace"

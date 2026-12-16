@@ -1,0 +1,104 @@
+# O tobogã da leitura - leitura própria dos princípios de Joe Sugarman
+# Category: copywriting_structure
+#
+# Resumo em palavras próprias. O enunciado original dos axiomas está em "The Adweek Copywriting Handbook" (Joe Sugarman).
+
+name: "The Slippery Slide (17 princípios)"
+category: copywriting_structure
+origin: "Joe Sugarman - The Adweek Copywriting Handbook (resumo em palavras próprias)"
+command: "*slippery-slide"
+
+philosophy: |
+  Cada linha existe para levar à linha seguinte. Quando a abertura engata, o leitor
+  continua até o fim quase sem perceber, como quem desce um tobogã.
+
+concept: |
+  Título, foto, legenda e primeira frase trabalham juntos para tirar atrito.
+  Se algum trecho exige esforço sem dar nada em troca, o leitor sai ali.
+
+axioms:
+  axiom_1:
+    content: "Escrever para vender é organizar no papel o que você já viveu, estudou e entendeu sobre o produto."
+    application: "Use todo o seu repertório ao escrever"
+
+  axiom_2:
+    content: "Título, imagem e legenda têm uma tarefa só: fazer alguém ler a primeira frase."
+    application: "Teste cada elemento com a pergunta: ele leva à primeira linha?"
+
+  axiom_3:
+    content: "A primeira frase serve para fazer ler a segunda."
+    application: "Abra com frase curta e intrigante"
+
+  axiom_4:
+    content: "O visual e os primeiros parágrafos criam o clima em que a compra vai acontecer."
+    application: "Defina tom e ambiente logo no começo"
+
+  axiom_5:
+    content: "O leitor precisa concordar com você várias vezes antes da oferta, e só concorda com o que é verdade."
+    application: "Faça afirmações verdadeiras com as quais ele concorde"
+
+  axiom_6:
+    content: "O texto inteiro deve puxar a leitura sem dar motivo para parar."
+    application: "Princípio central: cada trecho cria embalo para o próximo"
+
+  axiom_7:
+    content: "Muita limitação que aparece no problema é suposição, não regra."
+    application: "Liste as restrições e confirme quais existem de verdade"
+
+  axiom_8:
+    content: "A curiosidade mantém a leitura viva."
+    application: "Use laços abertos, perguntas e promessas do que vem a seguir"
+
+  axiom_9:
+    content: "Venda a ideia por trás do produto, não o objeto."
+    application: "Dê um conceito ao produto: o que ele representa para quem compra"
+
+  axiom_10:
+    content: "Parte da solução aparece quando você para de pensar no problema."
+    application: "Estude, afaste-se e volte ao texto depois de um intervalo"
+
+  axiom_11:
+    content: "O tamanho certo do texto é o que leva à ação pedida."
+    application: "Corte o que não ajuda a decidir, mantenha o que responde a dúvidas"
+
+  axiom_12:
+    content: "Em qualquer meio, o texto fala de uma pessoa para outra."
+    application: "Escreva para um leitor só, não para uma plateia"
+
+  axiom_13:
+    content: "As ideias seguem a ordem das perguntas que o leitor faria se estivesse na sua frente."
+    application: "Responda à objeção no ponto em que ela surge"
+
+  axiom_14:
+    content: "Editar é dizer o mesmo com menos palavras."
+    application: "Cada palavra precisa justificar o lugar que ocupa"
+
+  axiom_15:
+    content: "A conclusão agrada mais quando o leitor chega a ela sozinho."
+    application: "Dê as peças e deixe um pequeno passo para ele completar"
+
+  axiom_16:
+    content: "Resolver um problema presente vende mais fácil do que prevenir um futuro."
+    application: "Se o produto previne, mostre o que ele melhora agora, sem exagerar"
+
+  axiom_17:
+    content: "Uma boa história prende a atenção e cria vínculo com quem lê."
+    application: "Use uma história verdadeira e ligada ao produto"
+
+greasing_techniques:
+  seeds_of_curiosity:
+    description: "Frases curtas no fim do parágrafo que puxam para o próximo"
+    examples:
+      - "Mas tem mais."
+      - "Deixa eu explicar."
+      - "E o motivo é simples."
+      - "Agora vem a melhor parte."
+      - "E eu ainda nem falei do principal..."
+
+  short_elements:
+    description: "Palavras, frases e parágrafos curtos"
+    rule: "Texto fácil de ler desliza; bloco longo trava"
+
+  open_loops:
+    description: "Abra uma pergunta e responda um pouco depois"
+    example: "O que aconteceu em seguida mudou o plano inteiro..."

@@ -1,0 +1,73 @@
+version: 1.0.0
+last_updated: 2026-03-13
+
+policy:
+  allow_custom_categories: true
+  fallback_category: uncategorized
+  confidence_threshold: 0.7
+  one_primary_category_per_photo: true
+  never_guess_from_filename: true
+
+default_categories:
+  - id: landscape
+    label: Landscape
+    description: Wide outdoor scenery with terrain, sky, or horizon as the dominant subject.
+  - id: portrait
+    label: Portrait
+    description: Single-person photo focused on face, body, or pose.
+  - id: group_photo
+    label: Group Photo
+    description: Multiple people posed or framed together as the main subject.
+  - id: selfie
+    label: Selfie
+    description: Self-captured portrait, usually at arm's length or mirror-based.
+  - id: food
+    label: Food
+    description: Meals, dishes, drinks, or plated culinary subjects.
+  - id: animal
+    label: Animal
+    description: Pets, wildlife, or animal-focused scenes.
+  - id: architecture
+    label: Architecture
+    description: Buildings, interiors, structural details, or design-focused spaces.
+  - id: nature
+    label: Nature
+    description: Plants, flowers, forests, rivers, beaches, and natural close or mid-range scenes.
+  - id: urban
+    label: Urban
+    description: Streets, city life, vehicles, public spaces, and urban movement.
+  - id: night
+    label: Night
+    description: Night-time or very low-light scenes where darkness is the main condition.
+  - id: macro
+    label: Macro
+    description: Very close-up detail shots of small subjects.
+  - id: document
+    label: Document
+    description: Receipts, papers, screens with text, IDs, forms, or scan-like captures.
+  - id: screenshot
+    label: Screenshot
+    description: Captured screen image from phone, desktop, or app interface.
+  - id: event
+    label: Event
+    description: Ceremonies, parties, concerts, sports, or staged gatherings.
+  - id: decoration
+    label: Decoration
+    description: Decor setups, table styling, balloons, themed scenes, or venue decor.
+  - id: celebration
+    label: Celebration
+    description: Moments centered on celebration, joy, cake, gifts, candles, or party interaction.
+
+customization:
+  extension_rule: "Users may append custom categories without removing defaults."
+  recommended_fields:
+    - id
+    - label
+    - description
+  examples:
+    - id: themed_party
+      label: Themed Party
+      description: Celebration scenes with a decoration theme.
+    - id: pet
+      label: Pet
+      description: Photos whose main subject is a pet.

@@ -1,0 +1,138 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# TRANSLATE SQUAD CONFIGURATION
+# ═══════════════════════════════════════════════════════════════════════════════
+
+squad:
+  name: translate
+  title: "Translation & Localization Masters"
+  version: "1.0.0"
+  domain: translation_localization
+
+  purpose: |
+    Squad especializado em tradução, localização e adaptação cultural de qualquer
+    conteúdo - documentações, livros, código, comandos Mega Brain, interfaces de software.
+    Foco especial em EN↔PT-BR, mas extensível para qualquer par de idiomas.
+    Otimização máxima de tokens e contextualização cultural profunda.
+
+  target_user: |
+    - Desenvolvedores traduzindo documentação técnica
+    - Criadores de conteúdo localizando para novos mercados
+    - Equipes internacionalizando produtos de software
+    - Usuários Mega Brain traduzindo comandos e squads
+
+  use_cases:
+    - "Tradução de documentação técnica (APIs, SDKs, READMEs)"
+    - "Localização de interfaces de software (UI/UX strings)"
+    - "Tradução de livros e conteúdo longo com preservação de voz"
+    - "Adaptação cultural de copy e marketing"
+    - "Tradução de comandos e configurações Mega Brain"
+    - "Otimização de tokens em traduções para LLM"
+
+  keywords:
+    - translation
+    - localization
+    - l10n
+    - i18n
+    - cultural_adaptation
+    - transcreation
+    - portuguese
+    - english
+    - documentation
+    - software_localization
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TIER STRUCTURE
+# ═══════════════════════════════════════════════════════════════════════════════
+
+tiers:
+  orchestrator:
+    agent: translate-chief
+    purpose: "Route requests, coordinate multi-agent workflows"
+
+  tier_0:
+    purpose: "Diagnosis - Which strategy to use?"
+    agents:
+      - eugene-nida      # Dynamic vs Formal Equivalence
+      - hans-vermeer     # Skopos Theory (purpose-driven)
+
+  tier_1:
+    purpose: "Masters - Primary execution"
+    agents:
+      - christiane-nord  # Functionalist + Loyalty + Text Analysis
+      - lawrence-venuti  # Domestication vs Foreignization
+      - mona-baker       # Corpus Linguistics + Narrative
+
+  tier_2:
+    purpose: "Specialists - Specific domains"
+    agents:
+      - juliane-house    # Quality Assessment (TQA)
+      - anthony-pym      # Software Localization
+
+  functional:
+    purpose: "Utility agents (not based on a published author)"
+    agents:
+      - token-optimizer-validator    # AI/LLM translation optimization
+      - cultural-bridge-orchestrator # PT-BR ↔ EN specific adaptation
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# WORKFLOWS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+workflows:
+  - id: wf-translate-document
+    name: "Document Translation Pipeline"
+    phases: 4
+    agents: [hans-vermeer, christiane-nord, juliane-house]
+
+  - id: wf-localize-software
+    name: "Software Localization Pipeline"
+    phases: 5
+    agents: [anthony-pym, token-optimizer-validator, juliane-house]
+
+  - id: wf-cultural-adaptation
+    name: "Cultural Transcreation"
+    phases: 3
+    agents: [lawrence-venuti, cultural-bridge-orchestrator, mona-baker]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TASKS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+tasks:
+  core:
+    - translate-document.md       # ✅ Created
+    - localize-software.md        # ✅ Created
+
+  planned:
+    - translate-technical-docs.md
+    - adapt-cultural-content.md
+    - diagnose-translation-strategy.md
+    - review-translation.md
+    - optimize-tokens.md
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# METADATA
+# ═══════════════════════════════════════════════════════════════════════════════
+
+metadata:
+  created: "2026-02-04"
+  created_by: "squad-architect"
+  creation_mode: "yolo"
+  quality_estimate: "60-75%"
+
+  method_agents:
+    total: 7
+    tier_0: 2
+    tier_1: 3
+    tier_2: 2
+
+  functional_agents: 2
+
+  research_sources:
+    - "Breakthrough Advertising principles applied to translation"
+    - "Skopos Theory (Vermeer 1978)"
+    - "Functionalist approaches (Nord 1997)"
+    - "Domestication/Foreignization (Venuti 1995)"
+    - "Corpus linguistics (Baker 1993)"
+    - "TQA Model (House 1977, 1997, 2015)"
+    - "Localization theory (Pym 2004)"

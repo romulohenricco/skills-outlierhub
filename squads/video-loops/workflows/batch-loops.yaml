@@ -1,0 +1,163 @@
+# ============================================================================
+# Video Loops - Batch Loops Pipeline
+# ============================================================================
+#
+# Pipeline for generating multiple video loops from a single briefing.
+# Orchestrates N executions of single-loop.yaml with consolidated QA.
+#
+# Version: 1.0
+# Last Updated: 2026-03-23
+# ============================================================================
+
+workflow:
+  name: "Batch Loops Pipeline"
+  id: "batch-loops"
+  version: "1.0"
+  type: "pipeline"
+  description: >-
+    Pipeline to generate multiple video background loops from a single
+    briefing or scene list. Phase 1 collects and validates the list,
+    Phase 2 executes single-loop.yaml for each item, Phase 3 consolidates QA.
+  orchestrator: "loop-chief"
+  command: "*batch"
+  total_phases: 3
+
+  sequence:
+    - step: batch_intake
+      id: batch_intake
+      phase: 1
+      phase_name: "Batch Intake"
+      agent: loop-chief
+      task: tasks/batch-generate.md
+      creates: scene_list
+      outputs:
+        - batch-manifest.yaml
+      next: generation
+      checkpoint:
+        criteria:
+          - "Scene list approved by user"
+          - "Each scene has style, mood and tier defined"
+          - "batch-manifest.yaml saved with all items"
+        human_review: true
+      veto_conditions:
+        - "Empty scene list"
+        - "Scene without defined style"
+
+    - step: generation
+      id: generation
+      phase: 2
+      phase_name: "Loop Generation"
+      agent: loop-chief
+      workflow_ref: "workflows/single-loop.yaml"
+      requires: scene_list
+      creates: all_loops
+      outputs:
+        - "{scene_id}/loop-final.mp4"
+        - "{scene_id}/loop-final.webm"
+        - "{scene_id}/poster.jpg"
+        - "{scene_id}/qa-report.json"
+      next: batch_qa
+      iteration:
+        over: "batch-manifest.yaml.scenes"
+        variable: "current_scene"
+        strategy: sequential
+        on_item_failure: "log_and_continue"
+      checkpoint:
+        criteria:
+          - "Each scene processed by the single-loop pipeline"
+          - "Outputs generated for each successful scene"
+          - "Individual failures logged without interrupting the batch"
+        human_review: false
+
+    - step: batch_qa
+      id: batch_qa
+      phase: 3
+      phase_name: "Batch QA Report"
+      agent: loop-chief
+      requires: all_loops
+      outputs:
+        - batch-report.yaml
+      checkpoint:
+        criteria:
+          - "Consolidated report with status per scene"
+          - "PASS/FAIL count per scene"
+          - "Total cost calculated"
+          - "All items with PASS verdict for batch to be approved"
+        human_review: true
+      veto_conditions:
+        - "More than 30% of scenes with FAIL verdict"
+
+    - workflow_end:
+        id: complete
+        action: pipeline_complete
+        summary: "Batch complete. Consolidated report generated."
+
+inputs:
+  required:
+    - name: "scenes"
+      type: "array[object]"
+      description: "List of scenes to generate"
+      schema:
+        style: "string (particles|water|smoke|cityscape|abstract|nature|tech|nebula)"
+        mood: "string"
+        colors: "array[string]"
+        page_type: "string (hero|section|footer|internal)"
+        tier: "string (premium|standard|budget|auto)"
+
+  optional:
+    - name: "output_dir"
+      type: "path"
+      description: "Base output directory"
+      default: "outputs/video-loops/batch-{timestamp}/"
+
+    - name: "parallel"
+      type: "boolean"
+      description: "Execute scenes in parallel (when supported)"
+      default: false
+
+    - name: "stop_on_failure"
+      type: "boolean"
+      description: "Stop batch on first FAIL"
+      default: false
+
+batch_report_schema:
+  total_scenes: "int"
+  passed: "int"
+  failed: "int"
+  skipped: "int"
+  total_cost_usd: "float"
+  total_duration_minutes: "float"
+  scenes:
+    - scene_id: "string"
+      style: "string"
+      tier_used: "string"
+      model_used: "string"
+      cost_usd: "float"
+      qa_verdict: "string (PASS|FAIL)"
+      failure_reason: "string (null if PASS)"
+      output_paths:
+        mp4: "string"
+        webm: "string"
+        poster: "string"
+
+error_handling:
+  scene_failure:
+    action: "Log failure, continue with next scene (unless stop_on_failure=true)"
+    report: "Include failure in batch-report.yaml with reason"
+
+  api_rate_limit:
+    action: "Wait for cooldown, retry after interval"
+    cooldown_seconds: 30
+    max_retries: 2
+
+  batch_abort:
+    action: "Save partial batch-report with completed scenes"
+    resume: "Re-execute batch with --resume flag to skip already processed scenes"
+
+metadata:
+  created: "2026-03-23"
+  author: "loop-chief"
+  pattern: "CREATE"
+  ids_justification: >-
+    Batch orchestration for video loops is a new capability.
+    Reuses single-loop.yaml as a sub-workflow per item.

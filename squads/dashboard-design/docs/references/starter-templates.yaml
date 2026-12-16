@@ -1,0 +1,123 @@
+# Starter Templates & Open-Source Dashboard Repos
+# Source: 07-spy-viral-references.md (Section 6.1) + 02-research-report.md (Section 3.3)
+# Extracted: 2026-03-27
+
+adoption_pattern:
+  name: Copy-Paste over npm install
+  description: >
+    Repos que mais crescem combinam shadcn/ui OU Tailwind + componentes copy-paste + dark mode nativo.
+    O modelo "copy-paste over npm install" (shadcn, Tremor) gera mais adocao recente.
+  fastest_growing_segment: shadcn-based dashboards
+  note: Ecossistema shadcn explodiu entre 2024-2026 com 25+ templates free listados em curadoria.
+
+templates:
+
+  - name: next-shadcn-dashboard-starter
+    github_url_slug: Kiranism/next-shadcn-dashboard-starter
+    stars: "~5.9K"
+    stack:
+      - Next.js 16
+      - React 19
+      - shadcn/ui
+      - NextAuth
+      - Prisma
+      - Stripe
+      - Recharts
+    differentiator: >
+      Batteries-included: auth, DB, payments prontos. Production-ready para SaaS.
+    use_case: Bootstrap rapido de dashboard SaaS com auth e DB integrados.
+
+  - name: shadcn-admin
+    github_url_slug: satnaing/shadcn-admin
+    stars: "2.8K+"
+    stack:
+      - Vite
+      - React
+      - shadcn/ui
+    differentiator: >
+      Dashboard mais popular do ecossistema shadcn. 10+ pages, Cmd+K, dark/light, RTL. SPA sem Next.js.
+    use_case: Admin dashboard SPA com UI polish e navigation patterns prontos.
+
+  - name: AdminLTE V4
+    github_url_slug: ColorlibHQ/AdminLTE
+    stars: "45K+"
+    stack:
+      - Bootstrap 5.3.8
+      - TypeScript
+    differentiator: >
+      V4 reescrita: zero jQuery, dark mode, RTL, zero-vulnerability deps. O mais popular de todos os tempos.
+    use_case: Admin panel com maximo de componentes prontos e comunidade massiva.
+
+  - name: Tabler
+    github_url_slug: tabler/tabler
+    stars: "44K+"
+    stack:
+      - Bootstrap 5
+      - CSS
+      - JS
+    differentiator: >
+      14 layout variations, 100+ paginas prontas, 4.950 icones, 80 email templates. Update ativo (mar/2026).
+    use_case: Dashboard com variedade de layouts e icones sem dependencias pesadas.
+
+  - name: Refine
+    github_url_slug: refinedev/refine
+    stars: "30.5K"
+    stack:
+      - React
+      - Headless architecture
+    differentiator: >
+      Meta-framework para admin panels. Data providers prontos (REST, GraphQL, Supabase, Strapi, Firebase).
+    use_case: Admin CRUD panels com multiplos backends via data providers.
+
+  - name: Tremor
+    github_url_slug: tremorlabs/tremor-npm
+    stars: "16.4K"
+    stack:
+      - React
+      - Tailwind
+      - Radix UI
+    differentiator: >
+      35+ chart components purpose-built para data viz. Copy-paste model. Adquirido pela Vercel.
+    use_case: Data visualization components para B2B SaaS dashboards.
+
+  - name: Tremor template-dashboard-oss
+    github_url_slug: tremorlabs/template-dashboard-oss
+    stars: "501"
+    stack:
+      - Tremor Raw
+      - Next.js
+    differentiator: >
+      Template oficial gratis da Tremor. Referencia de como usar o framework.
+    use_case: Ponto de partida para dashboards usando Tremor components.
+
+  - name: SaaSBoard
+    github_url_slug: MekuHQ/saasboard
+    stars: Crescendo
+    stack:
+      - React
+      - Tailwind
+      - Vite
+    differentiator: >
+      SaaS KPI dashboard template focado em metricas de negocio.
+    use_case: Dashboard de KPIs e analytics para produtos SaaS.
+
+  - name: Shadboard
+    github_url_slug: Qualiora/shadboard
+    stars: Alto
+    stack:
+      - Next.js 15
+      - shadcn/ui
+    differentiator: >
+      Open-source admin dashboard completo. Mail, tasks, chat, calendar apps.
+    use_case: Admin dashboard com apps integradas (email, tasks, chat, calendario).
+
+minimum_viable_stack:
+  description: "Stack validado pela pesquisa para zero-to-production em <30 dias"
+  components:
+    - Next.js 16
+    - shadcn/ui
+    - Tremor
+    - Recharts
+    - React Query
+    - Supabase
+    - Vercel

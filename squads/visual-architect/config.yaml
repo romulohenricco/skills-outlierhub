@@ -1,0 +1,139 @@
+squad:
+  name: visual-architect
+  version: 1.0.0
+  short-title: Visual Architect Squad
+  description: >-
+    Specialized squad for business process diagramming, sales funnels,
+    customer journeys, and system architecture visualization. Generates
+    native Excalidraw JSON, Mermaid diagrams, SVG/HTML interactive visuals,
+    and advanced ASCII art. Designed for high-ticket B2B operations with
+    conversion metrics, copy per stage, and role assignments baked into
+    every diagram.
+  author: AIOX Team
+  icon: VA
+  entry_agent: visual-chief
+  slashPrefix: visualArchitect
+  tested: true
+
+workspace_integration:
+  level: read_only
+  rationale: "Reads workspace business context for diagram alignment; no write operations"
+  read_paths:
+    - workspace/businesses/
+    - workspace/comercial/
+    - workspace/delivery/
+  write_paths: []
+  template_namespace: visual-architect
+  owner: squad-creator
+  execution_mode: standalone
+
+# Pattern Library (VA-xxx)
+pattern_library:
+  prefix: VA
+  naming_convention:
+    format: "{PREFIX}-{CATEGORY}-{NUMBER}"
+    example: "VA-TP-001"
+  categories:
+    - id: TP
+      name: "Task Patterns"
+      description: "Patterns for diagram task structure"
+    - id: EP
+      name: "Executor Patterns"
+      description: "Patterns for executor selection per diagram type"
+    - id: PP
+      name: "Process Patterns"
+      description: "Patterns for diagramming workflows"
+    - id: DP
+      name: "Diagram Patterns"
+      description: "Reusable diagram structures and layouts"
+    - id: FP
+      name: "Funnel Patterns"
+      description: "Sales funnel diagram patterns"
+  patterns: []
+
+# Task Standards (HO-TP-001 inspired)
+task_standards:
+  enforce_anatomy: true
+  validator: "VA-TP-001"
+  required_fields:
+    - task_name
+    - status
+    - responsible_executor
+    - execution_type
+    - input
+    - output
+    - action_items
+    - acceptance_criteria
+  optional_fields:
+    - estimated_time
+    - dependencies
+    - templates
+    - quality_gate
+
+# Executor Types (VA-EP-xxx)
+executor_types:
+  human:
+    id: "VA-EP-001"
+    name: "Human Executor"
+    characteristics:
+      - judgment
+      - business_context
+      - creative_direction
+    cost: "$$$"
+    speed: slow
+    use_for:
+      - "Final diagram approval"
+      - "Business context validation"
+  agent:
+    id: "VA-EP-002"
+    name: "Agent Executor (AI)"
+    characteristics:
+      - diagram_generation
+      - json_construction
+      - layout_calculation
+    cost: "$$$$"
+    speed: fast
+    use_for:
+      - "Excalidraw JSON generation"
+      - "Mermaid diagram generation"
+      - "Funnel layout calculation"
+  hybrid:
+    id: "VA-EP-003"
+    name: "Hybrid Executor"
+    characteristics:
+      - ai_generates
+      - human_validates
+    cost: "$$"
+    speed: moderate
+    use_for:
+      - "Complex funnel review"
+      - "Journey map validation"
+  worker:
+    id: "VA-EP-004"
+    name: "Worker Executor"
+    characteristics:
+      - deterministic
+      - format_conversion
+    cost: "$"
+    speed: very_fast
+    use_for:
+      - "Format conversion (Mermaid to Excalidraw)"
+      - "JSON validation"
+
+executor_selection:
+  requires_creativity: human
+  requires_judgment: [human, hybrid]
+  requires_speed: [agent, worker]
+  requires_consistency: worker
+  requires_validation: hybrid
+  requires_learning: agent
+
+# Workflow Configuration
+workflow_config:
+  checkpoint_policy: always_active
+  checkpoint_modes:
+    always_active: "Every checkpoint MUST pass"
+    skip_on_override: "Can skip with manual approval"
+    advisory: "Only alerts, doesn't block"
+  fail_fast: true
+  allow_manual_override: false

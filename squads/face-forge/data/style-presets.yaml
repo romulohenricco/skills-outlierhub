@@ -1,0 +1,181 @@
+# Face Forge - Style Presets Library (v3.0 — Cloud Native)
+# Presets organizados por formato de output
+# engine_hint indica modelo e config ideal para cada preset
+
+portrait_styles:
+  corporate:
+    name: "Corporativo"
+    description: "Retrato profissional, fundo neutro, iluminacao studio"
+    prompt: "professional corporate headshot portrait of {subject}, studio lighting, clean neutral gray background, sharp focus, 8k uhd, professional photography, centered framing, chest up"
+    negative: "cartoon, illustration, anime, painting, blurry, low quality, deformed face, extra fingers, bad anatomy, watermark, text"
+    engine_hint:
+      model: "gemini-3-pro-image"
+      aspect_ratio: "1:1"
+      resolution: "2K"
+
+  cinematic:
+    name: "Cinematografico"
+    description: "Retrato cinematografico, iluminacao dramatica, film look"
+    prompt: "cinematic portrait of {subject}, dramatic Rembrandt lighting, film grain, shallow depth of field, moody dark atmosphere, professional photography, 8k"
+    negative: "cartoon, illustration, overexposed, flat lighting, blurry, deformed, amateur, bright cheerful"
+    engine_hint:
+      model: "gemini-3-pro-image"
+      aspect_ratio: "3:4"
+      resolution: "2K"
+
+  editorial:
+    name: "Editorial"
+    description: "Estilo revista de moda, sofisticado"
+    prompt: "editorial magazine portrait of {subject}, fashion photography, sophisticated butterfly lighting, elegant, high-end retouching, vogue style, premium quality"
+    negative: "amateur, low quality, blurry, cartoon, oversaturated, cheap look"
+    engine_hint:
+      model: "gemini-3-pro-image"
+      aspect_ratio: "3:4"
+      resolution: "2K"
+
+  tech_leader:
+    name: "Tech Leader"
+    description: "Estilo CEO/founder de tech, casual premium"
+    prompt: "professional portrait of {subject} as tech CEO, wearing dark casual clothes, confident expression, clean modern office background blurred, natural lighting, Silicon Valley style, 8k sharp"
+    negative: "cartoon, blurry, deformed, amateur, cluttered background, suit and tie"
+    engine_hint:
+      model: "gemini-3-pro-image"
+      aspect_ratio: "1:1"
+      resolution: "2K"
+
+  dark_moody:
+    name: "Dark & Moody"
+    description: "Fundo escuro, iluminacao lateral, mood intenso"
+    prompt: "dark moody portrait of {subject}, single side light, deep shadows, black background, intense gaze, chiaroscuro lighting, dramatic, fine art photography, 8k"
+    negative: "bright, cheerful, flat lighting, cartoon, blurry, overexposed, colorful background"
+    engine_hint:
+      model: "gemini-3-pro-image"
+      aspect_ratio: "1:1"
+      resolution: "2K"
+
+netflix_cover_styles:
+  thriller_dark:
+    name: "Thriller Dark"
+    description: "Capa estilo thriller Netflix, escura e intensa"
+    prompt: "cinematic movie poster of {subject}, dark thriller atmosphere, teal and orange color grading, intense dramatic expression, volumetric lighting, film quality, widescreen composition 16:9, space for title text at top"
+    negative: "bright, cheerful, cartoon, low quality, blurry, amateur, centered composition"
+    engine_hint:
+      model: "gemini-3-pro-image"
+      aspect_ratio: "16:9"
+      resolution: "2K"
+
+  premium_course:
+    name: "Curso Premium"
+    description: "Capa de curso online premium, clean e aspiracional"
+    prompt: "premium online course cover featuring {subject}, professional confident pose, clean modern gradient background, aspirational mood, high-end production value, studio lighting, widescreen 16:9, space for title overlay"
+    negative: "cheap, amateur, cluttered, blurry, cartoon, low resolution, dark moody"
+    engine_hint:
+      model: "gemini-3-pro-image"
+      aspect_ratio: "16:9"
+      resolution: "2K"
+
+  hero_epic:
+    name: "Hero Epico"
+    description: "Hero shot epico, composicao de poder"
+    prompt: "epic hero portrait of {subject}, dramatic backlighting, powerful low-angle composition, cinematic warm color grading, volumetric light rays, movie poster quality, wide 16:9"
+    negative: "flat, boring, amateur, cartoon, blurry, overexposed, eye-level flat angle"
+    engine_hint:
+      model: "gemini-3-pro-image"
+      aspect_ratio: "16:9"
+      resolution: "2K"
+
+  documentary:
+    name: "Documentario"
+    description: "Estilo documentario serio, credibilidade"
+    prompt: "documentary style portrait of {subject}, serious thoughtful expression, natural lighting, bokeh background, journalistic quality, authentic, HBO documentary poster style, 16:9"
+    negative: "glamorous, overproduced, cartoon, fake, bright colors, studio setup"
+    engine_hint:
+      model: "gemini-3-pro-image"
+      aspect_ratio: "16:9"
+      resolution: "2K"
+
+  motivational:
+    name: "Motivacional"
+    description: "Inspiracional, cores quentes, energia positiva"
+    prompt: "inspiring motivational portrait of {subject}, warm golden hour lighting, confident smile, uplifting atmosphere, clean modern background, premium quality, motivational speaker poster, 16:9"
+    negative: "dark, moody, sad, amateur, blurry, cartoon, cluttered"
+    engine_hint:
+      model: "gemini-3-pro-image"
+      aspect_ratio: "16:9"
+      resolution: "2K"
+
+youtube_thumbnail_styles:
+  high_impact:
+    name: "Alto Impacto"
+    description: "Maximo contraste e vibracao, CTR-optimized"
+    prompt: "youtube thumbnail portrait of {subject}, extremely vibrant saturated colors, high contrast dramatic lighting, sharp details, bold expression, clean gradient background, pop art influence, ultra sharp 4k"
+    negative: "dull, muted, blurry, flat, dark, boring, low contrast, pastel colors"
+    engine_hint:
+      model: "gemini-2.5-flash-image"
+      aspect_ratio: "16:9"
+      resolution: "1K"
+
+  shock_surprise:
+    name: "Choque/Surpresa"
+    description: "Expressao surpresa/chocada, estilo MrBeast"
+    prompt: "expressive shocked portrait of {subject}, wide surprised eyes, open mouth reaction, dramatic yellow and red lighting, vibrant neon background, youtube thumbnail style, extremely sharp and crisp"
+    negative: "calm, neutral, boring, blurry, muted, dark, professional formal"
+    engine_hint:
+      model: "gemini-2.5-flash-image"
+      aspect_ratio: "16:9"
+      resolution: "1K"
+
+  authority_expert:
+    name: "Autoridade/Expert"
+    description: "Pose de autoridade, confianca, expertise"
+    prompt: "confident authority portrait of {subject}, direct eye contact, slight head tilt, clean bold solid color background, professional yet approachable, youtube thumbnail, ultra sharp crisp details, 4k quality"
+    negative: "weak, unsure, blurry, dark, low quality, cartoon, cluttered background"
+    engine_hint:
+      model: "gemini-2.5-flash-image"
+      aspect_ratio: "16:9"
+      resolution: "1K"
+
+  versus_split:
+    name: "VS/Comparacao"
+    description: "Estilo split-screen para comparacoes, debates"
+    prompt: "dramatic split portrait of {subject}, half face lit half shadow, versus battle style, intense competitive expression, bold colors red and blue, youtube thumbnail, ultra sharp"
+    negative: "peaceful, calm, blurry, muted, full face lit, boring"
+    engine_hint:
+      model: "gemini-2.5-flash-image"
+      aspect_ratio: "16:9"
+      resolution: "1K"
+
+  storyteller:
+    name: "Storyteller"
+    description: "Pose narrativa, engajamento visual"
+    prompt: "engaging storyteller portrait of {subject}, gesturing hand visible, warm inviting expression, cinematic shallow depth of field, warm tones, youtube thumbnail style, sharp focus on face, 4k"
+    negative: "stiff, boring, cold, blurry, dark, cartoon, formal corporate"
+    engine_hint:
+      model: "gemini-2.5-flash-image"
+      aspect_ratio: "16:9"
+      resolution: "1K"
+
+# Video scene presets (new in v3.0)
+video_scene_styles:
+  dramatic_intro:
+    name: "Intro Dramatica"
+    description: "Intro cinematica para video, camera push-in"
+    grok_prompt: "[SCENE]: {subject} standing in dramatic environment, cinematic lighting. [MOTION]: Subtle movement, wind in hair. [CAMERA]: Slow push-in. [DURATION]: 5s. [MOOD]: Powerful, commanding. [STYLE]: Cinematic, film grain."
+    kling_prompt: "[MOTION]: Subtle hair and fabric movement. [CAMERA]: Slow push-in. [STYLE]: Cinematic, smooth."
+
+  energy_reveal:
+    name: "Energy Reveal"
+    description: "Reveal energetico, explosao de cores"
+    grok_prompt: "[SCENE]: {subject} emerging from colorful explosion. [MOTION]: Fast movement, particles. [CAMERA]: Orbit shot. [DURATION]: 5s. [MOOD]: Energetic, exciting. [STYLE]: Vibrant, motion blur."
+    kling_prompt: "[MOTION]: Dynamic particles, energy burst. [CAMERA]: Orbit around. [STYLE]: Vibrant, energetic."
+
+# Custom style template
+custom_template:
+  name: ""
+  description: ""
+  prompt: "{subject}, "
+  negative: "blurry, low quality, deformed face, bad anatomy, watermark"
+  engine_hint:
+    model: "gemini-2.5-flash-image"
+    aspect_ratio: "1:1"
+    resolution: "1K"
